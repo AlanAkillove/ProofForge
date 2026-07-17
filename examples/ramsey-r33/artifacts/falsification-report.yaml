@@ -1,0 +1,29 @@
+schema_version: "0.1"
+artifact_id: "falsification-report/ramsey-r33"
+artifact_type: "falsification-report"
+project_id: "ramsey-r33"
+created_at: "2026-07-18T00:00:00Z"
+created_by:
+  actor: "script"
+  model_or_tool: "examples/ramsey-r33/experiments/enumerate_colorings.py"
+source_artifacts:
+  - artifact_id: "problem-contract/ramsey-r33"
+    sha256: "fixture"
+status: "candidate"
+supersedes: null
+contract_hash: "fixture"
+tests:
+  - id: "T1"
+    class: "enumeration"
+    rationale: "Check every red-blue coloring of all 15 edges of K6."
+    method: "exact-enumeration"
+    code_path: "examples/ramsey-r33/experiments/enumerate_colorings.py"
+    command: "py -3.10 examples/ramsey-r33/experiments/enumerate_colorings.py"
+    environment:
+      python: "3.10+"
+    seed: null
+    result: "no-counterexample-found"
+    output_hash: "fixture"
+coverage_limits:
+  - "Only verifies the finite K6 upper-bound statement, not broader Ramsey theory."
+logical_status: "screened-not-proved"

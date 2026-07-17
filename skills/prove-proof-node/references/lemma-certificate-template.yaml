@@ -1,0 +1,24 @@
+schema_version: "0.1"
+artifact_id: "lemma-certificate/example-node"
+artifact_type: "lemma-certificate"
+project_id: "project-slug"
+created_at: "YYYY-MM-DDTHH:MM:SSZ"
+created_by:
+  actor: "agent"
+  model_or_tool: "identifier"
+source_artifacts: []
+status: "draft"
+supersedes: null
+node_id: ""
+node_statement_hash: ""
+outcome: "proved|conditional|rejected|repair-requested"
+proof_text: ""
+dependencies_used: []
+new_dependencies_requested: []
+tools: []
+checks:
+  - kind: "self-check|independent-review|computation|lean"
+    result: "pass|fail|conditional|not-run"
+    evidence: []
+known_risks: []
+downstream_impact: []

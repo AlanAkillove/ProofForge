@@ -1,0 +1,28 @@
+schema_version: "0.1"
+artifact_id: "lemma-certificate/L1"
+artifact_type: "lemma-certificate"
+project_id: "even-square"
+created_at: "2026-07-17T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "manual-fixture"
+source_artifacts:
+  - artifact_id: "proof-dag/even-square"
+    sha256: "fixture"
+status: "candidate"
+supersedes: null
+node_id: "L1"
+node_statement_hash: "fixture"
+outcome: "proved"
+proof_text: "If n = 2k, then n^2 = (2k)^2 = 4k^2 = 2(2k^2), so n^2 is even."
+dependencies_used: []
+new_dependencies_requested: []
+tools: []
+checks:
+  - kind: "self-check"
+    result: "pass"
+    evidence: ["Elementary ring calculation."]
+known_risks:
+  - "Fixture certificate uses a placeholder hash."
+downstream_impact:
+  - "Supports the main theorem node T0."

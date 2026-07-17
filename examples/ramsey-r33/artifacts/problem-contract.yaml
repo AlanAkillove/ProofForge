@@ -1,0 +1,50 @@
+schema_version: "0.1"
+artifact_id: "problem-contract/ramsey-r33"
+artifact_type: "problem-contract"
+project_id: "ramsey-r33"
+created_at: "2026-07-18T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "ai4math-fixture"
+source_artifacts: []
+status: "candidate"
+supersedes: null
+objective:
+  kind: "prove"
+  statement: "Every red-blue coloring of the edges of K6 contains a monochromatic triangle."
+objects:
+  - symbol: "K6"
+    type: "simple complete graph"
+    definition: "The complete graph on six vertices."
+  - symbol: "coloring"
+    type: "edge coloring"
+    definition: "A function from edges of K6 to {red, blue}."
+quantifiers:
+  - order: 1
+    binder: "for every red-blue edge coloring of K6"
+assumptions:
+  required:
+    - "The graph is complete on exactly six vertices."
+    - "Every edge receives exactly one of two colors."
+  forbidden_additions:
+    - "Assume a vertex has many red edges."
+    - "Assume symmetry after choosing a favorable coloring."
+conclusion: "There exists a triangle whose three edges have the same color."
+degenerate_cases:
+  - "Colorings with all edges red."
+  - "Colorings with all edges blue."
+minimal_instances:
+  - "K5 has colorings without monochromatic triangles, so six vertices is the first nontrivial upper-bound target."
+allowed_results:
+  - "Pigeonhole principle."
+  - "Basic graph terminology."
+out_of_scope:
+  - "Proving the lower bound R(3,3) > 5."
+success_criteria:
+  - "A proof covers all red-blue edge colorings of K6."
+  - "A counterexample search over all 2^15 colorings finds none."
+stop_conditions:
+  - "A coloring of K6 without a monochromatic triangle is found."
+human_approval:
+  approved: true
+  approved_version: "problem-contract/ramsey-r33"

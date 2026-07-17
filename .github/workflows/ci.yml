@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Validate skills
+        run: python scripts/validate_skills.py skills
+      - name: Validate plugin manifest
+        run: python scripts/validate_plugin_manifest.py .codex-plugin/plugin.json
+      - name: Validate artifacts
+        run: python scripts/validate_artifacts.py examples
+      - name: Validate Proof DAG
+        run: python skills/build-proof-dag/scripts/validate_proof_dag.py examples/even-square/artifacts/proof-dag.yaml
+      - name: Validate Ramsey Proof DAG
+        run: python skills/build-proof-dag/scripts/validate_proof_dag.py examples/ramsey-r33/artifacts/proof-dag.yaml
+      - name: Run Ramsey enumeration
+        run: python examples/ramsey-r33/experiments/enumerate_colorings.py
+      - name: Validate formalization map
+        run: python skills/formalize-math-statement/scripts/check_formalization_map.py examples/even-square/artifacts/formalization-map.yaml
+      - name: Validate Lean trace
+        run: python skills/formalize-proof-dag/scripts/check_lean_trace.py examples/even-square/artifacts/proof-dag.yaml examples/even-square/artifacts/formalization-map.yaml examples/even-square/lean
+      - name: Validate release bundle
+        run: python skills/audit-math-release/scripts/check_release_bundle.py examples/even-square
+      - name: Install Elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.32.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build Lean fixture
+        run: cd examples/even-square/lean && lake build

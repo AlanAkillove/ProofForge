@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI4Math Lean Trace",
+  "type": "object",
+  "required": ["artifact_type", "artifact_id", "project_id", "nodes"],
+  "properties": {
+    "artifact_type": { "const": "lean-trace" },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["node_id", "lean_name", "lean_file", "proof_status", "release_candidate"],
+        "properties": {
+          "node_id": { "type": "string" },
+          "lean_name": { "type": "string" },
+          "lean_file": { "type": "string" },
+          "proof_status": { "enum": ["statement-only", "sketch", "proved", "blocked"] },
+          "release_candidate": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

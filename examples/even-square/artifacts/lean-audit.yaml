@@ -1,0 +1,29 @@
+schema_version: "0.1"
+artifact_id: "lean-audit/even-square"
+artifact_type: "audit-report"
+audit_kind: "lean-trust"
+project_id: "even-square"
+created_at: "2026-07-17T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "manual-fixture"
+source_artifacts:
+  - artifact_id: "lean-trace/even-square"
+    sha256: "fixture"
+status: "candidate"
+supersedes: null
+subject_hash: "fixture"
+auditor_context:
+  independent_from_generator: true
+checks:
+  - id: "static-scan"
+    severity: "critical"
+    result: "pass"
+    evidence: ["Fixture Lean file contains no sorry or axiom."]
+  - id: "build"
+    severity: "critical"
+    result: "pass"
+    evidence: ["lake build succeeded in examples/even-square/lean."]
+findings: []
+verdict: "pass"
+exceptions: []

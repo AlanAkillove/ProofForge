@@ -1,0 +1,34 @@
+schema_version: "0.1"
+artifact_id: "problem-contract/example"
+artifact_type: "problem-contract"
+project_id: "project-slug"
+created_at: "YYYY-MM-DDTHH:MM:SSZ"
+created_by:
+  actor: "human|agent|script"
+  model_or_tool: "identifier"
+source_artifacts: []
+status: "draft"
+supersedes: null
+objective:
+  kind: "prove|disprove|classify|construct|optimize"
+  statement: ""
+objects:
+  - symbol: ""
+    type: ""
+    definition: ""
+quantifiers:
+  - order: 1
+    binder: ""
+assumptions:
+  required: []
+  forbidden_additions: []
+conclusion: ""
+degenerate_cases: []
+minimal_instances: []
+allowed_results: []
+out_of_scope: []
+success_criteria: []
+stop_conditions: []
+human_approval:
+  approved: false
+  approved_version: null

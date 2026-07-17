@@ -1,0 +1,24 @@
+schema_version: "0.1"
+artifact_id: "lean-trace/even-square"
+artifact_type: "lean-trace"
+project_id: "even-square"
+created_at: "2026-07-17T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "manual-fixture"
+source_artifacts:
+  - artifact_id: "formalization-map/even-square"
+    sha256: "fixture"
+status: "candidate"
+supersedes: null
+lean_toolchain: "leanprover/lean4:v4.32.0"
+mathlib_revision: ""
+nodes:
+  - node_id: "T0"
+    lean_name: "even_square"
+    lean_file: "examples/even-square/lean/Statements.lean"
+    line_hint: 4
+    depends_on_nodes: []
+    proof_status: "proved"
+    release_candidate: true
+repair_requests: []

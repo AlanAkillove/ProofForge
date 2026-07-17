@@ -1,0 +1,39 @@
+schema_version: "0.1"
+artifact_id: "formalization-map/example"
+artifact_type: "formalization-map"
+project_id: "project-slug"
+created_at: "YYYY-MM-DDTHH:MM:SSZ"
+created_by:
+  actor: "agent"
+  model_or_tool: "identifier"
+source_artifacts: []
+status: "draft"
+supersedes: null
+contract_hash: ""
+lean_toolchain: ""
+mathlib_revision: ""
+lean_files: []
+symbols:
+  - informal: ""
+    lean: ""
+    kind: "object|definition|predicate|theorem|notation"
+    rationale: ""
+clauses:
+  - id: "C1"
+    informal_clause: ""
+    lean_expression: ""
+    direction: "assumption|conclusion|definition|equivalence|example"
+    source: "problem-contract|proof-dag|literature"
+    probes:
+      positive: []
+      negative: []
+      boundary: []
+      counterfactual: []
+dag_nodes:
+  - node_id: ""
+    informal_statement: ""
+    lean_name: ""
+    lean_statement: ""
+    status: "statement-only|proved|sketch|blocked"
+known_gaps: []
+fidelity_audit_required: true

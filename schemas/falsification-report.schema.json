@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI4Math Falsification Report",
+  "type": "object",
+  "required": ["artifact_type", "artifact_id", "project_id", "tests", "coverage_limits", "logical_status"],
+  "properties": {
+    "artifact_type": { "const": "falsification-report" },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "class", "rationale", "method", "result"],
+        "properties": {
+          "id": { "type": "string" },
+          "class": { "enum": ["minimal", "boundary", "degenerate", "modular", "enumeration", "specialization", "hypothesis-variation"] },
+          "rationale": { "type": "string" },
+          "method": { "type": "string" },
+          "result": { "enum": ["counterexample", "no-counterexample-found", "inconclusive"] }
+        },
+        "additionalProperties": true
+      }
+    },
+    "coverage_limits": { "type": "array" },
+    "logical_status": { "enum": ["disproved", "screened-not-proved", "inconclusive"] }
+  },
+  "additionalProperties": true
+}

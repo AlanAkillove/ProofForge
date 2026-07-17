@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit Math Release"
+  short_description: "Audit claims before releasing math work."
+  default_prompt: "Use $audit-math-release to check this AI4Math project before publication or repository release."

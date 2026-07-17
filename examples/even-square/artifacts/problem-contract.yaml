@@ -1,0 +1,45 @@
+schema_version: "0.1"
+artifact_id: "problem-contract/even-square"
+artifact_type: "problem-contract"
+project_id: "even-square"
+created_at: "2026-07-17T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "ai4math-mvp"
+source_artifacts: []
+status: "candidate"
+supersedes: null
+objective:
+  kind: "prove"
+  statement: "For every integer n, if n is even then n squared is even."
+objects:
+  - symbol: "n"
+    type: "integer"
+    definition: "An arbitrary integer."
+quantifiers:
+  - order: 1
+    binder: "for all integers n"
+assumptions:
+  required:
+    - "n is even"
+  forbidden_additions:
+    - "n is nonzero"
+    - "n is positive"
+conclusion: "n^2 is even"
+degenerate_cases:
+  - "n = 0"
+  - "n < 0"
+minimal_instances:
+  - "n = 0"
+  - "n = 2"
+  - "n = -2"
+allowed_results:
+  - "Definition of even integer: n is even iff there exists k in Z with n = 2k."
+out_of_scope: []
+success_criteria:
+  - "A proof covers all integers, including zero and negative integers."
+stop_conditions:
+  - "A counterexample integer is found."
+human_approval:
+  approved: true
+  approved_version: "problem-contract/even-square"

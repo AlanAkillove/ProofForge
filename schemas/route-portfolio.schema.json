@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI4Math Route Portfolio",
+  "type": "object",
+  "required": ["artifact_type", "artifact_id", "project_id", "routes"],
+  "properties": {
+    "artifact_type": { "const": "route-portfolio" },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "mechanism", "summary", "key_lemmas", "falsifiable_predictions", "expected_failure_modes", "verification_path", "theorem_changes_required"]
+      }
+    }
+  },
+  "additionalProperties": true
+}

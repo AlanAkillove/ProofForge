@@ -1,0 +1,33 @@
+{
+  "name": "proof-forge",
+  "version": "0.1.0",
+  "description": "Artifact-gated Codex skills for AI-assisted mathematical research.",
+  "author": {
+    "name": "ProofForge contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "ai4math",
+    "mathematics",
+    "lean",
+    "proofs",
+    "research"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "ProofForge",
+    "shortDescription": "Artifact-gated workflows for AI-assisted math research.",
+    "longDescription": "A Codex plugin containing artifact-gated skills for problem specification, literature mapping, falsification, proof route exploration, Proof DAG construction, Lean formalization, audit, manuscript drafting, and release review.",
+    "developerName": "ProofForge contributors",
+    "category": "Productivity",
+    "capabilities": [
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use ProofForge to specify and audit this theorem.",
+      "Run an AI4Math falsification screen before proof work.",
+      "Build a Proof DAG for this proof strategy."
+    ],
+    "brandColor": "#2563EB"
+  }
+}

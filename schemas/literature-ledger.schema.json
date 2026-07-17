@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI4Math Literature Ledger",
+  "type": "object",
+  "required": ["artifact_type", "artifact_id", "project_id", "search_log", "sources", "claims", "open_status", "novelty_status"],
+  "properties": {
+    "artifact_type": { "const": "literature-ledger" },
+    "search_log": { "type": "array" },
+    "sources": { "type": "array" },
+    "claims": { "type": "array" },
+    "open_status": { "type": "object" },
+    "novelty_status": { "type": "object" }
+  },
+  "additionalProperties": true
+}

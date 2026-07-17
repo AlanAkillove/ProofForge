@@ -1,0 +1,27 @@
+schema_version: "0.1"
+artifact_id: "falsification-report/example"
+artifact_type: "falsification-report"
+project_id: "project-slug"
+created_at: "YYYY-MM-DDTHH:MM:SSZ"
+created_by:
+  actor: "agent|script"
+  model_or_tool: "identifier"
+source_artifacts:
+  - artifact_id: "problem-contract/example"
+    sha256: ""
+status: "candidate"
+supersedes: null
+contract_hash: ""
+tests:
+  - id: "T1"
+    class: "minimal|boundary|degenerate|modular|enumeration|specialization|hypothesis-variation"
+    rationale: ""
+    method: "exact-enumeration|symbolic-computation|random-search|manual-specialization"
+    code_path: ""
+    command: ""
+    environment: {}
+    seed: null
+    result: "counterexample|no-counterexample-found|inconclusive"
+    output_hash: ""
+coverage_limits: []
+logical_status: "disproved|screened-not-proved|inconclusive"

@@ -1,0 +1,57 @@
+schema_version: "0.1"
+artifact_id: "proof-dag/even-square"
+artifact_type: "proof-dag"
+project_id: "even-square"
+created_at: "2026-07-17T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "manual-fixture"
+source_artifacts:
+  - artifact_id: "problem-contract/even-square"
+    sha256: "fixture"
+status: "candidate"
+supersedes: null
+root: "T0"
+nodes:
+  - id: "D1"
+    kind: "definition"
+    statement: "An integer n is even iff there exists an integer k such that n = 2k."
+    assumptions: []
+    local_definitions: []
+    depends_on: []
+    method: "definition expansion"
+    failure_modes: []
+    verification:
+      required: ["definition-check"]
+      evidence: []
+    status: "checked"
+  - id: "L1"
+    kind: "lemma"
+    statement: "If n = 2k for integers n and k, then n^2 = 2(2k^2)."
+    assumptions:
+      - "n and k are integers"
+      - "n = 2k"
+    local_definitions: []
+    depends_on: []
+    method: "ring algebra"
+    failure_modes:
+      - "Dropped integer closure of multiplication."
+    verification:
+      required: ["symbolic-check"]
+      evidence: []
+    status: "candidate"
+  - id: "T0"
+    kind: "main-theorem"
+    statement: "For every integer n, if n is even then n squared is even."
+    assumptions:
+      - "n is an integer"
+      - "n is even"
+    local_definitions: []
+    depends_on: ["D1", "L1"]
+    method: "expand evenness and apply algebraic lemma"
+    failure_modes:
+      - "Forgetting zero or negative integers."
+    verification:
+      required: ["independent-human-check"]
+      evidence: []
+    status: "candidate"

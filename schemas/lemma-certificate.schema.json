@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI4Math Lemma Certificate",
+  "type": "object",
+  "required": ["artifact_type", "artifact_id", "project_id", "node_id", "node_statement_hash", "outcome", "dependencies_used", "checks"],
+  "properties": {
+    "artifact_type": { "const": "lemma-certificate" },
+    "outcome": { "enum": ["proved", "conditional", "rejected", "repair-requested"] },
+    "dependencies_used": { "type": "array" },
+    "checks": { "type": "array" }
+  },
+  "additionalProperties": true
+}

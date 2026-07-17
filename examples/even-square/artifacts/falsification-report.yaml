@@ -1,0 +1,28 @@
+schema_version: "0.1"
+artifact_id: "falsification-report/even-square"
+artifact_type: "falsification-report"
+project_id: "even-square"
+created_at: "2026-07-17T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "manual-fixture"
+source_artifacts:
+  - artifact_id: "problem-contract/even-square"
+    sha256: "fixture"
+status: "candidate"
+supersedes: null
+contract_hash: "fixture"
+tests:
+  - id: "T1"
+    class: "minimal"
+    rationale: "Check zero, positive, and negative even integers."
+    method: "manual-specialization"
+    code_path: ""
+    command: ""
+    environment: {}
+    seed: null
+    result: "no-counterexample-found"
+    output_hash: "fixture"
+coverage_limits:
+  - "Only a small set of illustrative integers was checked."
+logical_status: "screened-not-proved"

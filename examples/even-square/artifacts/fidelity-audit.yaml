@@ -1,0 +1,25 @@
+schema_version: "0.1"
+artifact_id: "fidelity-audit/even-square"
+artifact_type: "audit-report"
+audit_kind: "fidelity"
+project_id: "even-square"
+created_at: "2026-07-17T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "manual-fixture"
+source_artifacts:
+  - artifact_id: "formalization-map/even-square"
+    sha256: "fixture"
+status: "candidate"
+supersedes: null
+subject_hash: "fixture"
+auditor_context:
+  independent_from_generator: true
+checks:
+  - id: "clause-map"
+    severity: "critical"
+    result: "pass"
+    evidence: ["All core clauses are mapped in the fixture formalization map."]
+findings: []
+verdict: "pass"
+exceptions: []

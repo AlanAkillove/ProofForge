@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI4Math Proof DAG",
+  "type": "object",
+  "required": ["artifact_type", "artifact_id", "project_id", "root", "nodes"],
+  "properties": {
+    "artifact_type": { "const": "proof-dag" },
+    "root": { "type": "string" },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "statement", "depends_on", "verification", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["definition", "known-result", "lemma", "computation", "main-theorem"] },
+          "statement": { "type": "string", "minLength": 1 },
+          "depends_on": { "type": "array", "items": { "type": "string" } },
+          "verification": {
+            "type": "object",
+            "required": ["required", "evidence"],
+            "properties": {
+              "required": { "type": "array", "items": { "type": "string" } },
+              "evidence": { "type": "array" }
+            },
+            "additionalProperties": true
+          },
+          "status": { "enum": ["unstarted", "candidate", "checked", "formally-verified", "rejected"] }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

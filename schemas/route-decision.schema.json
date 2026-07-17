@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI4Math Route Decision",
+  "type": "object",
+  "required": ["artifact_type", "artifact_id", "project_id", "primary_route", "backup_routes", "discarded_routes", "decision_rationale", "next_step"],
+  "properties": {
+    "artifact_type": { "const": "route-decision" },
+    "primary_route": { "type": "string" },
+    "backup_routes": { "type": "array" },
+    "discarded_routes": { "type": "array" },
+    "decision_rationale": { "type": "string" },
+    "next_step": { "type": "string" }
+  },
+  "additionalProperties": true
+}

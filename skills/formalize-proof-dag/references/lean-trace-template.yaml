@@ -1,0 +1,22 @@
+schema_version: "0.1"
+artifact_id: "lean-trace/example"
+artifact_type: "lean-trace"
+project_id: "project-slug"
+created_at: "YYYY-MM-DDTHH:MM:SSZ"
+created_by:
+  actor: "agent"
+  model_or_tool: "identifier"
+source_artifacts: []
+status: "draft"
+supersedes: null
+lean_toolchain: ""
+mathlib_revision: ""
+nodes:
+  - node_id: ""
+    lean_name: ""
+    lean_file: ""
+    line_hint: null
+    depends_on_nodes: []
+    proof_status: "statement-only|sketch|proved|blocked"
+    release_candidate: false
+repair_requests: []

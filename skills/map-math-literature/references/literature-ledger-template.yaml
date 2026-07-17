@@ -1,0 +1,41 @@
+schema_version: "0.1"
+artifact_id: "literature-ledger/example"
+artifact_type: "literature-ledger"
+project_id: "project-slug"
+created_at: "YYYY-MM-DDTHH:MM:SSZ"
+created_by:
+  actor: "agent"
+  model_or_tool: "identifier"
+source_artifacts: []
+status: "draft"
+supersedes: null
+search_log:
+  - query: ""
+    date: "YYYY-MM-DD"
+    source_type: "web|database|library|theorem-library|manual"
+    notes: ""
+sources:
+  - id: "S1"
+    title: ""
+    authors: []
+    year: null
+    url: ""
+    version: ""
+    primary: true
+    accessed_at: "YYYY-MM-DD"
+claims:
+  - id: "C1"
+    statement: ""
+    support:
+      - source_id: "S1"
+        location: ""
+        relation: "supports|contradicts|defines|mentions|background"
+    status: "verified|author-claim|secondary-summary|agent-inference|unverified"
+definition_variants: []
+known_results: []
+open_status:
+  status: "unknown|open|closed|partially-known|conflicting"
+  rationale: ""
+novelty_status:
+  status: "unknown|possibly-new|known|conflicting|needs-expert-review"
+  rationale: ""

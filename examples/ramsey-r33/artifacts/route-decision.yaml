@@ -1,0 +1,26 @@
+schema_version: "0.1"
+artifact_id: "route-decision/ramsey-r33"
+artifact_type: "route-decision"
+project_id: "ramsey-r33"
+created_at: "2026-07-18T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "manual-fixture"
+source_artifacts:
+  - artifact_id: "route-portfolio/ramsey-r33"
+    sha256: "fixture"
+status: "candidate"
+supersedes: null
+primary_route: "R1"
+backup_routes: []
+discarded_routes: []
+rubric:
+  correctness_evidence: 5
+  explanatory_value: 5
+  lemma_difficulty: 2
+  verification_feasibility: 5
+  formalization_feasibility: 3
+  novelty_risk: 0
+  recoverability: 5
+decision_rationale: "The vertex-pigeonhole route is short, explanatory, and aligns with the exact counterexample search."
+next_step: "build-proof-dag"

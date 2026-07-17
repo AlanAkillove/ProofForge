@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to ProofForge will be documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project aims to follow semantic versioning once public releases begin.
+
+## [Unreleased]
+
+### Added
+
+- Initial Codex plugin manifest.
+- Fourteen AI4Math workflow skills.
+- JSON Schemas for core AI4Math artifact types.
+- Repository-level validators for skills, artifacts, and plugin metadata.
+- GitHub Actions CI workflow.
+- Buildable Lean/Lake `even-square` smoke-test fixture.
+- Ramsey `R(3,3) <= 6` finite-combinatorics example with exhaustive counterexample search.
+- English and Chinese README files.
+- Contribution, security, support, and community health documentation.
+
+### Changed
+
+- Project name selected: ProofForge.
+
+## [0.1.0] - 2026-07-18
+
+Initial public-development baseline.

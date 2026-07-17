@@ -1,0 +1,68 @@
+schema_version: "0.1"
+artifact_id: "formalization-map/even-square"
+artifact_type: "formalization-map"
+project_id: "even-square"
+created_at: "2026-07-17T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "manual-fixture"
+source_artifacts:
+  - artifact_id: "problem-contract/even-square"
+    sha256: "fixture"
+  - artifact_id: "proof-dag/even-square"
+    sha256: "fixture"
+status: "candidate"
+supersedes: null
+contract_hash: "fixture"
+lean_toolchain: "leanprover/lean4:v4.32.0"
+mathlib_revision: ""
+lean_files:
+  - "examples/even-square/lean/Statements.lean"
+symbols:
+  - informal: "integer"
+    lean: "Int"
+    kind: "object"
+    rationale: "The contract quantifies over integers."
+  - informal: "n is even"
+    lean: "IsEven n"
+    kind: "predicate"
+    rationale: "Fixture-local predicate avoiding external mathlib dependencies."
+clauses:
+  - id: "C1"
+    informal_clause: "For every integer n"
+    lean_expression: "(n : Int)"
+    direction: "assumption"
+    source: "problem-contract"
+    probes:
+      positive: ["n = 2"]
+      negative: []
+      boundary: ["n = 0", "n = -2"]
+      counterfactual: []
+  - id: "C2"
+    informal_clause: "if n is even"
+    lean_expression: "IsEven n ->"
+    direction: "assumption"
+    source: "problem-contract"
+    probes:
+      positive: ["n = 2"]
+      negative: ["n = 1"]
+      boundary: ["n = 0"]
+      counterfactual: []
+  - id: "C3"
+    informal_clause: "then n squared is even"
+    lean_expression: "IsEven (n * n)"
+    direction: "conclusion"
+    source: "problem-contract"
+    probes:
+      positive: ["n = 2"]
+      negative: []
+      boundary: ["n = 0", "n = -2"]
+      counterfactual: []
+dag_nodes:
+  - node_id: "T0"
+    informal_statement: "For every integer n, if n is even then n squared is even."
+    lean_name: "even_square"
+    lean_statement: "theorem even_square (n : Int) : IsEven n -> IsEven (n * n)"
+    status: "proved"
+known_gaps: []
+fidelity_audit_required: true

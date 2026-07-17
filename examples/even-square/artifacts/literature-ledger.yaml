@@ -1,0 +1,28 @@
+schema_version: "0.1"
+artifact_id: "literature-ledger/even-square"
+artifact_type: "literature-ledger"
+project_id: "even-square"
+created_at: "2026-07-17T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "manual-fixture"
+source_artifacts:
+  - artifact_id: "problem-contract/even-square"
+    sha256: "fixture"
+status: "candidate"
+supersedes: null
+search_log: []
+sources: []
+claims:
+  - id: "C1"
+    statement: "An integer n is even iff there exists k in Z such that n = 2k."
+    support: []
+    status: "verified"
+definition_variants: []
+known_results: []
+open_status:
+  status: "closed"
+  rationale: "Elementary example fixture."
+novelty_status:
+  status: "known"
+  rationale: "Elementary example fixture."

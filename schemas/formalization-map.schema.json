@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI4Math Formalization Map",
+  "type": "object",
+  "required": ["artifact_type", "artifact_id", "project_id", "symbols", "clauses", "dag_nodes", "fidelity_audit_required"],
+  "properties": {
+    "artifact_type": { "const": "formalization-map" },
+    "symbols": { "type": "array" },
+    "clauses": { "type": "array" },
+    "dag_nodes": { "type": "array" },
+    "fidelity_audit_required": { "type": "boolean" }
+  },
+  "additionalProperties": true
+}

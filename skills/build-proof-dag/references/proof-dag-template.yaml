@@ -1,0 +1,25 @@
+schema_version: "0.1"
+artifact_id: "proof-dag/example"
+artifact_type: "proof-dag"
+project_id: "project-slug"
+created_at: "YYYY-MM-DDTHH:MM:SSZ"
+created_by:
+  actor: "agent"
+  model_or_tool: "identifier"
+source_artifacts: []
+status: "draft"
+supersedes: null
+root: "T0"
+nodes:
+  - id: "T0"
+    kind: "main-theorem"
+    statement: ""
+    assumptions: []
+    local_definitions: []
+    depends_on: []
+    method: ""
+    failure_modes: []
+    verification:
+      required: ["independent-human-check"]
+      evidence: []
+    status: "unstarted"

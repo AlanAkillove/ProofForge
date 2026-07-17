@@ -1,0 +1,23 @@
+schema_version: "0.1"
+artifact_id: "audit-report/example"
+artifact_type: "audit-report"
+audit_kind: "lean-trust"
+project_id: "project-slug"
+created_at: "YYYY-MM-DDTHH:MM:SSZ"
+created_by:
+  actor: "agent|script"
+  model_or_tool: "identifier"
+source_artifacts: []
+status: "candidate"
+supersedes: null
+subject_hash: ""
+auditor_context:
+  independent_from_generator: true
+checks:
+  - id: "build"
+    severity: "critical"
+    result: "pass|fail|not-applicable|not-run"
+    evidence: []
+findings: []
+verdict: "pass|conditional|fail"
+exceptions: []

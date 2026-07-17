@@ -1,0 +1,70 @@
+schema_version: "0.1"
+artifact_id: "route-portfolio/even-square"
+artifact_type: "route-portfolio"
+project_id: "even-square"
+created_at: "2026-07-17T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "manual-fixture"
+source_artifacts:
+  - artifact_id: "problem-contract/even-square"
+    sha256: "fixture"
+status: "candidate"
+supersedes: null
+routes:
+  - id: "R1"
+    mechanism: "definition expansion"
+    summary: "Expand evenness as n = 2k and calculate n^2 = 2(2k^2)."
+    key_lemmas: ["L1"]
+    falsifiable_predictions:
+      - "Zero and negative even integers are covered without extra assumptions."
+    suggested_experiments: []
+    expected_failure_modes:
+      - "Forgetting integer closure under multiplication."
+    verification_path:
+      computation: []
+      human_review: ["Check algebra and quantifiers."]
+      lean_targets: ["integer parity theorem"]
+    estimated_cost:
+      time: "low"
+      compute: "none"
+      formalization: "low"
+    theorem_changes_required: false
+    scores:
+      correctness_evidence: 5
+      explanatory_value: 4
+      verification_feasibility: 5
+      formalization_feasibility: 5
+      recoverability: 5
+      lemma_difficulty: 1
+      novelty_risk: 0
+      expected_cost: 1
+    notes: "Preferred elementary route."
+  - id: "R2"
+    mechanism: "modular arithmetic"
+    summary: "Prove that n mod 2 = 0 implies n^2 mod 2 = 0."
+    key_lemmas: []
+    falsifiable_predictions:
+      - "The argument should be invariant under representatives modulo 2."
+    suggested_experiments: []
+    expected_failure_modes:
+      - "Needing a separate bridge from modular statement to evenness."
+    verification_path:
+      computation: []
+      human_review: ["Check equivalence between parity and divisibility."]
+      lean_targets: ["Nat/Int modular arithmetic bridge"]
+    estimated_cost:
+      time: "low"
+      compute: "none"
+      formalization: "medium"
+    theorem_changes_required: false
+    scores:
+      correctness_evidence: 4
+      explanatory_value: 3
+      verification_feasibility: 4
+      formalization_feasibility: 3
+      recoverability: 4
+      lemma_difficulty: 2
+      novelty_risk: 0
+      expected_cost: 2
+    notes: "Useful backup but less direct."

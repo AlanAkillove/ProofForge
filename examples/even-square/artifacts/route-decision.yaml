@@ -1,0 +1,26 @@
+schema_version: "0.1"
+artifact_id: "route-decision/even-square"
+artifact_type: "route-decision"
+project_id: "even-square"
+created_at: "2026-07-17T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "manual-fixture"
+source_artifacts:
+  - artifact_id: "route-portfolio/even-square"
+    sha256: "fixture"
+status: "candidate"
+supersedes: null
+primary_route: "R1"
+backup_routes: ["R2"]
+discarded_routes: []
+rubric:
+  correctness_evidence: 5
+  explanatory_value: 4
+  lemma_difficulty: 1
+  verification_feasibility: 5
+  formalization_feasibility: 5
+  novelty_risk: 0
+  recoverability: 5
+decision_rationale: "Definition expansion is shortest and keeps all integer edge cases visible."
+next_step: "build-proof-dag"

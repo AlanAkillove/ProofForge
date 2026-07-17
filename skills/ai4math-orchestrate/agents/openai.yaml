@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI4Math Orchestrate"
+  short_description: "Route AI4Math projects through artifact gates."
+  default_prompt: "Use $ai4math-orchestrate to inspect an AI4Math project and choose the next gated step."

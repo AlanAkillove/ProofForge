@@ -1,0 +1,26 @@
+schema_version: "0.1"
+artifact_id: "route-decision/example"
+artifact_type: "route-decision"
+project_id: "project-slug"
+created_at: "YYYY-MM-DDTHH:MM:SSZ"
+created_by:
+  actor: "agent"
+  model_or_tool: "identifier"
+source_artifacts: []
+status: "draft"
+supersedes: null
+primary_route: "R1"
+backup_routes: []
+discarded_routes:
+  - route_id: ""
+    reason: ""
+rubric:
+  correctness_evidence: 0
+  explanatory_value: 0
+  lemma_difficulty: 0
+  verification_feasibility: 0
+  formalization_feasibility: 0
+  novelty_risk: 0
+  recoverability: 0
+decision_rationale: ""
+next_step: "build-proof-dag"

@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Validate AI4Math YAML/JSON artifacts against repository schemas."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import jsonschema
+import yaml
+
+
+SCHEMA_BY_TYPE = {
+    "problem-contract": "problem-contract.schema.json",
+    "falsification-report": "falsification-report.schema.json",
+    "literature-ledger": "literature-ledger.schema.json",
+    "route-portfolio": "route-portfolio.schema.json",
+    "route-decision": "route-decision.schema.json",
+    "proof-dag": "proof-dag.schema.json",
+    "lemma-certificate": "lemma-certificate.schema.json",
+    "formalization-map": "formalization-map.schema.json",
+    "lean-trace": "lean-trace.schema.json",
+    "audit-report": "audit-report.schema.json",
+}
+
+
+def load_data(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8")
+    if path.suffix.lower() == ".json":
+        data = json.loads(text)
+    else:
+        data = yaml.safe_load(text)
+    if not isinstance(data, dict):
+        raise ValueError("artifact is not a mapping")
+    return data
+
+
+def artifact_files(path: Path) -> list[Path]:
+    if path.is_file():
+        return [path]
+    files = []
+    for pattern in ("*.yaml", "*.yml", "*.json"):
+        files.extend(path.rglob(pattern))
+    ignored_parts = {".git", ".lake", "__pycache__", ".pytest_cache"}
+    ignored_names = {"lake-manifest.json"}
+    return sorted(p for p in files if not ignored_parts.intersection(p.parts) and p.name not in ignored_names)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("paths", nargs="+", type=Path)
+    parser.add_argument("--schemas", type=Path, default=Path("schemas"))
+    parser.add_argument("--allow-unknown", action="store_true")
+    args = parser.parse_args()
+
+    schema_cache = {}
+    errors = []
+    checked = 0
+    skipped = []
+    for input_path in args.paths:
+        for path in artifact_files(input_path):
+            try:
+                data = load_data(path)
+            except Exception as exc:
+                errors.append({"file": str(path), "error": str(exc)})
+                continue
+            artifact_type = data.get("artifact_type")
+            schema_name = SCHEMA_BY_TYPE.get(artifact_type)
+            if not schema_name:
+                message = f"unknown artifact_type {artifact_type!r}"
+                if args.allow_unknown:
+                    skipped.append(str(path))
+                else:
+                    errors.append({"file": str(path), "error": message})
+                continue
+            schema_path = args.schemas / schema_name
+            if schema_path not in schema_cache:
+                schema_cache[schema_path] = json.loads(schema_path.read_text(encoding="utf-8"))
+            try:
+                jsonschema.validate(data, schema_cache[schema_path])
+                checked += 1
+            except jsonschema.ValidationError as exc:
+                errors.append({"file": str(path), "error": exc.message, "path": list(exc.path)})
+
+    report = {"ok": not errors, "checked": checked, "skipped": skipped, "errors": errors}
+    print(json.dumps(report, indent=2, sort_keys=True))
+    return 0 if not errors else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

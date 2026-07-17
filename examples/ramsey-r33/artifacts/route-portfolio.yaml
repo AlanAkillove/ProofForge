@@ -1,0 +1,43 @@
+schema_version: "0.1"
+artifact_id: "route-portfolio/ramsey-r33"
+artifact_type: "route-portfolio"
+project_id: "ramsey-r33"
+created_at: "2026-07-18T00:00:00Z"
+created_by:
+  actor: "agent"
+  model_or_tool: "manual-fixture"
+source_artifacts:
+  - artifact_id: "problem-contract/ramsey-r33"
+    sha256: "fixture"
+status: "candidate"
+supersedes: null
+routes:
+  - id: "R1"
+    mechanism: "pigeonhole at one vertex"
+    summary: "Choose a vertex. Among its five incident edges, at least three share a color. If any edge among those three neighbors has that color, there is a monochromatic triangle; otherwise the three neighbor-neighbor edges all have the other color."
+    key_lemmas: ["L1", "L2"]
+    falsifiable_predictions:
+      - "The proof should split into exactly two color cases after selecting three same-colored incident edges."
+    suggested_experiments:
+      - "Exact enumeration confirms no counterexample among 32768 colorings."
+    expected_failure_modes:
+      - "Forgetting that the three neighbor-neighbor edges form a triangle."
+    verification_path:
+      computation: ["exact enumeration"]
+      human_review: ["Check pigeonhole and case split."]
+      lean_targets: []
+    estimated_cost:
+      time: "low"
+      compute: "low"
+      formalization: "medium"
+    theorem_changes_required: false
+    scores:
+      correctness_evidence: 5
+      explanatory_value: 5
+      verification_feasibility: 5
+      formalization_feasibility: 3
+      recoverability: 5
+      lemma_difficulty: 2
+      novelty_risk: 0
+      expected_cost: 1
+    notes: "Canonical proof route."

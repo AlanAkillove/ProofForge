@@ -1,0 +1,29 @@
+schema_version: "0.1"
+artifact_id: "route-portfolio/example"
+artifact_type: "route-portfolio"
+project_id: "project-slug"
+created_at: "YYYY-MM-DDTHH:MM:SSZ"
+created_by:
+  actor: "agent"
+  model_or_tool: "identifier"
+source_artifacts: []
+status: "draft"
+supersedes: null
+routes:
+  - id: "R1"
+    mechanism: ""
+    summary: ""
+    key_lemmas: []
+    falsifiable_predictions: []
+    suggested_experiments: []
+    expected_failure_modes: []
+    verification_path:
+      computation: []
+      human_review: []
+      lean_targets: []
+    estimated_cost:
+      time: ""
+      compute: ""
+      formalization: ""
+    theorem_changes_required: false
+    notes: ""

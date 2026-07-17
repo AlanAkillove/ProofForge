@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI4Math Audit Report",
+  "type": "object",
+  "required": ["artifact_type", "artifact_id", "audit_kind", "project_id", "auditor_context", "checks", "findings", "verdict"],
+  "properties": {
+    "artifact_type": { "const": "audit-report" },
+    "audit_kind": { "enum": ["literature", "fidelity", "lean-trust", "release"] },
+    "auditor_context": { "type": "object" },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "result", "evidence"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "enum": ["critical", "major", "minor", "note"] },
+          "result": { "enum": ["pass", "fail", "not-applicable", "not-run"] },
+          "evidence": { "type": "array" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "verdict": { "enum": ["pass", "conditional", "fail"] }
+  },
+  "additionalProperties": true
+}

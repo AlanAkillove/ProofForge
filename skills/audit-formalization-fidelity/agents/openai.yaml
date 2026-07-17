@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit Formalization Fidelity"
+  short_description: "Check natural-language to Lean statement fidelity."
+  default_prompt: "Use $audit-formalization-fidelity to compare this informal theorem with its Lean formalization."

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI4Math Problem Contract",
+  "type": "object",
+  "required": ["schema_version", "artifact_id", "artifact_type", "project_id", "status", "created_by", "source_artifacts", "objective", "objects", "quantifiers", "assumptions", "conclusion", "success_criteria", "stop_conditions", "human_approval"],
+  "properties": {
+    "artifact_type": { "const": "problem-contract" },
+    "schema_version": { "type": "string" },
+    "artifact_id": { "type": "string" },
+    "project_id": { "type": "string" },
+    "status": { "enum": ["draft", "candidate", "verified", "rejected", "superseded"] },
+    "created_by": { "type": "object" },
+    "source_artifacts": { "type": "array" },
+    "objective": {
+      "type": "object",
+      "required": ["kind", "statement"],
+      "properties": {
+        "kind": { "enum": ["prove", "disprove", "classify", "construct", "optimize"] },
+        "statement": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "objects": { "type": "array" },
+    "quantifiers": { "type": "array" },
+    "assumptions": { "type": "object" },
+    "conclusion": { "type": "string" },
+    "success_criteria": { "type": "array" },
+    "stop_conditions": { "type": "array" },
+    "human_approval": {
+      "type": "object",
+      "required": ["approved", "approved_version"],
+      "properties": {
+        "approved": { "const": true },
+        "approved_version": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
