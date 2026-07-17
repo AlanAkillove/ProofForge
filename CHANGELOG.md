@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Initial Codex plugin manifest.
 - Fourteen AI4Math workflow skills.
+- Installation prompts for asking Codex to install the plugin from GitHub.
 - JSON Schemas for core AI4Math artifact types.
 - Repository-level validators for skills, artifacts, and plugin metadata.
 - GitHub Actions CI workflow.

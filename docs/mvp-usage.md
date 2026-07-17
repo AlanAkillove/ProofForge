@@ -17,6 +17,16 @@ This repository currently ships fourteen AI4Math workflow skills:
 - `write-math-manuscript`
 - `audit-math-release`
 
+## Install with Codex
+
+Ask Codex:
+
+```text
+Install the Codex plugin from https://github.com/AlanAkillove/ProofForge
+```
+
+Then start a new Codex task so the plugin skills are loaded.
+
 ## Validate Skills
 
 On Windows, prefer the launcher Python if `python` points to MSYS:

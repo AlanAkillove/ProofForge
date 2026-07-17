@@ -27,6 +27,22 @@ specify -> literature -> falsify -> explore -> select
 - Ramsey `R(3,3) <= 6` 的有限枚举证伪示例。
 - MIT 许可的 Codex plugin manifest。
 
+## 安装
+
+如果你正在使用 Codex，最简单的方式是直接让 Codex 从 GitHub 安装：
+
+```text
+Install the Codex plugin from https://github.com/AlanAkillove/ProofForge
+```
+
+如果你希望 Codex 先检查仓库再安装，可以使用：
+
+```text
+Please review https://github.com/AlanAkillove/ProofForge and install it as a local Codex plugin if it is valid.
+```
+
+安装后，请开启一个新的 Codex 任务，以便新 skills 被加载。
+
 ## 快速开始
 
 ```powershell

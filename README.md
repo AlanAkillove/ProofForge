@@ -56,6 +56,24 @@ scripts/              Repository-level validators
 skills/               Codex skills
 ```
 
+## Installation
+
+If you are using Codex, the easiest path is to ask Codex to install the plugin from GitHub:
+
+```text
+Install the Codex plugin from https://github.com/AlanAkillove/ProofForge
+```
+
+If you want Codex to inspect first and then install:
+
+```text
+Please review https://github.com/AlanAkillove/ProofForge and install it as a local Codex plugin if it is valid.
+```
+
+After installation, start a new Codex task so the new skills are loaded.
+
+For manual development, clone the repository and run the checks below.
+
 ## Quick Start
 
 Install development dependencies:
