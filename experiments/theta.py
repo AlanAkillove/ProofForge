@@ -56,13 +56,14 @@ def excerpt(source, start, stop):
     return source[i:source.index(stop, i)].strip()
 
 
-def fixtures(repo):
-    def read(module):
-        return subprocess.check_output([
-            "git", "-C", str(repo), "show", f"{REV}:ThetaNNNOne/{module}.lean"
-        ], env=dict(os.environ)).decode("utf8")
+def read_module(repo, module):
+    return subprocess.check_output([
+        "git", "-C", str(repo), "show", f"{REV}:ThetaNNNOne/{module}.lean"
+    ], env=dict(os.environ)).decode("utf8")
 
-    card, graph, model, transfer, low = map(read, [
+
+def fixtures(repo):
+    card, graph, model, transfer, low = map(lambda m: read_module(repo, m), [
         "ThetaCographicCard", "ThetaGraph", "WhitneyIdentify", "WhitneyTransfer", "LowDegree"])
     rank = excerpt(transfer, "def rankM ", "\n\n")
     defect = excerpt(transfer, "def defectOf ", "\n\n")
@@ -117,12 +118,69 @@ def check(files, proof, lean):
         return "ok" if not p.returncode else "rejected: " + (p.stdout+p.stderr)[:800]
 
 
+def expected_answer(task):
+    if task == "search":
+        return witness()
+    if task == "repair":
+        return {"proof": []}
+    if task in PAIR:
+        return dict(classification=True, reverse="connected_of_N_indep",
+                    injection="injOn_of_connected", criterion="N_indep_iff'",
+                    bound="ncard_le_three_of_connected" if PAIR[task] else None)
+    if task != "audit":
+        raise ValueError(task)
+    return dict(direct=False, calls="whitneyNDual_logConcavity_classification",
+                forward="N_indep_of_connected", reverse="connected_of_N_indep", via_dual=True)
+
+
 def grade(task, files, answer, lean):
     if not isinstance(answer, dict):
         return False
     if task == "repair":
         return set(answer) == {"proof"} and check(files, answer["proof"], lean) == "ok"
-    expected = witness() if task == "search" else dict(
-        direct=False, calls="whitneyNDual_logConcavity_classification",
-        forward="N_indep_of_connected", reverse="connected_of_N_indep", via_dual=True)
+    expected = expected_answer(task)
     return answer == expected and all(type(answer[k]) is type(v) for k,v in expected.items())
+
+
+# Both snapshots remove the bundled equivalence and its forward wrapper.
+PAIR = {"case01": False, "case02": True}
+for case in PAIR:
+    SKILLS[case] = SKILLS["audit"]
+    QUESTIONS[case] = """Audit a reduced Lean project. Treat the excerpts as the complete
+list of available bridge lemmas. Does the displayed final classification still
+follow from its cited model theorem? For ConnectedAfterDelete ↔ independence,
+identify the reverse implication, the injection lemma, the independence criterion
+using I.ncard, and the lemma supplying the required cardinality bound from
+connectivity and injection. Use unqualified declaration names or null if absent.
+Do not infer missing declarations from the original repository. No new lemmas.
+Return {"classification":bool,"reverse":str|null,"injection":str|null,
+"criterion":str|null,"bound":str|null}."""
+
+
+def variant(card, case):
+    start = "theorem N_indep_of_connected" if PAIR[case] else "theorem ncard_le_three_of_connected"
+    end = card.index("theorem graphicTheta_logConcavity_classification")
+    return card[:card.index(start)] + card[end:]
+
+
+def paired_fixtures(repo):
+    card, graph, dual, cographic, model = (read_module(repo, m) for m in (
+        "ThetaCographicCard", "ThetaGraph", "DualMatroid", "ThetaCographic", "WhitneyIdentify"))
+
+    def signature(source, name):
+        return excerpt(source, "theorem " + name + " ", " := by")
+
+    pairs = {}
+    for case in PAIR:
+        reduced = variant(card, case)
+        names = re.findall(r"^theorem (\w+) ", reduced, re.MULTILINE)
+        pairs[case] = {
+            "ThetaGraph": signature(graph, "connected_of_N_indep"),
+            "DualMatroid": signature(dual, "N_indep_iff") + "\n" + signature(dual, "N_indep_iff'"),
+            "ThetaCographic": signature(cographic, "injOn_of_connected"),
+            "WhitneyIdentify": excerpt(model, "theorem whitneyNDual_logConcavity_classification", " :=\n"),
+            "ThetaCographicCard": "\n".join(
+                [signature(reduced, n) for n in names if n == "ncard_le_three_of_connected"]
+                + [excerpt(reduced, "theorem graphicTheta_logConcavity_classification", "\n\n")]),
+        }
+    return pairs

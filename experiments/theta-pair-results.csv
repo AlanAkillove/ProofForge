@@ -1,0 +1,9 @@
+task,arm,status,turns,tokens,valid_bare_answer
+case01,baseline,wrong,2,2371,False
+case01,v1,wrong,2,3436,False
+case01,v2,wrong,3,3520,False
+case01,v2-core,pass,3,4112,False
+case02,baseline,wrong,2,1988,False
+case02,v1,pass,2,3802,False
+case02,v2,pass,2,3573,False
+case02,v2-core,wrong,2,3180,False

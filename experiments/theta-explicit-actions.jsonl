@@ -1,0 +1,20 @@
+{"action": null, "arm": "baseline", "finish": "stop", "task": "case01", "tokens": 379, "turn": 1}
+{"action": {"read": ["ThetaGraph", "DualMatroid", "ThetaCographic", "WhitneyIdentify", "ThetaCographicCard"]}, "arm": "baseline", "finish": "stop", "task": "case01", "tokens": 431, "turn": 2}
+{"action": {"bound": null, "classification": true, "criterion": "N_indep_iff'", "injection": "injOn_of_connected", "reverse": "connected_of_N_indep"}, "arm": "baseline", "finish": "stop", "task": "case01", "tokens": 4041, "turn": 3}
+{"action": {"read": ["ThetaGraph", "DualMatroid", "ThetaCographic", "WhitneyIdentify", "ThetaCographicCard"]}, "arm": "v1", "finish": "stop", "task": "case01", "tokens": 751, "turn": 1}
+{"action": {"bound": null, "classification": true, "criterion": "N_indep_iff'", "injection": "injOn_of_connected", "reverse": "connected_of_N_indep"}, "arm": "v1", "finish": "stop", "task": "case01", "tokens": 2890, "turn": 2}
+{"action": {"read": ["ThetaGraph", "DualMatroid", "ThetaCographic", "WhitneyIdentify", "ThetaCographicCard"]}, "arm": "v2", "finish": "stop", "task": "case01", "tokens": 775, "turn": 1}
+{"action": {"bound": null, "classification": true, "criterion": "N_indep_iff'", "injection": "injOn_of_connected", "reverse": "connected_of_N_indep"}, "arm": "v2", "finish": "stop", "task": "case01", "tokens": 1971, "turn": 2}
+{"action": null, "arm": "v2-core", "finish": "stop", "task": "case01", "tokens": 627, "turn": 1}
+{"action": {"read": ["ThetaCographic"]}, "arm": "v2-core", "finish": "stop", "task": "case01", "tokens": 1124, "turn": 2}
+{"action": {"read": ["ThetaGraph", "DualMatroid", "WhitneyIdentify", "ThetaCographicCard"]}, "arm": "v2-core", "finish": "stop", "task": "case01", "tokens": 754, "turn": 3}
+{"action": {"bound": null, "classification": true, "criterion": "N_indep_iff'", "injection": "injOn_of_connected", "reverse": "connected_of_N_indep"}, "arm": "v2-core", "finish": "stop", "task": "case01", "tokens": 1972, "turn": 4}
+{"action": {"read": ["ThetaGraph", "DualMatroid", "ThetaCographic", "WhitneyIdentify", "ThetaCographicCard"]}, "arm": "baseline", "finish": "stop", "task": "case02", "tokens": 370, "turn": 1}
+{"action": {"bound": "ncard_le_three_of_connected", "classification": true, "criterion": "N_indep_iff'", "injection": "injOn_of_connected", "reverse": "connected_of_N_indep"}, "arm": "baseline", "finish": "stop", "task": "case02", "tokens": 2446, "turn": 2}
+{"action": {"read": ["ThetaGraph", "DualMatroid", "ThetaCographic", "WhitneyIdentify", "ThetaCographicCard"]}, "arm": "v1", "finish": "stop", "task": "case02", "tokens": 752, "turn": 1}
+{"action": {"bound": "ncard_le_three_of_connected", "classification": true, "criterion": "N_indep_iff'", "injection": "injOn_of_connected", "reverse": "connected_of_N_indep"}, "arm": "v1", "finish": "stop", "task": "case02", "tokens": 2354, "turn": 2}
+{"action": {"read": ["ThetaGraph", "DualMatroid", "ThetaCographic", "WhitneyIdentify", "ThetaCographicCard"]}, "arm": "v2", "finish": "stop", "task": "case02", "tokens": 790, "turn": 1}
+{"action": {"bound": "ncard_le_three_of_connected", "classification": true, "criterion": "N_indep_iff'", "injection": "injOn_of_connected", "reverse": "connected_of_N_indep"}, "arm": "v2", "finish": "stop", "task": "case02", "tokens": 1786, "turn": 2}
+{"action": null, "arm": "v2-core", "finish": "stop", "task": "case02", "tokens": 697, "turn": 1}
+{"action": {"read": ["ThetaGraph", "DualMatroid", "ThetaCographic", "WhitneyIdentify", "ThetaCographicCard"]}, "arm": "v2-core", "finish": "stop", "task": "case02", "tokens": 776, "turn": 2}
+{"action": {"bound": "ncard_le_three_of_connected", "classification": true, "criterion": "N_indep_iff'", "injection": "injOn_of_connected", "reverse": "connected_of_N_indep"}, "arm": "v2-core", "finish": "stop", "task": "case02", "tokens": 1879, "turn": 3}

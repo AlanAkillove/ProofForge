@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Accept complete unwrapped Theta answers, retain strict replay, and add
+  paired graph audits with a wording control and Lean project checks.
+
 - Add a pinned Theta research pilot with bounded file access, integer search,
   Lean 4.31.0 proof checks and offline replay of 12 DeepSeek sessions.
 

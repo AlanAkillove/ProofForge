@@ -2,7 +2,9 @@
 
 我们从 [Theta 项目的固定版本](https://github.com/AlanAkillove/theta-nnn-one-lean/tree/c475476fc28828ea94e95ca119b0a0d123e118e8) 选了三道题，观察模型能否自行查找定义、使用计算工具、验证证明并提交答案。三道题各跑一次，主要用于检查评测方法。公开项目可能已出现在训练数据中。
 
-## 本轮结果
+第二轮的[成对审计与完整工程验证](THETA_PAIR.md)记录了提交协议修订、两道新题和措辞对照。以下保留首轮原始评分。
+
+## 首轮结果
 
 请求模型为 `deepseek-flash`，开启思考模式，每轮最多 4096 个输出 token，每题最多五轮，提交占一轮。四组共 50 次请求，API 返回的 total_tokens 合计 68,362，包含重复发送的上下文。组内三个会话互相独立。
 
@@ -33,7 +35,7 @@
 
 ```powershell
 git clone https://github.com/AlanAkillove/theta-nnn-one-lean.git ../theta-source
-python -m experiments.theta_run --source ../theta-source --replay --csv ../replay.csv
+python -m experiments.theta_run --source ../theta-source --replay --strict --csv ../replay.csv
 git diff --no-index experiments/theta-results.csv ../replay.csv
 $env:THETA_SOURCE = (Resolve-Path ../theta-source).Path
 python -m unittest discover -s tests -p test_theta.py
@@ -42,7 +44,7 @@ python -m unittest discover -s tests -p test_theta.py
 默认只读取本地缓存，缺失记录显示 pending。使用 --replay 可离线重判上述 50 条记录。真实调用需要 DEEPSEEK_API_KEY，以下命令最多新增 60 次请求。相同输出目录会复用匹配的请求，独立重复实验应更换目录。
 
 ```powershell
-python -m experiments.theta_run --source ../theta-source --live --max-calls 60 --out ../theta-repeat-01
+python -m experiments.theta_run --source ../theta-source --live --strict --max-calls 60 --out ../theta-repeat-01
 ```
 
 ## 扩展到 20 题的计划
