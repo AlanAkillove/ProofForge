@@ -58,6 +58,32 @@ def contrast(ref, other):
     return gains, losses
 
 
+def skill_contrasts(groups):
+    lines = ["## 同题比较", "",
+             "以三个字段全部正确为准。新增和退步均以左列为参照。用量差包括输入和输出。", "",
+             "| 参照 | 比较 | 新增 | 退步 | 净变化（百分点） | token 变化 |",
+             "|---|---|---:|---:|---:|---:|"]
+    for ref, target in [("v1", "v2"), ("baseline", "v2"), ("v2-core", "v2"),
+                        ("v2-no-methods", "v2"), ("baseline", "v2-core")]:
+        a, b = groups[ref], groups[target]
+        gains, losses = contrast(a, b)
+        delta = sum(b[k]["usage"]["total_tokens"] - a[k]["usage"]["total_tokens"] for k in a)
+        lines.append(f"| {ref} | {target} | {len(gains)} | {len(losses)} | "
+                     f"{100*(len(gains)-len(losses))/len(a):+.1f} | {delta:+,} |")
+    lines += ["", "## 按材料拆分", "",
+              "每格为全对数与题数。此处另列只算错原因标签的题数，便于区分归因分歧与定位错误。", "",
+              "| 内容 | " + " | ".join(groups) + " |", "|---|" + "---:|"*len(groups)]
+    for label, families in [("非形式化证明", {"lists", "matrix", "union"}),
+                            ("Lean 语义", {"lean"}), ("版本证据", {"revision"})]:
+        keys = [k for k, c in review.BANK.items() if c["family"] in families]
+        scores = [sum(g[k]["status"] == "pass" for k in keys) for g in groups.values()]
+        lines.append(f"| {label} | " + " | ".join(f"{n}/{len(keys)}" for n in scores) + " |")
+    reason_only = [sum(r.get("parts") == {"first": True, "reason": False, "check": True}
+                       for r in g.values()) for g in groups.values()]
+    lines.append("| 仅原因标签不符（全题库） | " + " | ".join(map(str, reason_only)) + " |")
+    return lines
+
+
 def audit_report(folder, skills=False):
     manifest, config, groups = read(folder, audit=True, skills=skills)
     lines = [
@@ -87,6 +113,8 @@ def audit_report(folder, skills=False):
         lines.append(f"| {arm} | {s['first']}/{s['total']} | {s['reason']}/{s['total']} | "
                      f"{s['check']}/{s['total']} | {s['accepted_flawed']}/{s['flawed']} | "
                      f"{s['rejected_valid']}/{s['valid']} |")
+    if skills:
+        lines.extend(["", *skill_contrasts(groups)])
     ref, target = ("v1", "v2") if skills else ("adaptive", "procedural")
     wins, losses = contrast(groups[ref], groups[target])
     lines.extend(["", "## 逐题核对", "",
