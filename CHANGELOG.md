@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### 0.2.0-dev.4
+
+- Compare fixed-node JSON proof revisions, check referenced evidence bytes
+  and show a downstream path. See the [replay guide](docs/revision-review.md).
+- Run 12 revision cases and six threshold cases offline in CI.
+- Return UNKNOWN for missing standalone targets or partial searches without a witness.
+
 ### 0.2.0-dev.3
 
 - Check K6 counterexamples independently before reporting a refutation.

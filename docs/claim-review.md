@@ -25,7 +25,7 @@ alone require review. Optional evidence has path (relative to the submission)
 and sha256 (raw file bytes). Put the same binding in the trusted target to
 enforce it. Matching bytes do not establish truth.
 
-This preview checks one claim.json. It does not import existing DAGs, propagate
+This command checks one claim.json. For automatic impact analysis see the [revision guide](revision-review.md). It does not import existing DAGs, propagate
 changes, authenticate approvals or execute commands from submissions.
 
 ## Bundle migration

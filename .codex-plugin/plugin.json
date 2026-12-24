@@ -1,6 +1,6 @@
 {
   "name": "proof-forge",
-  "version": "0.2.0-dev.3",
+  "version": "0.2.0-dev.4",
   "description": "Artifact-gated Codex skills for AI-assisted mathematical research.",
   "author": {
     "name": "ProofForge contributors"
