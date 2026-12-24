@@ -18,7 +18,7 @@
     "displayName": "ProofForge",
     "shortDescription": "Artifact-gated workflows for AI-assisted math research.",
     "longDescription": "A Codex plugin containing artifact-gated skills for problem specification, literature mapping, falsification, proof route exploration, Proof DAG construction, Lean formalization, audit, manuscript drafting, and release review.",
-    "developerName": "ProofForge contributors",
+    "developerName": "Jianqiu Zheng",
     "category": "Productivity",
     "capabilities": [
       "Write"
