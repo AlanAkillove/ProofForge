@@ -49,6 +49,9 @@ python -m experiments.runner --suite papers-holdout
 
 ## 如何读结果
 
+[首次开发集基线](BASELINE.md) 记录了各题的输出预算和结束状态。用本地原始批次离线复核可运行
+`python -m experiments.calibration <批次目录> report.md`。该命令检查请求配置和题目是否一致，再对最终答案重新评分。
+
 - 21 对构造题中每对一题可行、一题不可行。任何合法解都得分。null 仅在穷举确认无解时得分，不代表模型给出了不可行性证明。
 - 3 对矩阵题按整数精确判分。布尔值、重复 JSON 键、字符串形式的整数不通过。
 - summary.json 的 contrast_pairs 按组和题材列出完整题对数 complete 与同时答对的题对数 both_pass。未完成的题对不计。恒答 null 可以猜对 21/48 道单题，但只能答对 0/24 对。

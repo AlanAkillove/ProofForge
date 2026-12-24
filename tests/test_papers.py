@@ -9,7 +9,7 @@ from itertools import combinations, product
 from pathlib import Path
 from unittest.mock import patch
 
-from experiments import papers, runner
+from experiments import calibration, papers, runner
 from experiments.build_papers import build
 
 
@@ -39,6 +39,31 @@ def possible(kind, d):
 
 
 class PaperTests(unittest.TestCase):
+    @patch.dict(os.environ, DEEPSEEK_API_KEY="fake")
+    @patch("experiments.runner.request")
+    def test_regrade_calibration(self, request):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            request.return_value = {
+                "finish": "length", "model": "deepseek-flash", "content": "",
+                "usage": {"prompt_tokens": 1, "completion_tokens": 2048, "total_tokens": 2049,
+                          "completion_tokens_details": {"reasoning_tokens": 2048}},
+            }
+            runner.main(["--out", tmp, "--suite", "papers-dev", "--arms", "baseline",
+                         "--live", "--max-calls", "36"])
+            folder = next(Path(tmp).glob("live-*"))
+            text = calibration.report(folder)
+            self.assertIn("0/18", text)
+            self.assertIn("截断 36 次", text)
+            path = folder / "0000.json"
+            row = json.loads(path.read_bytes())
+            row["status"] = "pass"
+            path.write_text(json.dumps(row))
+            with self.assertRaisesRegex(ValueError, "recorded grade"):
+                calibration.report(folder)
+            path.unlink()
+            with self.assertRaises(FileNotFoundError):
+                calibration.report(folder)
+
     def test_constant_null(self):
         rows = [{"case": key, "arm": "baseline", "repeat": 0,
                  "status": papers.grade(c, '{"answer":null}')} for key, c in papers.load().items()]
