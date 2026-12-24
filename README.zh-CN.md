@@ -27,43 +27,29 @@ specify -> literature -> falsify -> explore -> select
 - Ramsey `R(3,3) <= 6` 的有限枚举证伪示例。
 - MIT 许可的 Codex plugin manifest。
 
-## 安装
+## 安装与快速开始
 
-如果你正在使用 Codex，最简单的方式是直接让 Codex 从 GitHub 安装：
+在干净、已审阅的仓库根目录中运行。使用 Python 3.10 或更高版本，虚拟环境放在仓库外。离线检查无需模型账号。
 
-```text
-Install the Codex plugin from https://github.com/AlanAkillove/ProofForge
-```
+~~~sh
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests
+python evaluation/run.py
+python scripts/review_claim.py --target demo/targets/k6-2.json --project demo/submissions/k6-2 --node T0 --recompute
+~~~
 
-如果你希望 Codex 先检查仓库再安装，可以使用：
+最后一条命令检查全部 32,768 种着色。单色三角形最少有两个。该结论只覆盖结构化命题，发布资格需另行审查。
 
-```text
-Please review https://github.com/AlanAkillove/ProofForge and install it as a local Codex plugin if it is valid.
-```
+插件可选。支持插件市场的 Codex CLI 可从本地安装。市场以仓库根目录为打包范围，请勿在其中放置私人材料或本地构建产物。
 
-安装后，请开启一个新的 Codex 任务，以便新 skills 被加载。
+~~~sh
+codex plugin marketplace add .
+codex plugin add proof-forge@proofforge-local
+~~~
 
-## 快速开始
+安装后开启新任务。脚本运行环境需要单独安装 Python 依赖，Lean 检查还需要 Lean 4.32.0。
 
-```powershell
-py -3.10 -m pip install -r requirements-dev.txt
-py -3.10 scripts\validate_skills.py skills
-py -3.10 scripts\validate_artifacts.py examples
-py -3.10 scripts\validate_plugin_manifest.py .codex-plugin\plugin.json
-```
-
-构建 Lean 示例：
-
-```powershell
-cd examples\even-square\lean
-lake build
-```
-
-运行 Ramsey 枚举：
-
-```powershell
-py -3.10 examples\ramsey-r33\experiments\enumerate_colorings.py
-```
+继续阅读[反例检查](docs/claim-review.md)、[版本差异与评测](docs/revision-review.md)和 [Lean 公理审查](docs/lean-audit.md)。
 
 ## 示例
 

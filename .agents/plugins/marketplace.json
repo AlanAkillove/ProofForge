@@ -1,0 +1,10 @@
+{
+  "name": "proofforge-local",
+  "interface": {"displayName": "ProofForge"},
+  "plugins": [{
+    "name": "proof-forge",
+    "source": {"source": "local", "path": "./"},
+    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+    "category": "Productivity"
+  }]
+}

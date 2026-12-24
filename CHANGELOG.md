@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### 0.2.0-rc.1
+
+- Add a local Codex marketplace and self-contained installation commands.
+- Stop routing when a counterexample is reported. Reject conflicting audit
+  files, duplicate verdict keys, mismatched audit projects and failed critical checks.
+- Separate inventory_verdict from the strict release verdict. Independent
+  approval is still unavailable, so strict mode cannot authorize publication.
+- Reject duplicate artifact IDs within one project and zero-check runs.
+
 ### 0.2.0-dev.5
 
 - Add [Lean fixture audits](docs/lean-audit.md) with clean Lake builds, type

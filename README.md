@@ -58,57 +58,39 @@ skills/               Codex skills
 
 ## Installation
 
-If you are using Codex, the easiest path is to ask Codex to install the plugin from GitHub:
+Use a clean, reviewed checkout. Run the following from its root in a Python
+3.10+ virtual environment. The offline tools work without a Codex account.
 
-```text
-Install the Codex plugin from https://github.com/AlanAkillove/ProofForge
-```
+~~~sh
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests
+python evaluation/run.py
+~~~
 
-If you want Codex to inspect first and then install:
+For the optional plugin, use a Codex CLI with plugin marketplace support.
+The local marketplace packages the checkout root. Keep private material,
+virtual environments and local build products outside this directory.
 
-```text
-Please review https://github.com/AlanAkillove/ProofForge and install it as a local Codex plugin if it is valid.
-```
+~~~sh
+codex plugin marketplace add .
+codex plugin add proof-forge@proofforge-local
+~~~
 
-After installation, start a new Codex task so the new skills are loaded.
-
-For manual development, clone the repository and run the checks below.
+Start a new task after installation. Install Python dependencies in the
+environment that runs the scripts. The plugin does not provision Lean.
 
 ## Quick Start
 
-Install development dependencies:
+Compare the same K6 threshold against a fixed target and replay the count.
 
-```powershell
-py -3.10 -m pip install -r requirements-dev.txt
-```
+~~~sh
+python scripts/review_claim.py --target demo/targets/k6-2.json --project demo/submissions/k6-2 --node T0 --recompute
+~~~
 
-Run core checks:
-
-```powershell
-py -3.10 scripts\validate_skills.py skills
-py -3.10 scripts\validate_artifacts.py examples
-py -3.10 scripts\validate_plugin_manifest.py .codex-plugin\plugin.json
-```
-
-Build the Lean fixture:
-
-```powershell
-cd examples\even-square\lean
-lake build
-```
-
-Run the Ramsey counterexample search:
-
-```powershell
-py -3.10 examples\ramsey-r33\experiments\enumerate_colorings.py
-```
-
-Expected Ramsey output includes:
-
-```text
-colorings_checked=32768
-counterexamples=0
-```
+Expect 32,768 colorings, a minimum of two monochromatic triangles and
+math_status PASS. This result covers only the structured claim.
+Explore [counterexamples](docs/claim-review.md), [revision impact and evaluation](docs/revision-review.md)
+or the [Lean 4.32.0 audit](docs/lean-audit.md).
 
 ## Examples
 
@@ -125,9 +107,9 @@ The GitHub Actions workflow runs:
 - artifact schema validation;
 - Proof DAG checks;
 - formalization map and Lean trace checks;
-- release bundle checks;
+- release inventory checks, regression tests and offline evaluation;
 - Ramsey enumeration;
-- Lean/Lake build for the smoke-test fixture.
+- Lean builds with positive and negative axiom checks.
 
 Local validation commands are documented in [docs/mvp-usage.md](docs/mvp-usage.md).
 
@@ -142,8 +124,7 @@ Local validation commands are documented in [docs/mvp-usage.md](docs/mvp-usage.m
 
 - Tighten JSON Schemas for nested audit and proof artifacts.
 - Add richer examples from graph theory, combinatorics, and inequality proofs.
-- Add installation instructions once Codex plugin distribution stabilizes.
-- Add stronger Lean audit support, including `#print axioms` workflows and optional independent checkers.
+- Evaluate independent Lean checkers for additional reviewed targets.
 
 ## Contributing
 

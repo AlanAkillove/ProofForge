@@ -38,7 +38,7 @@ python -m unittest discover -s tests
 Inventory checks filenames and reported audit verdicts. Its pass does not
 authorize release. Strict mode returns 1 for rejection or critical omissions
 and 2 for unconfirmed readiness. There is no trusted approval provider yet.
-Read release_status even if the legacy inventory verdict says pass. Routing
+Read release_status even if the inventory_verdict says pass. Routing
 requires the orchestrator and release audit skills from the same checkout.
 
 ## Checking the impact of an edit
