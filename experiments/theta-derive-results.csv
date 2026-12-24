@@ -1,0 +1,4 @@
+task,arm,status,turns,tokens,valid_bare_answer
+derive,adaptive,pass,4,7069,False
+derive,baseline,pass,4,6888,False
+derive,ordered,syntax,5,9418,False

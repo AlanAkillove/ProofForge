@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Compare autonomous and ordered guidance on Theta proofs, module repairs
+  and rank-domain audits. Replay the original and revised Lean filters.
+
 - Accept complete unwrapped Theta answers, retain strict replay, and add
   paired graph audits with a wording control and Lean project checks.
 
