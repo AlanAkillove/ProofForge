@@ -1,155 +1,103 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/forge-dark.svg">
+  <img src="assets/forge-light.svg" alt="ProofForge · K6" width="100%">
+</picture>
+
 # ProofForge
 
-Artifact-gated AI4Math workflows for Codex.
+**Review changes to mathematical claims and check the evidence behind them.** Python tools run offline. An optional Codex plugin provides 14 research skills.
 
-ProofForge is a Codex plugin and skill suite for AI-assisted mathematical research. It does not treat a language model as a source of truth. Instead, it turns mathematical work into versioned artifacts: problem contracts, falsification reports, proof routes, Proof DAGs, lemma certificates, Lean traces, audits, and release bundles.
+[简体中文](README.zh-CN.md) · [Review a revision](docs/revision-review.md) · [Lean audit](docs/lean-audit.md) · [Evaluation data](evaluation/results.json)
 
-Chinese documentation: [README.zh-CN.md](README.zh-CN.md)
+## What changes when “two” becomes “three”?
 
-## Why ProofForge?
+Color every edge of the complete graph on six vertices red or blue. Does every coloring contain at least **two** monochromatic triangles? What about **three**?
 
-Modern AI systems are useful at mathematical search: proposing routes, writing small programs, finding examples, and organizing proof attempts. They are not reliable enough to be the final verifier of their own claims. ProofForge is built around that boundary.
+The header shows a counterexample to the second claim. The two shaded triangles share a vertical edge. Both have three solid edges of the same color. No other triangle has three matching edges.
 
-The workflow is:
-
-```text
-specify -> literature -> falsify -> explore -> select
--> Proof DAG -> prove node -> formalize statement -> formalize DAG
--> fidelity audit -> Lean audit -> manuscript -> release audit
-```
-
-The result is not just a chat transcript. Each stage leaves behind an inspectable artifact that another agent, a human reviewer, or a CI check can validate.
-
-## Features
-
-- 14 Codex skills covering the AI4Math research loop.
-- Artifact schemas for problem contracts, falsification reports, Proof DAGs, Lean traces, audits, and more.
-- CI-ready validation scripts for skills, artifacts, Proof DAGs, plugin metadata, and release bundles.
-- A buildable Lean/Lake smoke-test project.
-- A finite-combinatorics example for counterexample search.
-- MIT-licensed Codex plugin manifest.
-
-## Skills
-
-| Stage | Skill |
-|---|---|
-| Orchestration | `ai4math-orchestrate` |
-| Specification | `specify-math-problem` |
-| Literature | `map-math-literature` |
-| Falsification | `falsify-math-claim` |
-| Route search | `explore-proof-routes` |
-| Strategy choice | `select-proof-strategy` |
-| Proof engineering | `build-proof-dag`, `prove-proof-node` |
-| Lean formalization | `formalize-math-statement`, `formalize-proof-dag` |
-| Audits | `audit-formalization-fidelity`, `audit-lean-project`, `audit-math-release` |
-| Writing | `write-math-manuscript` |
-
-## Repository Layout
-
-```text
-.codex-plugin/        Codex plugin manifest
-.github/workflows/    CI checks
-docs/                 User-facing usage notes
-examples/             Runnable examples and artifacts
-schemas/              JSON Schemas for AI4Math artifacts
-scripts/              Repository-level validators
-skills/               Codex skills
-```
-
-## Installation
-
-Use a clean, reviewed checkout. Run the following from its root in a Python
-3.10+ virtual environment. The offline tools work without a Codex account.
+From a reviewed checkout, use a Python 3.10+ virtual environment outside the repository. No model key, GPU or Lean installation is needed for this example.
 
 ~~~sh
 python -m pip install -r requirements-dev.txt
-python -m unittest discover -s tests
-python evaluation/run.py
+python scripts/review_claim.py --target demo/targets/k6-2.json --project demo/submissions/k6-2 --node T0 --recompute
 ~~~
 
-For the optional plugin, use a Codex CLI with plugin marketplace support.
-The local marketplace packages the checkout root. Keep private material,
-virtual environments and local build products outside this directory.
+The command checks all 32,768 labeled colorings. The minimum is **2**. Try the same command with `k6-3` in both paths. A separate checker validates the returned coloring, and the command exits 1 because the claim is false.
+
+|Fixed target|Submitted claim|Result|
+|---|---|---|
+|At least 2|At least 2|PASS · exhaustive count|
+|At least 3|At least 3|FAIL · 1,760 counterexamples|
+|At least 1|At least 2|MISMATCH · the assignment changed, so the new claim remains unassessed|
+
+[Run all three cases](docs/claim-review.md) · [Inspect the candidate coloring](tests/candidate.json)
+
+## Review a proof revision
+
+Suppose an assistant replaces the enumeration output after you review a proof. The theorem can still be true while its evidence has changed. ProofForge compares the submitted files against a reviewer-supplied baseline and traces the affected dependencies.
+
+In the [worked example](docs/revision-review.md), replacing the output affects computation **C1** and theorem **T0**. Two independent lemmas and a separate branch stay outside the review set. The report shows the path `C1 → T0` alongside the result of recomputing the claim.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/flow-en-dark.svg">
+  <img src="assets/flow-en-light.svg" alt="Revision review and separate Lean audit" width="100%">
+</picture>
+
+The review tool accepts one JSON graph with stable node IDs. It checks referenced files against the baseline and follows declared dependencies. A reviewer must confirm the mapping from prose to structured goals. A changed statement can require review even when the computation passes.
+
+## What the offline evaluation measures
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/review-dark.svg">
+  <img src="assets/review-light.svg" alt="55 → 15" width="100%">
+</picture>
+
+Across **12 constructed revisions** of a five-node graph, reviewing every node after any file change would flag 55 node instances. Following dependencies flagged 15, matching the expected sets with **0 missed and 0 extra**. These counts measure review scope. They do not estimate time saved or model accuracy.
+
+|Check|Result on the 12 revisions|
+|---|---|
+|Schema and DAG validation|All 12 structurally valid|
+|Target and evidence checks before replay|5 failed, 7 unresolved|
+|With bounded replay|3 passed, 5 failed, 4 unresolved|
+
+The [runner](evaluation/run.py) also evaluates six threshold cases separately. All samples are developer-authored regression cases from one graph family.
+
+~~~sh
+python evaluation/run.py
+python -m unittest discover -s tests
+~~~
+
+## Check Lean proof dependencies
+
+The [Lean audit](docs/lean-audit.md) builds two reviewed fixtures in fresh directories with Lean 4.32.0. It checks each declaration against an expected type and inspects transitive axiom dependencies.
+
+|Declaration|Lake build|Observed dependency|Verdict|
+|---|---|---|---|
+|`even_square`|Pass|`propext`|PASS|
+|`bad_release_theorem`|Pass|`sorryAx`|FAIL|
+|`suspicious_theorem`|Pass|`magic`|FAIL|
+
+~~~sh
+python scripts/audit_lean.py --fixture even-square
+~~~
+
+Lean and Lake can execute code. Use a trusted checkout. The temporary directory provides a clean build, without sandboxing. The Lean examples are independent of the K6 computation.
+
+## Use with Codex
+
+The [14 skills](docs/mvp-usage.md) guide specification, falsification, proof planning, formalization and review. Codex chooses which tools to run. You can also run the checks directly from Python or CI.
+
+With a Codex CLI that supports local marketplaces, run these commands from the clean checkout root. Keep credentials, virtual environments and private work outside the packaged directory.
 
 ~~~sh
 codex plugin marketplace add .
 codex plugin add proof-forge@proofforge-local
 ~~~
 
-Start a new task after installation. Install Python dependencies in the
-environment that runs the scripts. The plugin does not provision Lean.
+Start a new task and ask Codex to inspect the Ramsey example using `$build-proof-dag`. Install Python dependencies in the environment that runs the scripts. Lean is optional and installed separately.
 
-## Quick Start
+## Limits and project resources
 
-Compare the same K6 threshold against a fixed target and replay the count.
+Automatic counting covers K6 thresholds 1–3. The Lean audit is scoped to bundled examples. A check can return UNKNOWN when evidence is incomplete. Strict publication review stays blocked without independent approval.
 
-~~~sh
-python scripts/review_claim.py --target demo/targets/k6-2.json --project demo/submissions/k6-2 --node T0 --recompute
-~~~
-
-Expect 32,768 colorings, a minimum of two monochromatic triangles and
-math_status PASS. This result covers only the structured claim.
-Explore [counterexamples](docs/claim-review.md), [revision impact and evaluation](docs/revision-review.md)
-or the [Lean 4.32.0 audit](docs/lean-audit.md).
-
-## Examples
-
-- `examples/even-square`: complete release-bundle smoke test with a buildable Lean/Lake fixture.
-- `examples/ramsey-r33`: partial finite-combinatorics example for the statement `R(3,3) <= 6`, including exhaustive search over `2^15` edge colorings and a Proof DAG.
-- `examples/lean-bad`: intentionally bad Lean fixture used to test detection of `sorry` and custom axioms.
-
-## Validation
-
-The GitHub Actions workflow runs:
-
-- skill packaging validation;
-- plugin manifest validation;
-- artifact schema validation;
-- Proof DAG checks;
-- formalization map and Lean trace checks;
-- release inventory checks, regression tests and offline evaluation;
-- Ramsey enumeration;
-- Lean builds with positive and negative axiom checks.
-
-Local validation commands are documented in [docs/mvp-usage.md](docs/mvp-usage.md).
-
-## What ProofForge Is Not
-
-- It is not an autonomous mathematician.
-- It is not a replacement for human mathematical judgment.
-- It is not proof that an informal theorem is true just because a Lean file builds.
-- It does not turn finite computation into a general proof without explicit coverage.
-
-## Roadmap
-
-- Tighten JSON Schemas for nested audit and proof artifacts.
-- Add richer examples from graph theory, combinatorics, and inequality proofs.
-- Evaluate independent Lean checkers for additional reviewed targets.
-
-## Contributing
-
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
-
-Useful contribution areas:
-
-- new AI4Math skills;
-- stronger validators and schemas;
-- realistic examples with reproducible experiments;
-- Lean/mathlib fixtures;
-- documentation improvements.
-
-## Changelog
-
-See [CHANGELOG.md](CHANGELOG.md).
-
-## Security
-
-Please report security issues using [SECURITY.md](SECURITY.md).
-
-## Code of Conduct
-
-This project follows [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
