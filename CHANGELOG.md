@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### 0.2.0-dev.2
+
+- Add repeatable --changed ID to the DAG validator. Report affected nodes in input order and root impact.
+- Use iterative cycle and reachability checks for long dependency chains.
+
 ### 0.2.0-dev.1
 
 - Add [claim review](docs/claim-review.md) for K6 targets, evidence digests and exact counts.

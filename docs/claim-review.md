@@ -39,3 +39,14 @@ authorize release. Strict mode returns 1 for rejection or critical omissions
 and 2 for unconfirmed readiness. There is no trusted approval provider yet.
 Read release_status even if the legacy inventory verdict says pass. Routing
 requires the orchestrator and release audit skills from the same checkout.
+
+## Checking the impact of an edit
+
+~~~sh
+python skills/build-proof-dag/scripts/validate_proof_dag.py examples/ramsey-r33/artifacts/proof-dag.yaml --changed C1
+~~~
+
+The affected nodes are C1 and T0. Repeat --changed for additional IDs.
+The caller identifies changes. An affected node needs review, which does
+not imply its statement is false. Invalid graphs and unknown IDs produce
+no impact result. This command does not edit the DAG.

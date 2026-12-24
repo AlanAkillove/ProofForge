@@ -5,8 +5,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
+
+
+from impact import affected_nodes
 
 
 def load_mapping(path: Path) -> dict:
@@ -26,6 +29,8 @@ def load_mapping(path: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("proof_dag", type=Path)
+    parser.add_argument("--changed", action="append", default=[], metavar="ID",
+                        help="Report affected nodes (repeat for multiple changes)")
     args = parser.parse_args()
 
     dag = load_mapping(args.proof_dag)
@@ -60,10 +65,10 @@ def main() -> int:
         if not isinstance(node.get("depends_on", []), list):
             errors.append(f"{node_id}: depends_on must be a list")
         status = node.get("status")
-        if status not in {"unstarted", "candidate", "checked", "formally-verified", "rejected"}:
+        if not isinstance(status, str) or status not in {"unstarted", "candidate", "checked", "formally-verified", "rejected"}:
             warnings.append(f"{node_id}: unusual status {status!r}")
 
-    if root and root not in by_id:
+    if isinstance(root, str) and root and root not in by_id:
         errors.append(f"root node {root!r} is not present")
 
     graph: dict[str, list[str]] = {}
@@ -73,48 +78,39 @@ def main() -> int:
             deps = []
         graph[node_id] = []
         for dep in deps:
-            if dep not in by_id:
+            if not isinstance(dep, str) or dep not in by_id:
                 errors.append(f"{node_id}: missing dependency {dep!r}")
             elif dep == node_id:
                 errors.append(f"{node_id}: self dependency")
             else:
                 graph[node_id].append(dep)
 
-    visiting: set[str] = set()
-    visited: set[str] = set()
+    try:
+        TopologicalSorter(graph).prepare()
+    except CycleError as exc:
+        errors.append("cycle detected: " + " -> ".join(exc.args[1]))
 
-    def dfs(node_id: str, stack: list[str]) -> None:
-        if node_id in visiting:
-            cycle = " -> ".join(stack + [node_id])
-            errors.append(f"cycle detected: {cycle}")
-            return
-        if node_id in visited:
-            return
-        visiting.add(node_id)
-        for dep in graph.get(node_id, []):
-            dfs(dep, stack + [node_id])
-        visiting.remove(node_id)
-        visited.add(node_id)
+    changed = set(args.changed)
+    for unknown in sorted(changed.difference(graph)):
+        errors.append(f"unknown changed node: {unknown}")
 
-    for node_id in by_id:
-        dfs(node_id, [])
-
-    reachable_from_root: set[str] = set()
-
-    def collect(node_id: str) -> None:
-        if node_id in reachable_from_root:
-            return
-        reachable_from_root.add(node_id)
-        for dep in graph.get(node_id, []):
-            collect(dep)
-
-    if root in by_id:
-        collect(root)
-        for node_id in by_id:
-            if node_id not in reachable_from_root:
+    if isinstance(root, str) and root in graph:
+        reached = set()
+        pending = [root]
+        while pending:
+            current = pending.pop()
+            if current not in reached:
+                reached.add(current)
+                pending.extend(graph[current])
+        for node_id in graph:
+            if node_id not in reached:
                 warnings.append(f"{node_id}: not used by root {root}")
 
     report = {"ok": not errors, "errors": errors, "warnings": warnings}
+    if changed and not errors:
+        affected = affected_nodes(graph, changed)
+        report["affected_nodes"] = [node for node in graph if node in affected]
+        report["root_affected"] = root in affected
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if not errors else 1
 
