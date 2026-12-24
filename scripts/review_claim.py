@@ -5,6 +5,8 @@ import json
 from itertools import combinations
 from pathlib import Path
 
+from witness import validate_witness
+
 
 def unique(pairs):
     obj = dict(pairs)
@@ -34,7 +36,7 @@ def count_k6(k):
         count = sum((mask & t) in (0, t) for t in triangles)
         hist[count] += 1
         if count < k and witness is None:
-            witness = [{"edge": e, "color": (mask >> i) & 1} for i, e in enumerate(edges)]
+            witness = [{"edge": list(e), "color": (mask >> i) & 1} for i, e in enumerate(edges)]
     return {i: n for i, n in enumerate(hist) if n}, witness
 
 
@@ -112,10 +114,14 @@ def review(root, target, node, recompute):
                                  minimum=min(histogram), below_threshold=failures)
     if failures:
         report["candidate_witness"] = witness
-        # Reserved for the independently implemented witness checker.
-        report.update(next_action="CHECK_WITNESS", findings=report["findings"] +
-                      ["INDEPENDENT_WITNESS_REQUIRED"])
-        return report, 2
+        if not validate_witness(6, k, witness):
+            report.update(witness_status="FAIL", next_action="CHECK_WITNESS")
+            report["findings"].append("INVALID_CANDIDATE_WITNESS")
+            return report, 2
+        report.update(witness_status="PASS", coverage="SUFFICIENT", math_status="FAIL",
+                      release_status="FAIL", next_action="REVISE_CLAIM")
+        report["findings"].append("VERIFIED_COUNTEREXAMPLE")
+        return report, 1
     report.update(coverage="SUFFICIENT", math_status="PASS", next_action="HUMAN_REVIEW")
     return report, 0
 

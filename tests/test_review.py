@@ -32,12 +32,14 @@ class ReviewTests(unittest.TestCase):
         for k in (1, 2, 3):
             doc = json.loads((ROOT / f"demo/targets/k6-{k}.json").read_text())
             self.target.write_text(json.dumps(doc))
-            r = self.check(doc, 2 if k == 3 else 0)
+            r = self.check(doc, 1 if k == 3 else 0)
             self.assertEqual(r["computation"]["checked"], 32768)
             self.assertEqual(r["computation"]["below_threshold"], 1760 if k == 3 else 0)
-            self.assertEqual(r["math_status"], "UNKNOWN" if k == 3 else "PASS")
+            self.assertEqual(r["math_status"], "FAIL" if k == 3 else "PASS")
             if k == 3:
                 self.assertEqual(len(r["candidate_witness"]), 15)
+                self.assertEqual(r["witness_status"], "PASS")
+                self.assertEqual(r["release_status"], "FAIL")
 
     def test_target_changes(self):
         self.assertEqual(self.check(dict(self.base, statement="Edited"), 2)["target_match"],

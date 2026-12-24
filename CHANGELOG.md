@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### 0.2.0-dev.3
+
+- Check K6 counterexamples independently before reporting a refutation.
+  The threshold-three replay now exits 1 for a verified counterexample.
+  An invalid witness leaves the claim unresolved (exit 2).
+
 ### 0.2.0-dev.2
 
 - Add repeatable --changed ID to the DAG validator. Report affected nodes in input order and root impact.

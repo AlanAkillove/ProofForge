@@ -14,9 +14,10 @@ python scripts/review_claim.py --target demo/targets/k6-3.json --project demo/su
 1. Exit 1. The submitted threshold differs from the assigned threshold.
 2. Exit 0. Counting all 32,768 labeled two-colorings establishes the structured
    lower bound of two monochromatic triangles. Publication remains unconfirmed.
-3. Exit 2. Exactly 1,760 colorings fall below three. Inspect candidate_witness,
-   a list of edges with zero-based endpoints and binary colors. Independent
-   witness checking is pending, so the claim status remains UNKNOWN.
+3. Exit 1. Exactly 1,760 colorings fall below three. Inspect candidate_witness,
+   a list of edges with zero-based endpoints and binary colors. The independent
+   checker confirms the witness (PASS), refuting the claim (FAIL). If a
+   generated witness fails validation the claim stays UNKNOWN (exit 2).
 
 Use the demo JSON as the input contract. The trusted reviewer must confirm
 that the structured goal represents the statement and assumptions. Text edits
