@@ -39,9 +39,18 @@ def main() -> int:
     found = {key: exists_any(root, names) for key, names in ARTIFACTS.items()}
     present = {key: path for key, path in found.items() if path}
 
+    review = assess(root)
+    blockers = review["blockers"]
+    audits = review["audit_verdicts"]
+
     if not found["problem_contract"]:
-        stage = "IDEA"
-        next_skill = "specify-math-problem"
+        stage, next_skill = "IDEA", "specify-math-problem"
+    elif "falsification_report" in blockers:
+        stage, next_skill = "BLOCKED", "falsify-math-claim"
+    elif "problem_contract" in blockers:
+        stage, next_skill = "BLOCKED", "specify-math-problem"
+    elif "falsification_report" in review["pending"]:
+        stage, next_skill = "REVIEW_REQUIRED", "falsify-math-claim"
     elif not found["literature_ledger"] and not found["proof_dag"]:
         stage = "SPECIFIED"
         next_skill = "map-math-literature"
@@ -60,18 +69,24 @@ def main() -> int:
     elif not found["lemma_certificate"]:
         stage = "BLUEPRINTED"
         next_skill = "prove-proof-node"
+    elif "lemma_certificate" in blockers or "lemma_certificate" in review["pending"]:
+        stage, next_skill = "REVIEW_REQUIRED", "prove-proof-node"
     elif not found["formalization_map"]:
         stage = "INFORMALLY_CLOSED"
         next_skill = "formalize-math-statement"
-    elif not found["lean_trace"]:
-        stage = "FORMALIZED"
-        next_skill = "formalize-proof-dag"
     elif not found["fidelity_audit"]:
         stage = "FORMALIZED"
         next_skill = "audit-formalization-fidelity"
+    elif "fidelity_audit" in blockers or audits.get("fidelity_audit") != "pass":
+        stage, next_skill = "REVIEW_REQUIRED", "audit-formalization-fidelity"
+    elif not found["lean_trace"]:
+        stage = "FORMALIZED"
+        next_skill = "formalize-proof-dag"
     elif not found["lean_audit"]:
         stage = "FORMALIZED"
         next_skill = "audit-lean-project"
+    elif "lean_audit" in blockers or audits.get("lean_audit") != "pass":
+        stage, next_skill = "REVIEW_REQUIRED", "audit-lean-project"
     elif not found["manuscript"]:
         stage = "AUDITED"
         next_skill = "write-math-manuscript"
@@ -82,12 +97,9 @@ def main() -> int:
         stage = "RELEASE_CANDIDATE"
         next_skill = None
 
-    review = assess(root)
-    if "falsification_report" in review["blockers"]:
-        stage, next_skill = "BLOCKED", "falsify-math-claim"
-    elif stage == "RELEASE_CANDIDATE" and not review["release_eligible"]:
+    if stage == "RELEASE_CANDIDATE" and not review["release_eligible"]:
         stage, next_skill = "REVIEW_REQUIRED", "audit-math-release"
-    print(json.dumps({"blockers": review["blockers"], "release_status": review["release_status"],
+    print(json.dumps({"blockers": blockers, "pending": review["pending"], "audit_verdicts": audits, "release_status": review["release_status"],
                       "release_eligible": review["release_eligible"], "stage": stage, "next_skill": next_skill, "artifacts": present}, indent=2, sort_keys=True))
     return 0
 

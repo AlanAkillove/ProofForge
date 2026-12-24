@@ -1,6 +1,6 @@
 ---
 name: audit-math-release
-description: Perform a final independent release audit for an AI4Math project before publication, GitHub release, preprint, blog post, or manuscript submission. Use to check theorem-claim alignment, proof closure, citations, novelty statements, computation reproducibility, Lean fidelity/trust audits, AI disclosure, license, artifact completeness, and release blockers.
+description: Use when asked to review a proposed publication or repository release for missing evidence and unsupported claims.
 ---
 
 # Audit Math Release
@@ -35,3 +35,7 @@ Use this skill as the final gate. It should look for reasons not to release yet 
 
 Use `references/release-audit-template.yaml`. Report findings first, grouped by severity, then give a release verdict and required fixes.
 Treat --inventory as a completeness check only. Use release_status for publication decisions. UNKNOWN blocks release.
+
+## Review guidance
+
+Check that the cited sources and audit logs still refer to the revision being released. Request a fresh check for any changed statement or computation.

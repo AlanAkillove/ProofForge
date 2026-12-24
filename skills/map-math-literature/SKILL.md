@@ -1,6 +1,6 @@
 ---
 name: map-math-literature
-description: Build a source-backed literature map for an AI4Math problem. Use when Codex needs to verify prior results, definitions, open status, related theorems, novelty risk, citation support, or claim-source alignment before proof search or publication.
+description: Use when asked to check prior results, citations and whether sources support a novelty claim.
 ---
 
 # Map Math Literature
@@ -30,3 +30,7 @@ Use this skill to separate verified literature facts from author claims, seconda
 ## Output
 
 Create or update `literature-ledger.yaml` using `references/literature-ledger-template.yaml`. If the user asks for prose, also write a short `literature-map.md`.
+
+## Review guidance
+
+Before claiming a question is open, check the latest source version, corrections and subsequent work. Record the search date, source version and exact theorem or page. If current sources are unavailable, mark the status unresolved.

@@ -1,4 +1,4 @@
 interface:
   display_name: "Specify Math Problem"
   short_description: "Freeze informal math goals into contracts."
-  default_prompt: "Use $specify-math-problem to turn this informal math problem into a frozen problem contract."
+  default_prompt: "Use $specify-math-problem to turn an informal question into a precise statement with explicit assumptions and quantifiers."

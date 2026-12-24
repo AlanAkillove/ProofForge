@@ -1,4 +1,4 @@
 interface:
   display_name: "Formalize Proof DAG"
   short_description: "Implement Proof DAG nodes in Lean."
-  default_prompt: "Use $formalize-proof-dag to implement selected Proof DAG nodes in Lean while preserving DAG traceability."
+  default_prompt: "Use $formalize-proof-dag to implement proofs in Lean 4 for graph nodes whose statements have passed review."

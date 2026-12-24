@@ -1,6 +1,6 @@
 ---
 name: ai4math-orchestrate
-description: Route an AI4Math research project through artifact-gated stages. Use when Codex needs to inspect project status, choose the next AI4Math workflow skill, enforce gates, record handoffs, or prevent proof/research work from advancing without required contracts, falsification reports, Proof DAGs, Lean audits, or release audits.
+description: Use when asked to inspect a research folder to decide what to do next or where a review stopped.
 ---
 
 # AI4Math Orchestrate
@@ -19,9 +19,9 @@ Use this skill as the project dispatcher. It reads frozen artifacts, decides the
 
 ## Stage Order
 
-`IDEA -> SPECIFIED -> FALSIFICATION_SCREENED -> BLUEPRINTED -> INFORMALLY_CLOSED -> FORMALIZED -> AUDITED -> WRITTEN -> RELEASE_CANDIDATE`
+`IDEA -> SPECIFIED -> FALSIFICATION_SCREENED -> ROUTES_EXPLORED -> ROUTES_SELECTED -> BLUEPRINTED -> INFORMALLY_CLOSED -> FORMALIZED -> AUDITED -> WRITTEN -> RELEASE_CANDIDATE`
 
-Optional stages such as literature mapping, route exploration, strategy selection, and manuscript writing may be inserted when their artifacts exist or the user requests them.
+The script suggests a next task from filenames and selected report fields. Verify the contract, graph and lemma certificates yourself before accepting the suggested stage. Resolve BLOCKED or REVIEW_REQUIRED first.
 
 ## Hard Gates
 

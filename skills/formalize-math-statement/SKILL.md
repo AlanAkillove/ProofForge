@@ -1,6 +1,6 @@
 ---
 name: formalize-math-statement
-description: Translate frozen informal mathematical statements, definitions, and selected Proof DAG nodes into Lean 4 while producing a formalization map. Use before Lean proof implementation when Codex must preserve quantifiers, assumptions, conclusions, domains, nondegeneracy conditions, symbol choices, and probe examples for later fidelity audit.
+description: Use when asked to translate a precise mathematical statement into Lean 4 and map its symbols to the original.
 ---
 
 # Formalize Math Statement

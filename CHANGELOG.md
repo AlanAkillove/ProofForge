@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Refresh all 14 skill descriptions and prompts. Document the research workflow,
+  helper scripts and how to evaluate skill selection in a fresh session.
+- Pause on unfinished counterexample screens and unresolved lemma certificates.
+  Review statement fidelity before Lean implementation and resolve audit issues
+  before drafting a manuscript.
+- Test template fields with sample inputs, local skill links, draft generators
+  and route scoring.
+
 ### 0.2.0-rc.1
 
 - Add a local Codex marketplace and self-contained installation commands.

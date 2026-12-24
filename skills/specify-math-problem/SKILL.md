@@ -1,6 +1,6 @@
 ---
 name: specify-math-problem
-description: Convert an informal mathematical goal into a frozen AI4Math problem contract. Use when a theorem, conjecture, construction, classification, optimization target, or research question is not yet precise enough for falsification, proof search, Lean formalization, or audit.
+description: Use when asked to turn an informal question into a precise statement with explicit assumptions and quantifiers.
 ---
 
 # Specify Math Problem

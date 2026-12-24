@@ -1,6 +1,6 @@
 ---
 name: prove-proof-node
-description: Attempt to close exactly one node in an AI4Math Proof DAG and produce a lemma certificate. Use when a specific definition, known result, lemma, computation, or main-theorem node needs local proof, computation, Lean sketching, or rejection without changing the node statement.
+description: Use when asked to attempt one named lemma in an existing proof graph and record any unresolved assumptions.
 ---
 
 # Prove Proof Node

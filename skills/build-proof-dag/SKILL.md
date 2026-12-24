@@ -1,6 +1,6 @@
 ---
 name: build-proof-dag
-description: Convert a selected mathematical proof route into a machine-checkable Proof DAG. Use when a proof idea, route portfolio, or informal outline needs stable lemma IDs, exact statements, dependencies, failure modes, verification requirements, and status tracking before node proving or Lean formalization.
+description: Use when asked to break a proof into named steps or trace which conclusions depend on a changed step.
 ---
 
 # Build Proof DAG
@@ -41,3 +41,7 @@ Each node must include:
 - Changing a node statement invalidates certificates attached to that node.
 
 Use `references/proof-dag-template.yaml` for the artifact shape.
+
+## Review guidance
+
+For one YAML graph, run `scripts/validate_proof_dag.py <graph> --changed <id>` relative to this skill. Repeat the flag for multiple nodes. Report the affected steps as candidates for review. For two ProofForge JSON revision directories, run `python scripts/review_revision.py --baseline <old> --project <new>` from the repository root and explain the dependency paths.

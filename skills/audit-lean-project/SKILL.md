@@ -1,6 +1,6 @@
 ---
 name: audit-lean-project
-description: Audit a Lean 4 project for proof completeness, trust boundaries, suspicious axioms, sorry/admit usage, toolchain reproducibility, and published theorem dependencies. Use when a Lean project or Lean files are claimed to verify an AI4Math result, especially before treating a proof as formally checked.
+description: Use when asked to inspect a Lean project for build failures, unfinished proofs and unexpected axioms.
 ---
 
 # Audit Lean Project
@@ -44,3 +44,7 @@ For a reviewed ProofForge checkout, use the repository-level
 Check the declaration and axiom results separately from the build exit code.
 The lean-bad fixture must reject both sorryAx and magic. If the toolchain
 is unavailable, report the check as unresolved. See docs/lean-audit.md.
+
+## Review guidance
+
+Record the resolved toolchain, dependency versions, source revision and actual commands. Rerun the checks when any of these change.

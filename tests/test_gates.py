@@ -4,7 +4,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = "skills/ai4math-orchestrate/scripts/check_project_state.py"
@@ -26,6 +29,40 @@ class GateTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.project = Path(tmp.name) / "case"
         shutil.copytree(ROOT / "examples/even-square", self.project)
+
+    def test_unfinished_screen(self):
+        path = self.project / "artifacts/falsification-report.yaml"
+        original = yaml.safe_load(path.read_text())
+        for change in ({"tests": []}, {"status": "draft"}, {"logical_status": "inconclusive"},
+                       {"tests": [dict(original["tests"][0], result="inconclusive")]}):
+            path.write_text(yaml.safe_dump(dict(original, **change)))
+            _, state = invoke(STATE, self.project)
+            self.assertEqual(state["next_skill"], "falsify-math-claim")
+            self.assertEqual(state["pending"], ["falsification_report"])
+            _, bundle = invoke(BUNDLE, self.project, "--inventory", "--license-file", ROOT / "LICENSE")
+            self.assertFalse(bundle["ok"])
+
+    def test_conditional_lemma_requires_review(self):
+        path = self.project / "artifacts/lemma-certificate.yaml"
+        path.write_text(path.read_text().replace('"proved"', '"conditional"'))
+        _, state = invoke(STATE, self.project)
+        self.assertEqual(state["next_skill"], "prove-proof-node")
+        self.assertIn("lemma_certificate", state["pending"])
+
+    def test_fidelity_before_proof(self):
+        for name in ("lean-trace", "fidelity-audit"):
+            (self.project / f"artifacts/{name}.yaml").unlink()
+        self.assertEqual(invoke(STATE, self.project)[1]["next_skill"], "audit-formalization-fidelity")
+
+    def test_audit_before_writing(self):
+        (self.project / "manuscript.md").unlink(missing_ok=True)
+        for name, skill in (("lean", "audit-lean-project"), ("fidelity", "audit-formalization-fidelity")):
+            path = self.project / f"artifacts/{name}-audit.yaml"
+            original = path.read_text()
+            for verdict in ("conditional", "fail"):
+                path.write_text(original.replace('verdict: "pass"', f'verdict: "{verdict}"'))
+                self.assertEqual(invoke(STATE, self.project)[1]["next_skill"], skill)
+            path.write_text(original)
 
     def test_failed_review_blocks_routing(self):
         audit = self.project / "artifacts/release-audit.yaml"

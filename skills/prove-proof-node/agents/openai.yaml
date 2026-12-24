@@ -1,4 +1,4 @@
 interface:
   display_name: "Prove Proof Node"
   short_description: "Close one Proof DAG node at a time."
-  default_prompt: "Use $prove-proof-node to attempt one specified Proof DAG node and produce a lemma certificate."
+  default_prompt: "Use $prove-proof-node to attempt one named lemma in an existing proof graph and record any unresolved assumptions."

@@ -7,7 +7,29 @@
 
 [简体中文](README.zh-CN.md)
 
-ProofForge helps you review revisions to a mathematical proof. It compares a claim with the original question, traces which steps rely on changed evidence, and can rerun a calculation to check a counterexample. You can run the Python tools offline or use them with Codex.
+ProofForge brings together Codex skills and local tools for mathematical research. Start with a conjecture, check the literature, look for counterexamples and break a proof into lemmas. When you revise the paper, those records help answer a practical question. If one lemma changes, which conclusions need another look?
+
+## From a question to a paper
+
+The [guide to all 14 skills](docs/mvp-usage.md) lists each task and its output. Start wherever your work stands. If you already have a Lean theorem, you can go straight to comparing it with the original question.
+
+| Stage | Research question | What you keep |
+|---|---|---|
+| Define the problem | Which assumptions matter? What has already been proved? | A precise statement and a record of sources |
+| Look for counterexamples | Which cases might break the claim? How far did the search go? | A counterexample or a search report |
+| Develop the proof | Which approach looks promising? What does each lemma depend on? | Candidate routes, a decision, a dependency graph and lemma records |
+| Check the proof in Lean | Does the statement match the problem? Which axioms does the proof use? | A symbol map, Lean files and separate reviews of meaning and proof dependencies |
+| Write and publish | Can readers trace each claim to a proof, computation or source? | A manuscript and release review |
+
+For an existing folder, ask `$ai4math-orchestrate` to inspect the available records and suggest a next step. The [even-square example](examples/even-square/) follows one result from its original statement through a lemma certificate to Lean.
+
+## What changed in 0.2
+
+The original skills and YAML templates record how a proof develops. The 0.2 preview adds tools to compare two revisions and trace the effect of a change through the proof graph. The six-point example below shows how to rerun a computation and independently check a counterexample. The even-square example shows how to build a Lean project and inspect its axioms.
+
+- [skills/](skills/) contains the instructions, templates and helper scripts. [schemas/](schemas/) defines the formats for research records.
+- [examples/](examples/) contains sample research projects. [demo/](demo/) holds the separate JSON targets, submissions and revision pairs for the review tools. Keep IDs stable across revisions.
+- [scripts/](scripts/) contains the local commands. [evaluation/](evaluation/) records results on fixed cases and [tests/](tests/) covers expected behavior and invalid inputs.
 
 ## How many triangles are guaranteed?
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "Select Proof Strategy"
   short_description: "Compare routes and choose proof strategy."
-  default_prompt: "Use $select-proof-strategy to compare candidate proof routes and choose the next strategy."
+  default_prompt: "Use $select-proof-strategy to compare existing proof routes and recommend one based on evidence and cost."

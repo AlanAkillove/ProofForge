@@ -1,4 +1,4 @@
 interface:
   display_name: "Audit Lean Project"
   short_description: "Audit Lean proof trust and reproducibility."
-  default_prompt: "Use $audit-lean-project to review this Lean project for proof completeness, axioms, and reproducibility."
+  default_prompt: "Use $audit-lean-project to inspect a Lean project for build failures, unfinished proofs and unexpected axioms."

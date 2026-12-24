@@ -82,10 +82,11 @@ def assess(root: Path, license_file: Path | None = None) -> dict:
         required["license"] = str(license_file.resolve())
     missing = sorted(k for k, path in required.items() if not path)
     audits = {}
+    pending = []
     blockers = [key for key, names in REQUIRED.items() if len(list(matches(root, names))) > 1]
     kinds = {"fidelity_audit": "fidelity", "lean_audit": "lean-trust", "release_audit": "release"}
     project_id = None
-    for key in ("problem_contract", "falsification_report", *kinds):
+    for key in ("problem_contract", "falsification_report", "lemma_certificate", *kinds):
         if not required[key]:
             continue
         try:
@@ -94,23 +95,34 @@ def assess(root: Path, license_file: Path | None = None) -> dict:
                 project_id = data.get("project_id")
             if not isinstance(project_id, str) or not project_id or data.get("project_id") != project_id:
                 blockers.append(key)
-            if key in kinds:
+            if key == "lemma_certificate":
+                if data.get("artifact_type") != "lemma-certificate" or data.get("outcome") == "rejected":
+                    blockers.append(key)
+                elif data.get("status") == "draft" or data.get("outcome") != "proved":
+                    pending.append(key)
+            elif key in kinds:
                 audits[key] = audit_verdict(data, kinds[key])
                 if audits[key] in ("fail", "invalid"):
                     blockers.append(key)
             elif key == "falsification_report":
                 tests = data.get("tests")
-                if (data.get("logical_status") == "disproved" or not isinstance(tests, list)
+                if (data.get("artifact_type") != "falsification-report"
+                        or data.get("logical_status") == "disproved" or not isinstance(tests, list)
                         or any(not isinstance(t, dict) or t.get("result") == "counterexample"
                                for t in tests)):
                     blockers.append(key)
+                elif (not tests or data.get("status") == "draft"
+                      or data.get("logical_status") != "screened-not-proved"
+                      or any(t.get("result") != "no-counterexample-found" for t in tests)):
+                    pending.append(key)
         except (ValueError, OSError, yaml.YAMLError, RecursionError):
             blockers.append(key)
     critical = {"problem_contract", "proof_dag", "lemma_certificate", "manuscript", "release_audit"}
     failed = bool(critical.intersection(missing) or blockers)
-    complete = not failed and not missing and all(v == "pass" for v in audits.values())
+    complete = not failed and not pending and not missing and all(v == "pass" for v in audits.values())
     # Uploaded verdicts alone cannot establish independent approval.
     return {
+        "pending": pending,
         "blockers": sorted(set(blockers)), "ok": complete, "scope": "inventory", "release_eligible": False,
         "release_status": "FAIL" if failed else "UNKNOWN",
         "verdict": "fail" if failed else "pass" if complete else "conditional",
