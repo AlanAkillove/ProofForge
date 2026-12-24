@@ -86,14 +86,17 @@ def main(argv=None):
     parser.add_argument("--model", default="deepseek-flash")
     parser.add_argument("--thinking", choices=["enabled", "disabled"], default="enabled")
     parser.add_argument("--max-tokens", type=int, default=2048)
+    parser.add_argument("--truncated-from", action="append", type=Path,
+                        help="Repeat in order for successive truncated development runs")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--max-calls", type=int)
     parser.add_argument("--out", type=Path, default=ROOT.parent / "proofforge-runs")
     args = parser.parse_args(argv)
-    if len(set(args.arms)) != len(args.arms) or not 1 <= args.repeat <= 20 or not 1 <= args.max_tokens <= 8192:
-        parser.error("Use distinct arms, 1..20 repeats and 1..8192 output tokens.")
+    limit = 16384 if args.truncated_from else 8192
+    if len(set(args.arms)) != len(args.arms) or not 1 <= args.repeat <= 20 or not 1 <= args.max_tokens <= limit:
+        parser.error(f"Use distinct arms, 1..20 repeats and 1..{limit} output tokens.")
     if args.live and (not args.max_calls or args.max_calls < 1 or not os.getenv("DEEPSEEK_API_KEY")):
         parser.error("Live runs require DEEPSEEK_API_KEY and a positive --max-calls.")
     if args.suite == "papers-holdout" and args.live and not args.allow_holdout:
@@ -104,6 +107,21 @@ def main(argv=None):
             parser.error("Historical skill mappings are only defined for smoke and pilot.")
         files.extend(["papers.py", "paper_cases.json"])
     jobs = plan(args)
+    if args.truncated_from:
+        from .calibration import ladder
+        if args.suite != "papers-dev" or args.arms != ["baseline"] or args.repeat != 1:
+            parser.error("Budget calibration requires papers-dev, baseline and one repeat.")
+        config, previous = ladder(args.truncated_from)[-1]
+        if args.max_tokens <= config["max_tokens"]:
+            parser.error("Increase the output limit for calibration.")
+        by_key = {job["case"]: job for job in jobs}
+        jobs = [by_key[r["case"]] for r in previous if r["status"] == "truncated"]
+        if not jobs:
+            parser.error("No truncated cases.")
+        for job in jobs:
+            if dict(job["payload"], max_tokens=config["max_tokens"]) != dict(
+                    config, messages=papers.messages(papers.load()[job["case"]], "baseline")):
+                parser.error("Only the token budget may change.")
     source = hashlib.sha256(b"".join((Path(__file__).parent / f).read_bytes()
                                      for f in files)).hexdigest()
     manifest = {"live": args.live, "source": source, "seed": args.seed, "jobs": jobs}

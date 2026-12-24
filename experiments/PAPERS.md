@@ -49,6 +49,16 @@ python -m experiments.runner --suite papers-holdout
 
 ## 如何读结果
 
+[输出预算校准](BUDGET.md) 记录各轮新增响应与累计成绩。下列命令先检查完整基线，然后只为上一轮达到上限的题生成重测计划。默认离线。联网前应先检查题数，再显式设置 `--live` 和 `--max-calls`。BASE、SECOND、THIRD 分别代表各轮真实批次的本地目录。
+
+~~~sh
+python -m experiments.runner --suite papers-dev --arms baseline --truncated-from BASE --max-tokens 8192
+python -m experiments.runner --suite papers-dev --arms baseline --truncated-from BASE --truncated-from SECOND --max-tokens 16384
+python -m experiments.calibration BASE report.md --followup SECOND --followup THIRD
+~~~
+
+汇总时逐题复核提示词、模型、配置和答案，只接受按预算递增且范围相符的完整批次。重测从空会话重新开始。下一次技能对照需要让各组在相同限额下独立完成整套开发题，不能将这次多轮结果直接用作单轮对照。
+
 [首次开发集基线](BASELINE.md) 记录了各题的输出预算和结束状态。用本地原始批次离线复核可运行
 `python -m experiments.calibration <批次目录> report.md`。该命令检查请求配置和题目是否一致，再对最终答案重新评分。
 

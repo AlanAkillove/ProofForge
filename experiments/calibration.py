@@ -8,15 +8,17 @@ from statistics import median
 from . import papers
 
 
-def read_run(folder):
+def read_run(folder, previous=None):
     manifest = json.loads((folder / "manifest.json").read_bytes())
     if not manifest["live"]:
         raise ValueError("mock runs cannot measure accuracy")
     bank = papers.load()
     expected = {key for key, case in bank.items() if case["split"] == "dev"}
+    if previous is not None:
+        expected = {row["case"] for row in previous if row["status"] == "truncated"}
     jobs = manifest["jobs"]
-    if len(jobs) != len(expected) or {j["case"] for j in jobs} != expected:
-        raise ValueError("expected exactly one job per development case")
+    if not expected or len(jobs) != len(expected) or {j["case"] for j in jobs} != expected:
+        raise ValueError("expected exactly one job per eligible development case")
     rows = []
     config = None
     for i, job in enumerate(jobs):
@@ -40,6 +42,20 @@ def read_run(folder):
             raise ValueError(f"{key}: recorded grade differs from current grader")
         rows.append(row)
     return manifest["commit"], config, rows
+
+
+def ladder(folders):
+    """Validate that each follow-up contains precisely the previous length stops."""
+    runs = []
+    for folder in folders:
+        _, config, rows = read_run(folder, runs[-1][1] if runs else None)
+        if runs:
+            prior = runs[-1][0]
+            if config["max_tokens"] <= prior["max_tokens"] or dict(
+                    config, max_tokens=prior["max_tokens"]) != prior:
+                raise ValueError("only the output limit may increase")
+        runs.append((config, rows))
+    return runs
 
 
 def metrics(rows):
@@ -108,9 +124,57 @@ def report(folder):
     return "\n".join(lines) + "\n"
 
 
+def budget_report(folders):
+    runs = ladder(folders)
+    first = runs[0][0]
+    lines = [
+        "# 开发题的输出预算校准",
+        "",
+        f"模型 `{first['model']}`，思考模式 `{first['thinking']['type']}`。"
+        "每轮只对上一轮因长度限制而未完成的题发起新请求。各轮题目和提示相同，不传入此前的响应。",
+        "",
+        "| 输出上限 | 本轮题数 | 正确 | 答错 | 格式异常 | 截断 | 输入 token | 输出 token |",
+        "|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    latest = {}
+    total = 0
+    for config, rows in runs:
+        latest.update((r["case"], r) for r in rows)
+        total += sum(r["usage"]["total_tokens"] for r in rows)
+        counts = [config["max_tokens"], *metrics(rows)[:5]]
+        for field in ("prompt_tokens", "completion_tokens"):
+            counts.append(sum(r["usage"][field] for r in rows))
+        lines.append("| " + " | ".join(map(str, counts)) + " |")
+    n, passed, _, _, _, both, pairs, _ = metrics(list(latest.values()))
+    lines.extend(["", f"分轮重测后共答对 {passed}/{n}（{passed/n:.1%}），"
+                  f"两题均答对 {both}/{pairs} 对（{both/pairs:.1%}）。"
+                  f"含重复尝试的已返回用量合计 {total:,} token，不含未返回用量的网络超时。",
+                  "", "这些是分轮策略的累计结果。后几轮只测了子集，无法估计全套题在统一高预算下的一次作答准确率。"
+                  "重新采样也可能改变结果。本轮没有技能组，不能据此判断技能是否有效。",
+                  "", "## 按题材查看最后一份响应", "",
+                  "| 题材 | 题数 | 正确 | 答错 | 格式异常 | 截断 | 两题均正确 | 总对数 |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|"])
+    bank = papers.load()
+    for family in sorted({bank[k]["family"] for k in latest}):
+        group = [row for k, row in latest.items() if bank[k]["family"] == family]
+        lines.append("| " + family + " | " + " | ".join(map(str, metrics(group)[:7])) + " |")
+    lines.extend(["", "## 重测明细", "",
+                  "| 题号 | 上限 | 状态 | 输出 token | 推理 token |",
+                  "|---|---:|---|---:|---:|"])
+    for config, rows in runs[1:]:
+        for r in sorted(rows, key=lambda r: r["case"]):
+            usage = r["usage"]
+            thinking = usage.get("completion_tokens_details", {}).get("reasoning_tokens", "未知")
+            lines.append(f"| {r['case']} | {config['max_tokens']} | {r['status']} | "
+                         f"{usage['completion_tokens']} | {thinking} |")
+    return "\n".join(lines) + "\n"
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--followup", type=Path, action="append")
     args = parser.parse_args()
-    args.output.write_text(report(args.folder), encoding="utf-8", newline="\n")
+    text = budget_report([args.folder, *args.followup]) if args.followup else report(args.folder)
+    args.output.write_text(text, encoding="utf-8", newline="\n")

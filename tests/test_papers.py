@@ -41,6 +41,35 @@ def possible(kind, d):
 class PaperTests(unittest.TestCase):
     @patch.dict(os.environ, DEEPSEEK_API_KEY="fake")
     @patch("experiments.runner.request")
+    def test_budget_followup(self, request):
+        def answer(finish):
+            return {"finish": finish, "model": "deepseek-flash", "content": '{"answer":null}',
+                    "usage": {"prompt_tokens": 1, "completion_tokens": 3, "total_tokens": 4}}
+
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            args = ["--out", tmp, "--suite", "papers-dev", "--arms", "baseline",
+                    "--live", "--max-calls", "36"]
+            request.side_effect = [answer("length")]*2 + [answer("stop")]*34
+            runner.main(args)
+            base = next(Path(tmp).glob("live-*"))
+            retry = args + ["--truncated-from", str(base), "--max-tokens", "8192"]
+            with self.assertRaises(SystemExit):
+                runner.main(retry + ["--thinking", "disabled"])
+            request.side_effect = [answer("length"), answer("stop")]
+            runner.main(retry)
+            second, = set(Path(tmp).glob("live-*")) - {base}
+            self.assertEqual(request.call_count, 38)
+            self.assertIn("| 8192 | 2 |", calibration.budget_report([base, second]))
+            with self.assertRaises(ValueError):
+                calibration.ladder([base, base])
+            request.side_effect = [answer("stop")]
+            runner.main(retry + ["--truncated-from", str(second), "--max-tokens", "16384"])
+            third, = set(Path(tmp).glob("live-*")) - {base, second}
+            self.assertIn("| 16384 | 1 |", calibration.budget_report([base, second, third]))
+            self.assertEqual(request.call_count, 39)
+
+    @patch.dict(os.environ, DEEPSEEK_API_KEY="fake")
+    @patch("experiments.runner.request")
     def test_regrade_calibration(self, request):
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
             request.return_value = {
