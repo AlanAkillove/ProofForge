@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Add 48 paper-inspired cases in 24 contrast pairs with local verification,
+  separate development and holdout suites, and pair-level reporting.
+
 - Add a local pilot for comparing optional and mandatory guidance on 16 math
   review tasks. Offline runs make no API requests.
 

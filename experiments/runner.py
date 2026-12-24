@@ -10,6 +10,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
+from . import papers
 from .pilot import ARMS, CASES, HISTORY, ROOT, grade, messages
 
 
@@ -40,12 +41,18 @@ def plan(args):
     keys = list(CASES) if args.suite == "pilot" else [k for k in CASES if k.endswith("-1")]
     jobs = []
     rng = random.Random(args.seed)
+    paper_suite = args.suite.startswith("papers-")
+    if paper_suite:
+        split = args.suite.removeprefix("papers-")
+        keys = [k for k, item in papers.load().items() if item["split"] == split]
+        rng.shuffle(keys)
     for rep in range(args.repeat):
         for key in keys:
             for arm in rng.sample(args.arms, len(args.arms)):
                 payload = {"model": args.model, "thinking": {"type": args.thinking},
                            "response_format": {"type": "json_object"}, "max_tokens": args.max_tokens,
-                           "messages": messages(key, arm)}
+                           "messages": (papers.messages(papers.load()[key], arm) if paper_suite
+                                        else messages(key, arm))}
                 jobs.append({"case": key, "arm": arm, "repeat": rep, "payload": payload})
     return jobs
 
@@ -73,7 +80,8 @@ def summarize(rows, reference="baseline"):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=["smoke", "pilot"], default="smoke")
+    parser.add_argument("--suite", choices=["smoke", "pilot", "papers-dev", "papers-holdout"], default="smoke")
+    parser.add_argument("--allow-holdout", action="store_true")
     parser.add_argument("--arms", nargs="+", choices=[*ARMS, *HISTORY], default=list(ARMS))
     parser.add_argument("--model", default="deepseek-flash")
     parser.add_argument("--thinking", choices=["enabled", "disabled"], default="enabled")
@@ -88,9 +96,16 @@ def main(argv=None):
         parser.error("Use distinct arms, 1..20 repeats and 1..8192 output tokens.")
     if args.live and (not args.max_calls or args.max_calls < 1 or not os.getenv("DEEPSEEK_API_KEY")):
         parser.error("Live runs require DEEPSEEK_API_KEY and a positive --max-calls.")
+    if args.suite == "papers-holdout" and args.live and not args.allow_holdout:
+        parser.error("Live holdout requires --allow-holdout.")
+    files = ["pilot.py", "runner.py"]
+    if args.suite.startswith("papers-"):
+        if set(args.arms) & HISTORY.keys():
+            parser.error("Historical skill mappings are only defined for smoke and pilot.")
+        files.extend(["papers.py", "paper_cases.json"])
     jobs = plan(args)
     source = hashlib.sha256(b"".join((Path(__file__).parent / f).read_bytes()
-                                     for f in ["pilot.py", "runner.py"])).hexdigest()
+                                     for f in files)).hexdigest()
     manifest = {"live": args.live, "source": source, "seed": args.seed, "jobs": jobs}
     fingerprint = hashlib.sha256(encode(manifest)).hexdigest()[:16]
     folder = args.out / (("live-" if args.live else "mock-") + fingerprint)
@@ -120,8 +135,12 @@ def main(argv=None):
                 reason = str(exc) if type(exc) is RuntimeError and str(exc).startswith("HTTP ") else type(exc).__name__
                 print(f"Stopped at job {idx}: {reason}. Check billing before resuming.")
                 return 1
-            row["status"] = (grade(row["case"], row["content"]) if row["finish"] == "stop"
-                             else "truncated" if row["finish"] == "length" else "invalid")
+            if row["finish"] != "stop":
+                row["status"] = "truncated" if row["finish"] == "length" else "invalid"
+            elif args.suite.startswith("papers-"):
+                row["status"] = papers.grade(papers.load()[row["case"]], row["content"])
+            else:
+                row["status"] = grade(row["case"], row["content"])
         else:
             row["status"] = "mock"
         row["elapsed_s"] = round(time.monotonic() - start, 3)
@@ -132,6 +151,8 @@ def main(argv=None):
         rows.append(row)
     summary = dict(summarize(rows), planned=len(jobs), recorded=len(rows), new_calls=calls)
     summary.update(summarize(rows, "adaptive"))
+    if args.suite.startswith("papers-"):
+        summary["contrast_pairs"] = papers.paired_scores(rows)
     (folder / "summary.json").write_bytes(encode(summary))
     print(json.dumps(summary, indent=2))
     return 0
