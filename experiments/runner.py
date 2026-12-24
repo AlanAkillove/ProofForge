@@ -1,0 +1,141 @@
+"""Run a small, paired experiment. The default transport is offline."""
+import argparse
+import hashlib
+import http.client
+import json
+import os
+import random
+import subprocess
+import time
+from collections import Counter
+from pathlib import Path
+
+from .pilot import ARMS, CASES, HISTORY, ROOT, grade, messages
+
+
+def encode(data):
+    return json.dumps(data, ensure_ascii=False, sort_keys=True).encode("utf-8")
+
+
+def request(payload):
+    conn = http.client.HTTPSConnection("api.deepseek.com", timeout=120)
+    try:
+        conn.request("POST", "/chat/completions", encode(payload), {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + os.environ["DEEPSEEK_API_KEY"],
+        })
+        response = conn.getresponse()
+        if response.status != 200:
+            raise RuntimeError(f"HTTP {response.status}")
+        data = json.loads(response.read())
+        choice = data["choices"][0]
+        # Retain the final answer and counters only.
+        return {"content": choice["message"]["content"], "finish": choice["finish_reason"],
+                "usage": data["usage"], "model": data["model"], "id": data.get("id")}
+    finally:
+        conn.close()
+
+
+def plan(args):
+    keys = list(CASES) if args.suite == "pilot" else [k for k in CASES if k.endswith("-1")]
+    jobs = []
+    rng = random.Random(args.seed)
+    for rep in range(args.repeat):
+        for key in keys:
+            for arm in rng.sample(args.arms, len(args.arms)):
+                payload = {"model": args.model, "thinking": {"type": args.thinking},
+                           "response_format": {"type": "json_object"}, "max_tokens": args.max_tokens,
+                           "messages": messages(key, arm)}
+                jobs.append({"case": key, "arm": arm, "repeat": rep, "payload": payload})
+    return jobs
+
+
+def summarize(rows, reference="baseline"):
+    counts = {}
+    paired = {}
+    tokens = Counter()
+    for row in rows:
+        arm = row["arm"]
+        counts.setdefault(arm, Counter())[row["status"]] += 1
+        if row["status"] in {"pass", "wrong", "invalid", "truncated"}:
+            paired.setdefault((row["case"], row["repeat"]), {})[arm] = row["status"] == "pass"
+        tokens[arm] += row.get("usage", {}).get("total_tokens", 0)
+    changes = {}
+    for arm in sorted(counts.keys() - {reference}):
+        pairs = [(p[reference], p[arm]) for p in paired.values() if arm in p and reference in p]
+        if pairs:
+            wins = sum(b and not a for a, b in pairs)
+            losses = sum(a and not b for a, b in pairs)
+            changes[arm] = {"paired": len(pairs), "recovered": wins, "regressed": losses,
+                            "reference_pass": sum(a for a, _ in pairs), "gain": (wins-losses)/len(pairs)}
+    return {"counts": counts, "tokens": tokens, "vs_" + reference: changes}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--suite", choices=["smoke", "pilot"], default="smoke")
+    parser.add_argument("--arms", nargs="+", choices=[*ARMS, *HISTORY], default=list(ARMS))
+    parser.add_argument("--model", default="deepseek-flash")
+    parser.add_argument("--thinking", choices=["enabled", "disabled"], default="enabled")
+    parser.add_argument("--max-tokens", type=int, default=2048)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--max-calls", type=int)
+    parser.add_argument("--out", type=Path, default=ROOT.parent / "proofforge-runs")
+    args = parser.parse_args(argv)
+    if len(set(args.arms)) != len(args.arms) or not 1 <= args.repeat <= 20 or not 1 <= args.max_tokens <= 8192:
+        parser.error("Use distinct arms, 1..20 repeats and 1..8192 output tokens.")
+    if args.live and (not args.max_calls or args.max_calls < 1 or not os.getenv("DEEPSEEK_API_KEY")):
+        parser.error("Live runs require DEEPSEEK_API_KEY and a positive --max-calls.")
+    jobs = plan(args)
+    source = hashlib.sha256(b"".join((Path(__file__).parent / f).read_bytes()
+                                     for f in ["pilot.py", "runner.py"])).hexdigest()
+    manifest = {"live": args.live, "source": source, "seed": args.seed, "jobs": jobs}
+    fingerprint = hashlib.sha256(encode(manifest)).hexdigest()[:16]
+    folder = args.out / (("live-" if args.live else "mock-") + fingerprint)
+    folder.mkdir(parents=True, exist_ok=True)
+    print(f"{len(jobs)} planned, output {folder}")
+    path = folder / "manifest.json"
+    if not path.exists():
+        revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
+        path.write_bytes(encode(dict(manifest, commit=revision.stdout.strip())))
+    rows = []
+    calls = 0
+    for idx, job in enumerate(jobs):
+        path = folder / f"{idx:04}.json"
+        if path.exists():
+            rows.append(json.loads(path.read_bytes()))
+            continue
+        if args.live and calls >= args.max_calls:
+            continue
+        row = {k: v for k, v in job.items() if k != "payload"}
+        start = time.monotonic()
+        if args.live:
+            calls += 1
+            try:
+                row.update(request(job["payload"]))
+            except (OSError, ValueError, KeyError, TypeError, IndexError, RuntimeError, http.client.HTTPException) as exc:
+                # A failed request may have been billed. Never retry implicitly.
+                reason = str(exc) if type(exc) is RuntimeError and str(exc).startswith("HTTP ") else type(exc).__name__
+                print(f"Stopped at job {idx}: {reason}. Check billing before resuming.")
+                return 1
+            row["status"] = (grade(row["case"], row["content"]) if row["finish"] == "stop"
+                             else "truncated" if row["finish"] == "length" else "invalid")
+        else:
+            row["status"] = "mock"
+        row["elapsed_s"] = round(time.monotonic() - start, 3)
+        row["time_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        temp = path.with_suffix(".tmp")
+        temp.write_bytes(encode(row))
+        temp.replace(path)
+        rows.append(row)
+    summary = dict(summarize(rows), planned=len(jobs), recorded=len(rows), new_calls=calls)
+    summary.update(summarize(rows, "adaptive"))
+    (folder / "summary.json").write_bytes(encode(summary))
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

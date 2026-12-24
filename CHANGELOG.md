@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Add a local pilot for comparing optional and mandatory guidance on 16 math
+  review tasks. Offline runs make no API requests.
+
 - Refresh all 14 skill descriptions and prompts. Document the research workflow,
   helper scripts and how to evaluate skill selection in a fresh session.
 - Pause on unfinished counterexample screens and unresolved lemma certificates.
