@@ -83,9 +83,11 @@ def main() -> int:
         next_skill = None
 
     review = assess(root)
-    if stage == "RELEASE_CANDIDATE" and not review["release_eligible"]:
+    if "falsification_report" in review["blockers"]:
+        stage, next_skill = "BLOCKED", "falsify-math-claim"
+    elif stage == "RELEASE_CANDIDATE" and not review["release_eligible"]:
         stage, next_skill = "REVIEW_REQUIRED", "audit-math-release"
-    print(json.dumps({"release_status": review["release_status"],
+    print(json.dumps({"blockers": review["blockers"], "release_status": review["release_status"],
                       "release_eligible": review["release_eligible"], "stage": stage, "next_skill": next_skill, "artifacts": present}, indent=2, sort_keys=True))
     return 0
 

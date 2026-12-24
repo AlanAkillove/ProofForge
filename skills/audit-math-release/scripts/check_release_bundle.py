@@ -30,13 +30,50 @@ OPTIONAL = {
 }
 
 
-def exists_any(root: Path, names: list[str]) -> str | None:
+class UniqueLoader(yaml.SafeLoader):
+    def construct_mapping(self, node, deep=False):
+        result = super().construct_mapping(node, deep=deep)
+        if len(result) != len(node.value):
+            raise ValueError("ambiguous mapping keys")
+        return result
+
+
+def matches(root, names):
     for name in names:
         for place in (root, root / "artifacts", root / "ai4math"):
             path = place / name
             if path.resolve().is_relative_to(root) and path.is_file():
-                return str(path)
-    return None
+                yield str(path)
+
+
+def exists_any(root: Path, names: list[str]) -> str | None:
+    return next(matches(root, names), None)
+
+
+def read_report(path):
+    data = yaml.load(Path(path).read_text(encoding="utf-8"), Loader=UniqueLoader)
+    if not isinstance(data, dict):
+        raise ValueError("expected mapping")
+    return data
+
+
+def audit_verdict(data, kind):
+    checks = data.get("checks")
+    if (data.get("artifact_type") != "audit-report" or data.get("audit_kind") != kind
+            or not isinstance(checks, list) or not checks):
+        return "invalid"
+    verdict = data.get("verdict")
+    if verdict not in ("pass", "fail", "conditional"):
+        return "invalid"
+    for check in checks:
+        if not isinstance(check, dict) or check.get("result") not in (
+                "pass", "fail", "not-run", "not-applicable"):
+            return "invalid"
+        if check.get("severity") == "critical" and check["result"] == "fail":
+            return "fail"
+        if check["result"] in ("not-run", "fail") and verdict == "pass":
+            verdict = "conditional"
+    return verdict
 
 
 def assess(root: Path, license_file: Path | None = None) -> dict:
@@ -45,20 +82,36 @@ def assess(root: Path, license_file: Path | None = None) -> dict:
         required["license"] = str(license_file.resolve())
     missing = sorted(k for k, path in required.items() if not path)
     audits = {}
-    for key in ("fidelity_audit", "lean_audit", "release_audit"):
-        if required[key]:
-            try:
-                data = yaml.safe_load(Path(required[key]).read_text(encoding="utf-8"))
-                verdict = data.get("verdict") if isinstance(data, dict) else None
-                audits[key] = verdict if verdict in ("pass", "conditional", "fail") else "invalid"
-            except (ValueError, OSError, yaml.YAMLError):
-                audits[key] = "invalid"
+    blockers = [key for key, names in REQUIRED.items() if len(list(matches(root, names))) > 1]
+    kinds = {"fidelity_audit": "fidelity", "lean_audit": "lean-trust", "release_audit": "release"}
+    project_id = None
+    for key in ("problem_contract", "falsification_report", *kinds):
+        if not required[key]:
+            continue
+        try:
+            data = read_report(required[key])
+            if key == "problem_contract":
+                project_id = data.get("project_id")
+            if not isinstance(project_id, str) or not project_id or data.get("project_id") != project_id:
+                blockers.append(key)
+            if key in kinds:
+                audits[key] = audit_verdict(data, kinds[key])
+                if audits[key] in ("fail", "invalid"):
+                    blockers.append(key)
+            elif key == "falsification_report":
+                tests = data.get("tests")
+                if (data.get("logical_status") == "disproved" or not isinstance(tests, list)
+                        or any(not isinstance(t, dict) or t.get("result") == "counterexample"
+                               for t in tests)):
+                    blockers.append(key)
+        except (ValueError, OSError, yaml.YAMLError, RecursionError):
+            blockers.append(key)
     critical = {"problem_contract", "proof_dag", "lemma_certificate", "manuscript", "release_audit"}
-    failed = bool(critical.intersection(missing) or {"fail", "invalid"}.intersection(audits.values()))
-    complete = not missing and all(v == "pass" for v in audits.values())
+    failed = bool(critical.intersection(missing) or blockers)
+    complete = not failed and not missing and all(v == "pass" for v in audits.values())
     # Uploaded verdicts alone cannot establish independent approval.
     return {
-        "ok": complete, "scope": "inventory", "release_eligible": False,
+        "blockers": sorted(set(blockers)), "ok": complete, "scope": "inventory", "release_eligible": False,
         "release_status": "FAIL" if failed else "UNKNOWN",
         "verdict": "fail" if failed else "pass" if complete else "conditional",
         "present_required": {k: v for k, v in required.items() if v},
@@ -75,7 +128,9 @@ def main() -> int:
     args = parser.parse_args()
     report = assess(args.project_dir.resolve(), args.license_file)
     if not args.inventory:
-        report.update(scope="release", ok=report["release_eligible"])
+        report.update(scope="release", ok=report["release_eligible"],
+                      inventory_verdict=report["verdict"],
+                      verdict="fail" if report["release_status"] == "FAIL" else "conditional")
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if report["ok"] else 1 if report["release_status"] == "FAIL" else 2
 

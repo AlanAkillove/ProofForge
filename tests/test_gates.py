@@ -50,3 +50,50 @@ class GateTests(unittest.TestCase):
             code, result = invoke(VALIDATE, path)
             self.assertEqual(code, 1)
             self.assertTrue(result["errors"])
+
+    def test_inventory_is_not_approval(self):
+        args = [self.project, "--license-file", ROOT / "LICENSE"]
+        code, report = invoke(BUNDLE, *args, "--inventory")
+        self.assertEqual((code, report["verdict"]), (0, "pass"))
+        self.assertFalse(report["release_eligible"])
+        code, report = invoke(BUNDLE, *args)
+        self.assertEqual((code, report["verdict"]), (2, "conditional"))
+
+    def test_counterexample_stops_routing(self):
+        path = self.project / "artifacts/falsification-report.yaml"
+        for old, new in [("screened-not-proved", "disproved"),
+                         ("no-counterexample-found", "counterexample")]:
+            original = path.read_text(encoding="utf-8")
+            path.write_text(original.replace(old, new), encoding="utf-8")
+            _, state = invoke(STATE, self.project)
+            self.assertEqual(state["stage"], "BLOCKED")
+            self.assertEqual(state["next_skill"], "falsify-math-claim")
+            self.assertEqual(invoke(BUNDLE, self.project, "--inventory")[0], 1)
+            path.write_text(original, encoding="utf-8")
+
+    def test_conflicting_audits(self):
+        path = self.project / "artifacts/release-audit.yaml"
+        original = path.read_text(encoding="utf-8")
+        for bad in [original + "\nverdict: pass\n", original.replace('result: "pass"', 'result: "fail"'),
+                    original.replace('project_id: "even-square"', 'project_id: "other"')]:
+            path.write_text(bad, encoding="utf-8")
+            self.assertEqual(invoke(BUNDLE, self.project)[0], 1)
+        path.write_text(original, encoding="utf-8")
+        (self.project / "release-audit.yaml").write_text("verdict: pass")
+        self.assertEqual(invoke(BUNDLE, self.project)[0], 1)
+
+    def test_no_checks_is_not_success(self):
+        folder = self.project / "empty"
+        folder.mkdir()
+        self.assertEqual(invoke("scripts/validate_skills.py", folder)[0], 1)
+        (folder / "unknown.json").write_text('{"artifact_type":"unrecognized"}')
+        self.assertEqual(invoke(VALIDATE, folder, "--allow-unknown")[0], 1)
+
+    def test_duplicate_artifact_in_one_project(self):
+        folder = self.project / "duplicates"
+        folder.mkdir()
+        for name in ["one.yaml", "two.yaml"]:
+            shutil.copyfile(self.project / "artifacts/proof-dag.yaml", folder / name)
+        code, report = invoke(VALIDATE, folder)
+        self.assertEqual(code, 1)
+        self.assertEqual(report["errors"][0]["error"], "duplicate artifact id")
