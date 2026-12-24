@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### 0.2.0-dev.5
+
+- Add [Lean fixture audits](docs/lean-audit.md) with clean Lake builds, type
+  checks, transitive axiom policy and SHA-256 input records.
+- Exercise a valid theorem, rejected axioms and a mismatched target in CI.
+
 ### 0.2.0-dev.4
 
 - Compare fixed-node JSON proof revisions, check referenced evidence bytes

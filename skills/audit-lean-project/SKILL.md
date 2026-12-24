@@ -36,3 +36,11 @@ Use this skill to audit Lean trust, not theorem meaning. It checks whether Lean 
 - `fail`: release theorem uses `sorryAx`, unapproved axioms, hidden trust, or cannot be built under recorded versions.
 
 Do not claim semantic correctness from this audit alone.
+
+## ProofForge fixtures
+
+For a reviewed ProofForge checkout, use the repository-level
+`python scripts/audit_lean.py --fixture even-square` from the repository root.
+Check the declaration and axiom results separately from the build exit code.
+The lean-bad fixture must reject both sorryAx and magic. If the toolchain
+is unavailable, report the check as unresolved. See docs/lean-audit.md.
