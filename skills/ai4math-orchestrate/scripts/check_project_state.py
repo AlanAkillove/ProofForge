@@ -30,12 +30,8 @@ ARTIFACTS = {
 }
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("project_dir", type=Path)
-    args = parser.parse_args()
-
-    root = args.project_dir.resolve()
+def inspect_project(project_dir: Path) -> dict:
+    root = project_dir.resolve()
     found = {key: exists_any(root, names) for key, names in ARTIFACTS.items()}
     present = {key: path for key, path in found.items() if path}
 
@@ -99,8 +95,16 @@ def main() -> int:
 
     if stage == "RELEASE_CANDIDATE" and not review["release_eligible"]:
         stage, next_skill = "REVIEW_REQUIRED", "audit-math-release"
-    print(json.dumps({"blockers": blockers, "pending": review["pending"], "audit_verdicts": audits, "release_status": review["release_status"],
-                      "release_eligible": review["release_eligible"], "stage": stage, "next_skill": next_skill, "artifacts": present}, indent=2, sort_keys=True))
+    return {"blockers": blockers, "pending": review["pending"], "audit_verdicts": audits,
+            "release_status": review["release_status"], "release_eligible": review["release_eligible"],
+            "stage": stage, "next_skill": next_skill, "artifacts": present}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("project_dir", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(inspect_project(args.project_dir), indent=2, sort_keys=True))
     return 0
 
 

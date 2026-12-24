@@ -1,4 +1,6 @@
-# Choosing a ProofForge skill
+# Earlier ProofForge skills
+
+For the current plugin see [the seven skills and migration guide](skills-v2.md). The commands here still use the original helper paths.
 
 Start with the question you need answered. If you already have a Lean statement, you can go straight to the comparison with the original problem. For a full worked folder, see [even-square](../examples/even-square).
 

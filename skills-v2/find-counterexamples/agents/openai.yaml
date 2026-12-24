@@ -1,0 +1,4 @@
+interface:
+  display_name: "Find counterexamples"
+  short_description: "Find and independently check counterexamples."
+  default_prompt: "Use $find-counterexamples to test this claim and verify any witness against every assumption."

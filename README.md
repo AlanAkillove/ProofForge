@@ -11,7 +11,7 @@ ProofForge brings together Codex skills and local tools for mathematical researc
 
 ## From a question to a paper
 
-The [guide to all 14 skills](docs/mvp-usage.md) lists each task and its output. Start wherever your work stands. If you already have a Lean theorem, you can go straight to comparing it with the original question.
+The [guide to all 7 skills](docs/skills-v2.md) lists each task and its output. Start wherever your work stands. If you already have a Lean theorem, you can go straight to comparing it with the original question.
 
 | Stage | Research question | What you keep |
 |---|---|---|
@@ -21,13 +21,13 @@ The [guide to all 14 skills](docs/mvp-usage.md) lists each task and its output. 
 | Check the proof in Lean | Does the statement match the problem? Which axioms does the proof use? | A symbol map, Lean files and separate reviews of meaning and proof dependencies |
 | Write and publish | Can readers trace each claim to a proof, computation or source? | A manuscript and release review |
 
-For an existing folder, ask `$ai4math-orchestrate` to inspect the available records and suggest a next step. The [even-square example](examples/even-square/) follows one result from its original statement through a lemma certificate to Lean.
+For an existing folder, run `python scripts/project_status.py PROJECT` to see which records exist and what to review next. The [even-square example](examples/even-square/) follows one result from its original statement through a lemma certificate to Lean.
 
 ## What changed in 0.2
 
 The original skills and YAML templates record how a proof develops. The 0.2 preview adds tools to compare two revisions and trace the effect of a change through the proof graph. The six-point example below shows how to rerun a computation and independently check a counterexample. The even-square example shows how to build a Lean project and inspect its axioms.
 
-- [skills/](skills/) contains the instructions, templates and helper scripts. [schemas/](schemas/) defines the formats for research records.
+- [skills-v2/](skills-v2/) contains the seven active skills. [skills/](skills/) retains the original templates, scripts and instructions. [schemas/](schemas/) defines the formats for research records.
 - [examples/](examples/) contains sample research projects. [demo/](demo/) holds the separate JSON targets, submissions and revision pairs for the review tools. Keep IDs stable across revisions.
 - [scripts/](scripts/) contains the local commands. [evaluation/](evaluation/) records results on fixed cases and [tests/](tests/) covers expected behavior and invalid inputs.
 
@@ -89,14 +89,14 @@ The [second example](docs/lean-audit.md) shows why this matters. Both declaratio
 
 ## Using ProofForge with Codex
 
-The plugin includes [14 skills](docs/mvp-usage.md) for tasks such as defining a problem, looking for counterexamples and reviewing proofs. If your Codex CLI supports local marketplaces, run these commands from a clean checkout. The plugin packages the whole directory, so keep virtual environments and private files outside it.
+The plugin includes [7 skills](docs/skills-v2.md) for tasks such as defining a problem, looking for counterexamples and reviewing proofs. If your Codex CLI supports local marketplaces, run these commands from a clean checkout. The plugin packages the whole directory, so keep virtual environments and private files outside it.
 
 ~~~sh
 codex plugin marketplace add .
 codex plugin add proof-forge@proofforge-local
 ~~~
 
-Start a new task and try asking Codex, “Use `$build-proof-dag` to inspect the Ramsey example. If the result of computation C1 changes, which conclusions should I revisit?”
+Start a new task and try asking Codex, “Use `$proof-forge:develop-proof` to inspect the Ramsey example. If the result of computation C1 changes, which conclusions should I revisit?”
 
 ---
 

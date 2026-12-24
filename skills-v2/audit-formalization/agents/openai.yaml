@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit formalization"
+  short_description: "Check Lean meaning and proof dependencies separately."
+  default_prompt: "Use $audit-formalization to compare the theorem with the original claim and report any separate Lean trust issues."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Formalize in Lean"
+  short_description: "Translate statements or implement Lean proofs."
+  default_prompt: "Use $formalize-lean to translate this theorem into Lean and identify how each assumption is represented."

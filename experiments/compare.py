@@ -4,20 +4,24 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from . import papers, review
+from . import papers, review, skill_profiles
 from .pilot import ARMS
 
 
-def read(folder, *, audit=False):
+def read(folder, *, audit=False, skills=False):
+    arms = skill_profiles.COMPARISON if skills else ARMS
+    audit = audit or skills
     manifest = json.loads((folder / "manifest.json").read_bytes())
     cases = review.BANK if audit else {k: c for k, c in papers.load().items() if c["split"] == "dev"}
     messages = review.messages if audit else papers.messages
-    expected = {(k, arm) for k in cases for arm in ARMS}
+    if skills:
+        messages = skill_profiles.messages
+    expected = {(k, arm) for k in cases for arm in arms}
     jobs = manifest["jobs"]
     if not manifest["live"] or len(jobs) != len(expected) or {
             (j["case"], j["arm"]) for j in jobs} != expected:
-        raise ValueError("Expected a complete four-arm development run")
-    groups = {arm: {} for arm in ARMS}
+        raise ValueError("Expected a complete development run with matching arms")
+    groups = {arm: {} for arm in arms}
     config = None
     for i, job in enumerate(jobs):
         key, arm = job["case"], job["arm"]
@@ -54,14 +58,14 @@ def contrast(ref, other):
     return gains, losses
 
 
-def audit_report(folder):
-    manifest, config, groups = read(folder, audit=True)
+def audit_report(folder, skills=False):
+    manifest, config, groups = read(folder, audit=True, skills=skills)
     lines = [
-        "# 证明审查的四组对照", "",
+        "# 证明审查的技能文本对照" if skills else "# 证明审查的四组对照", "",
         f"运行提交 `{manifest['commit'][:7]}`，模型 `{config['model']}`，思考模式 "
         f"`{config['thinking']['type']}`，输出上限 {config['max_tokens']:,} token，种子 {manifest['seed']}。",
-        "每组独立审查同样的 12 对稿件。每份稿件只请求一次，不使用工具。"
-        "四组只改变指导语，没有加载完整技能包。", "",
+        "每组独立审查同样的 12 对稿件。每份稿件只请求一次，不使用工具。",
+        "按题材指定技能文本，未测试自动选择。" if skills else "四组只改变指导语，没有加载完整技能包。", "",
         "| 条件 | 全对 | 两稿均全对 | 答错 | 截断 | 格式异常 | 输入 token | 输出 token | 总 token |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
@@ -78,16 +82,17 @@ def audit_report(folder):
                   "前三列分别检查首错位置、理由类别和独立核算。误收与误拒按首错位置是否为零判定，只计可解析的回答。", "",
                   "| 条件 | 位置 | 理由 | 核算 | 误收错误稿 | 误拒正确稿 |",
                   "|---|---:|---:|---:|---:|---:|"])
-    for arm in ARMS:
+    for arm in groups:
         s = stats[arm]
         lines.append(f"| {arm} | {s['first']}/{s['total']} | {s['reason']}/{s['total']} | "
                      f"{s['check']}/{s['total']} | {s['accepted_flawed']}/{s['flawed']} | "
                      f"{s['rejected_valid']}/{s['valid']} |")
-    wins, losses = contrast(groups["adaptive"], groups["procedural"])
+    ref, target = ("v1", "v2") if skills else ("adaptive", "procedural")
+    wins, losses = contrast(groups[ref], groups[target])
     lines.extend(["", "## 逐题核对", "",
-                  f"固定流程相对自适应新增 {len(wins)} 道全对，退步 {len(losses)} 道。"
+                  f"{target} 相对 {ref} 新增 {len(wins)} 道全对，退步 {len(losses)} 道。"
                   "全对要求三个字段同时正确。下表仅列出不一致的字段或未交付的原因。", "",
-                  "| 题号 | " + " | ".join(ARMS) + " |", "|---|" + "---|"*4])
+                  "| 题号 | " + " | ".join(groups) + " |", "|---|" + "---|"*len(groups)])
     for key in sorted(review.BANK):
         cells = []
         for group in groups.values():
@@ -143,9 +148,11 @@ def report(folder):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--audit", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--audit", action="store_true")
+    mode.add_argument("--skills", action="store_true")
     parser.add_argument("folder", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    render = audit_report if args.audit else report
-    args.output.write_text(render(args.folder), encoding="utf8", newline="\n")
+    text = audit_report(args.folder, args.skills) if args.audit or args.skills else report(args.folder)
+    args.output.write_text(text, encoding="utf8", newline="\n")

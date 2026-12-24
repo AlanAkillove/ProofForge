@@ -11,7 +11,7 @@ ProofForge 是一套用于数学研究的 Codex 技能和本地验证工具。�
 
 ## 从问题到论文
 
-[14 个 Skills 的使用指南](docs/mvp-usage.md)列出了每项任务的输入和产出。可以从手头的材料开始，已有 Lean 代码时就直接核对定理陈述。
+[7 个 Skills 的使用指南](docs/skills-v2.md)列出了每项任务的输入和产出。可以从手头的材料开始，已有 Lean 代码时就直接核对定理陈述。
 
 | 研究阶段 | 要解决的问题 | 留下的材料 |
 |---|---|---|
@@ -21,13 +21,13 @@ ProofForge 是一套用于数学研究的 Codex 技能和本地验证工具。�
 | 用 Lean 验证 | 形式化陈述是否忠于原题？证明依赖哪些公理？ | 符号对照表、Lean 代码和两份审查报告 |
 | 写作与发布 | 正文中的结论能否追溯到证明、计算和引用？ | 稿件、发布审查报告 |
 
-如果接手的是已有项目，可以让 `$ai4math-orchestrate` 检查现有材料，建议下一步。以[偶数平方示例](examples/even-square/)为例，你可以对照原题、引理记录和 Lean 文件，看看同一个结论在各阶段如何表述。
+接手已有项目时，可运行 `python scripts/project_status.py 项目目录` 查看已有材料和下一步建议。以[偶数平方示例](examples/even-square/)为例，你可以对照原题、引理记录和 Lean 文件，看看同一个结论在各阶段如何表述。
 
 ## 0.2 版增加了什么
 
 早期版本主要用 Skills 和 YAML 模板记录研究过程。0.2 预览版增加了跨版本审阅，可以比较两份证明的依赖图，沿引用关系找出受改动影响的结论。下面的六点染色示例展示如何重新计算并独立核验反例，偶数平方示例则演示如何构建 Lean 项目并检查公理依赖。
 
-- [skills/](skills/) 存放操作说明、模板和配套脚本，[schemas/](schemas/) 定义研究记录的格式。
+- [skills-v2/](skills-v2/) 存放新版的七个技能。[skills/](skills/) 保留旧版说明、模板和配套脚本，[schemas/](schemas/) 定义研究记录的格式。
 - [examples/](examples/) 提供研究项目样例。[demo/](demo/) 单独存放审阅工具使用的 JSON 命题、提交和版本对。比较版本前，需要给两版中相同的证明步骤保留相同编号。
 - [scripts/](scripts/) 提供本地命令。[evaluation/](evaluation/) 记录固定案例的评测结果，[tests/](tests/) 覆盖程序行为和异常输入。
 
@@ -89,7 +89,7 @@ python scripts/audit_lean.py --fixture even-square
 
 ## 在 Codex 中使用
 
-插件提供 [14 个技能](docs/mvp-usage.md)，可以帮你整理问题、寻找反例、梳理证明和审阅修改。如果你的 Codex CLI 支持本地插件市场，请在干净的仓库根目录中运行以下命令。安装时会打包整个目录，请把虚拟环境和私人文件放在仓库外。
+插件提供 [7 个技能](docs/skills-v2.md)，可以帮你整理问题、寻找反例、梳理证明和审阅修改。如果你的 Codex CLI 支持本地插件市场，请在干净的仓库根目录中运行以下命令。安装时会打包整个目录，请把虚拟环境和私人文件放在仓库外。
 
 ~~~sh
 codex plugin marketplace add .
@@ -98,7 +98,7 @@ codex plugin add proof-forge@proofforge-local
 
 安装后，开启新任务，向 Codex 提问。
 
-> 请用 `$build-proof-dag` 检查 Ramsey 示例。如果计算结果 C1 变了，哪些结论需要复查？
+> 请用 `$proof-forge:develop-proof` 检查 Ramsey 示例。如果计算结果 C1 变了，哪些结论需要复查？
 
 ---
 

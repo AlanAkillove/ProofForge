@@ -11,7 +11,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import papers, review
+from . import papers, review, skill_profiles
 from .pilot import ARMS, CASES, HISTORY, ROOT, grade, messages
 
 
@@ -43,7 +43,7 @@ def plan(args):
     jobs = []
     rng = random.Random(args.seed)
     paper_suite = args.suite.startswith("papers-")
-    if args.suite == "review-dev":
+    if args.suite in ("review-dev", "skills-dev"):
         keys = list(review.BANK)
         rng.shuffle(keys)
     elif paper_suite:
@@ -53,7 +53,9 @@ def plan(args):
     for rep in range(args.repeat):
         for key in keys:
             for arm in rng.sample(args.arms, len(args.arms)):
-                if args.suite == "review-dev":
+                if args.suite == "skills-dev":
+                    prompt = skill_profiles.messages(review.BANK[key], arm)
+                elif args.suite == "review-dev":
                     prompt = review.messages(review.BANK[key], arm)
                 elif paper_suite:
                     prompt = papers.messages(papers.load()[key], arm)
@@ -89,9 +91,9 @@ def summarize(rows, reference="baseline"):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=["smoke", "pilot", "papers-dev", "papers-holdout", "review-dev"], default="smoke")
+    parser.add_argument("--suite", choices=["smoke", "pilot", "papers-dev", "papers-holdout", "review-dev", "skills-dev"], default="smoke")
     parser.add_argument("--allow-holdout", action="store_true")
-    parser.add_argument("--arms", nargs="+", choices=[*ARMS, *HISTORY], default=list(ARMS))
+    parser.add_argument("--arms", nargs="+", choices=[*ARMS, *HISTORY, *skill_profiles.ARMS])
     parser.add_argument("--model", default="deepseek-flash")
     parser.add_argument("--thinking", choices=["enabled", "disabled"], default="enabled")
     parser.add_argument("--max-tokens", type=int, default=2048)
@@ -104,6 +106,14 @@ def main(argv=None):
     parser.add_argument("--max-calls", type=int)
     parser.add_argument("--out", type=Path, default=ROOT.parent / "proofforge-runs")
     args = parser.parse_args(argv)
+    if args.suite == "skills-dev":
+        args.arms = args.arms or list(skill_profiles.COMPARISON)
+        if set(args.arms) - set(skill_profiles.COMPARISON):
+            parser.error("Use only skill comparison arms with skills-dev.")
+    else:
+        args.arms = args.arms or list(ARMS)
+        if set(args.arms) & set(skill_profiles.ARMS):
+            parser.error("Skill comparison arms require skills-dev.")
     limit = 16384 if args.truncated_from else 8192
     if len(set(args.arms)) != len(args.arms) or not 1 <= args.repeat <= 20 or not 1 <= args.max_tokens <= limit:
         parser.error(f"Use distinct arms, 1..20 repeats and 1..{limit} output tokens.")
@@ -116,11 +126,13 @@ def main(argv=None):
         if set(args.arms) & HISTORY.keys():
             parser.error("Historical skill mappings are only defined for smoke and pilot.")
         files.extend(["papers.py", "paper_cases.json"])
-    jobs = plan(args)
-    if args.suite == "review-dev":
+    if args.suite in ("review-dev", "skills-dev"):
         if set(args.arms) & HISTORY.keys():
             parser.error("Historical skills are not mapped to proof audits.")
         files.extend(["review.py", "Review.lean"])
+    if args.suite == "skills-dev":
+        files.append("skill_profiles.py")
+    jobs = plan(args)
     if args.truncated_from:
         from .calibration import ladder
         if args.suite != "papers-dev" or args.arms != ["baseline"] or args.repeat != 1:
@@ -170,7 +182,7 @@ def main(argv=None):
                 return None
             if row["finish"] != "stop":
                 row["status"] = "truncated" if row["finish"] == "length" else "invalid"
-            elif args.suite == "review-dev":
+            elif args.suite in ("review-dev", "skills-dev"):
                 row["status"], row["parts"] = review.evaluate(review.BANK[row["case"]], row["content"])
             elif args.suite.startswith("papers-"):
                 row["status"] = papers.grade(papers.load()[row["case"]], row["content"])
@@ -200,8 +212,10 @@ def main(argv=None):
     summary.update(summarize(rows, "adaptive"))
     if args.suite.startswith("papers-"):
         summary["contrast_pairs"] = papers.paired_scores(rows)
-    if args.suite == "review-dev":
+    if args.suite in ("review-dev", "skills-dev"):
         summary["audit"] = review.summarize(rows)
+    if args.suite == "skills-dev":
+        summary["vs_v2"] = summarize(rows, "v2")["vs_v2"]
     (folder / "summary.json").write_bytes(encode(summary))
     print(json.dumps(summary, indent=2))
     return 0

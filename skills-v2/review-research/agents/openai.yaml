@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review mathematical research"
+  short_description: "Review proof steps and publication evidence."
+  default_prompt: "Use $review-research to audit the reasoning and identify the first unsupported step or outdated record."

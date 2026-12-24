@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### 0.2.0-rc.2
+
+- Consolidate fourteen entry points into seven skills and a project status
+  command. Preserve the original helper paths and research records.
+- Add a five-condition skill text comparison with offline replay and grading.
+
 - Add 12 paired proof audits, four Lean declarations and two open proof
   exercises. Report error localization, false acceptance and false rejection.
 

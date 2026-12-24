@@ -1,0 +1,4 @@
+interface:
+  display_name: "Define a mathematical problem"
+  short_description: "Clarify the assumptions and scope of a claim."
+  default_prompt: "Use $define-problem to turn this conjecture into a precise statement and flag any unresolved choices."

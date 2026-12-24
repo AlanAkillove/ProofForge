@@ -22,13 +22,13 @@ def main() -> int:
         errors.append("version must be semver-like")
     if data.get("license") != "MIT":
         errors.append("license must be MIT")
-    if data.get("skills") != "./skills/":
-        errors.append("skills must point to ./skills/")
+    if data.get("skills") != "./skills-v2/":
+        errors.append("skills must point to ./skills-v2/")
     interface = data.get("interface", {})
     for key in ["displayName", "shortDescription", "longDescription", "developerName", "category", "defaultPrompt"]:
         if key not in interface:
             errors.append(f"missing interface.{key}")
-    skills_path = args.manifest.parents[1] / "skills"
+    skills_path = args.manifest.parents[1] / "skills-v2"
     if not skills_path.exists():
         errors.append("skills path does not exist")
 
