@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Add 12 paired proof audits, four Lean declarations and two open proof
+  exercises. Report error localization, false acceptance and false rejection.
+
 - Add 48 paper-inspired cases in 24 contrast pairs with local verification,
   separate development and holdout suites, and pair-level reporting.
 

@@ -11,7 +11,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import papers
+from . import papers, review
 from .pilot import ARMS, CASES, HISTORY, ROOT, grade, messages
 
 
@@ -43,17 +43,25 @@ def plan(args):
     jobs = []
     rng = random.Random(args.seed)
     paper_suite = args.suite.startswith("papers-")
-    if paper_suite:
+    if args.suite == "review-dev":
+        keys = list(review.BANK)
+        rng.shuffle(keys)
+    elif paper_suite:
         split = args.suite.removeprefix("papers-")
         keys = [k for k, item in papers.load().items() if item["split"] == split]
         rng.shuffle(keys)
     for rep in range(args.repeat):
         for key in keys:
             for arm in rng.sample(args.arms, len(args.arms)):
+                if args.suite == "review-dev":
+                    prompt = review.messages(review.BANK[key], arm)
+                elif paper_suite:
+                    prompt = papers.messages(papers.load()[key], arm)
+                else:
+                    prompt = messages(key, arm)
                 payload = {"model": args.model, "thinking": {"type": args.thinking},
                            "response_format": {"type": "json_object"}, "max_tokens": args.max_tokens,
-                           "messages": (papers.messages(papers.load()[key], arm) if paper_suite
-                                        else messages(key, arm))}
+                           "messages": prompt}
                 jobs.append({"case": key, "arm": arm, "repeat": rep, "payload": payload})
     return jobs
 
@@ -81,7 +89,7 @@ def summarize(rows, reference="baseline"):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=["smoke", "pilot", "papers-dev", "papers-holdout"], default="smoke")
+    parser.add_argument("--suite", choices=["smoke", "pilot", "papers-dev", "papers-holdout", "review-dev"], default="smoke")
     parser.add_argument("--allow-holdout", action="store_true")
     parser.add_argument("--arms", nargs="+", choices=[*ARMS, *HISTORY], default=list(ARMS))
     parser.add_argument("--model", default="deepseek-flash")
@@ -109,6 +117,10 @@ def main(argv=None):
             parser.error("Historical skill mappings are only defined for smoke and pilot.")
         files.extend(["papers.py", "paper_cases.json"])
     jobs = plan(args)
+    if args.suite == "review-dev":
+        if set(args.arms) & HISTORY.keys():
+            parser.error("Historical skills are not mapped to proof audits.")
+        files.extend(["review.py", "Review.lean"])
     if args.truncated_from:
         from .calibration import ladder
         if args.suite != "papers-dev" or args.arms != ["baseline"] or args.repeat != 1:
@@ -158,6 +170,8 @@ def main(argv=None):
                 return None
             if row["finish"] != "stop":
                 row["status"] = "truncated" if row["finish"] == "length" else "invalid"
+            elif args.suite == "review-dev":
+                row["status"], row["parts"] = review.evaluate(review.BANK[row["case"]], row["content"])
             elif args.suite.startswith("papers-"):
                 row["status"] = papers.grade(papers.load()[row["case"]], row["content"])
             else:
@@ -186,6 +200,8 @@ def main(argv=None):
     summary.update(summarize(rows, "adaptive"))
     if args.suite.startswith("papers-"):
         summary["contrast_pairs"] = papers.paired_scores(rows)
+    if args.suite == "review-dev":
+        summary["audit"] = review.summarize(rows)
     (folder / "summary.json").write_bytes(encode(summary))
     print(json.dumps(summary, indent=2))
     return 0
