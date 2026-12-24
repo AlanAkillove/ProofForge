@@ -3,7 +3,8 @@ title: "ProofForge"
 message: "If you use ProofForge in research, please cite the repository."
 type: software
 authors:
-  - name: "ProofForge contributors"
+  - family-names: Zheng
+    given-names: Jianqiu
 license: MIT
 version: 0.1.0
 date-released: 2026-07-18
