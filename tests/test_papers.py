@@ -9,7 +9,7 @@ from itertools import combinations, product
 from pathlib import Path
 from unittest.mock import patch
 
-from experiments import calibration, papers, runner
+from experiments import calibration, compare, papers, runner
 from experiments.build_papers import build
 
 
@@ -39,6 +39,35 @@ def possible(kind, d):
 
 
 class PaperTests(unittest.TestCase):
+    @patch.dict(os.environ, DEEPSEEK_API_KEY="fake")
+    @patch("experiments.runner.request")
+    def test_parallel_comparison(self, request):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            request.return_value = {
+                "finish": "stop", "model": "deepseek-flash", "content": '{"answer":null}',
+                "usage": {"prompt_tokens": 1, "completion_tokens": 3, "total_tokens": 4},
+            }
+            args = ["--out", tmp, "--suite", "papers-dev", "--live", "--workers", "8"]
+            runner.main(args + ["--max-calls", "5"])
+            folder = next(Path(tmp).glob("live-*"))
+            self.assertEqual(request.call_count, 5)
+            with self.assertRaises(FileNotFoundError):
+                compare.read(folder)
+            runner.main(args + ["--max-calls", "144"])
+            self.assertEqual(request.call_count, 144)
+            self.assertIn("| adaptive | procedural | 0 | 0 |", compare.report(folder))
+            path = folder / "0001.json"
+            row = json.loads(path.read_bytes())
+            row["status"] = "invalid"
+            path.write_text(json.dumps(row))
+            with self.assertRaisesRegex(ValueError, "Grade mismatch"):
+                compare.read(folder)
+
+    def test_contrast_direction(self):
+        a = {"x": {"status": "truncated"}, "y": {"status": "pass"}}
+        b = {"x": {"status": "pass"}, "y": {"status": "wrong"}}
+        self.assertEqual(compare.contrast(a, b), (["x"], ["y"]))
+
     @patch.dict(os.environ, DEEPSEEK_API_KEY="fake")
     @patch("experiments.runner.request")
     def test_budget_followup(self, request):
