@@ -1,0 +1,8 @@
+[
+  ["threshold_one", 1, 1, "PASS"],
+  ["threshold_two", 2, 2, "PASS"],
+  ["threshold_three", 3, 3, "FAIL"],
+  ["changed_to_two", 1, 2, "FAIL"],
+  ["changed_to_three", 1, 3, "FAIL"],
+  ["unsupported", 4, 4, "UNKNOWN"]
+]

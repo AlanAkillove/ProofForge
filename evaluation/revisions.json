@@ -1,0 +1,14 @@
+[
+  ["unchanged", [], "PASS"],
+  ["metadata", [], "PASS"],
+  ["side", ["S"], "PASS"],
+  ["assumption", ["L1", "T0"], "UNKNOWN"],
+  ["replace", ["C1", "T0"], "FAIL"],
+  ["delete", ["C1", "T0"], "FAIL"],
+  ["strengthen_true", ["T0"], "FAIL"],
+  ["strengthen_false", ["T0"], "FAIL"],
+  ["text", ["T0"], "UNKNOWN"],
+  ["drop_requirement", ["T0"], "FAIL"],
+  ["detach", ["T0"], "UNKNOWN"],
+  ["multi", ["S", "L2", "T0"], "UNKNOWN"]
+]
