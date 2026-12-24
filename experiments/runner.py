@@ -8,6 +8,7 @@ import random
 import subprocess
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import papers
@@ -90,6 +91,7 @@ def main(argv=None):
                         help="Repeat in order for successive truncated development runs")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument("--workers", type=int, choices=range(1, 9), default=1)
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--max-calls", type=int)
     parser.add_argument("--out", type=Path, default=ROOT.parent / "proofforge-runs")
@@ -134,25 +136,26 @@ def main(argv=None):
         revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
         path.write_bytes(encode(dict(manifest, commit=revision.stdout.strip())))
     rows = []
-    calls = 0
+    pending = []
     for idx, job in enumerate(jobs):
         path = folder / f"{idx:04}.json"
         if path.exists():
             rows.append(json.loads(path.read_bytes()))
-            continue
-        if args.live and calls >= args.max_calls:
-            continue
+        elif not args.live or len(pending) < args.max_calls:
+            pending.append((idx, job, path))
+
+    def execute(item):
+        idx, job, path = item
         row = {k: v for k, v in job.items() if k != "payload"}
         start = time.monotonic()
         if args.live:
-            calls += 1
             try:
                 row.update(request(job["payload"]))
             except (OSError, ValueError, KeyError, TypeError, IndexError, RuntimeError, http.client.HTTPException) as exc:
                 # A failed request may have been billed. Never retry implicitly.
                 reason = str(exc) if type(exc) is RuntimeError and str(exc).startswith("HTTP ") else type(exc).__name__
                 print(f"Stopped at job {idx}: {reason}. Check billing before resuming.")
-                return 1
+                return None
             if row["finish"] != "stop":
                 row["status"] = "truncated" if row["finish"] == "length" else "invalid"
             elif args.suite.startswith("papers-"):
@@ -166,7 +169,19 @@ def main(argv=None):
         temp = path.with_suffix(".tmp")
         temp.write_bytes(encode(row))
         temp.replace(path)
-        rows.append(row)
+        return row
+
+    calls = 0
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        for start in range(0, len(pending), args.workers):
+            batch = pending[start:start+args.workers]
+            results = list(pool.map(execute, batch))
+            if None in results:
+                return 1
+            rows.extend(results)
+            if args.live:
+                calls += len(batch)
+                print(f"{len(rows)}/{len(jobs)} recorded", flush=True)
     summary = dict(summarize(rows), planned=len(jobs), recorded=len(rows), new_calls=calls)
     summary.update(summarize(rows, "adaptive"))
     if args.suite.startswith("papers-"):
