@@ -5,99 +5,77 @@
 
 # ProofForge
 
-**Review changes to mathematical claims and check the evidence behind them.** Python tools run offline. An optional Codex plugin provides 14 research skills.
+[简体中文](README.zh-CN.md)
 
-[简体中文](README.zh-CN.md) · [Review a revision](docs/revision-review.md) · [Lean audit](docs/lean-audit.md) · [Evaluation data](evaluation/results.json)
+ProofForge helps you review revisions to a mathematical proof. It compares a claim with the original question, traces which steps rely on changed evidence, and can rerun a calculation to check a counterexample. You can run the Python tools offline or use them with Codex.
 
-## What changes when “two” becomes “three”?
+## How many triangles are guaranteed?
 
-Color every edge of the complete graph on six vertices red or blue. Does every coloring contain at least **two** monochromatic triangles? What about **three**?
+Connect every pair of six points and color each edge red or blue. A triangle is *monochromatic* if all three edges are the same color. How many monochromatic triangles must every coloring contain?
 
-The header shows a counterexample to the second claim. The two shaded triangles share a vertical edge. Both have three solid edges of the same color. No other triangle has three matching edges.
+The answer is **two**. The drawing above shows a coloring with exactly two, both sharing the vertical edge in the middle. Solid and dashed lines represent the two colors. This rules out a guarantee of three. How do we know we can always find two?
 
-From a reviewed checkout, use a Python 3.10+ virtual environment outside the repository. No model key, GPU or Lean installation is needed for this example.
+There are 15 edges, each with two possible colors. That gives us 2¹⁵ = 32,768 colorings, few enough to check them all.
+
+Run these commands from the repository root with Python 3.10 or later.
 
 ~~~sh
 python -m pip install -r requirements-dev.txt
 python scripts/review_claim.py --target demo/targets/k6-2.json --project demo/submissions/k6-2 --node T0 --recompute
 ~~~
 
-The command checks all 32,768 labeled colorings. The minimum is **2**. Try the same command with `k6-3` in both paths. A separate checker validates the returned coloring, and the command exits 1 because the claim is false.
+Look for `minimum` in the output. It gives the smallest number of monochromatic triangles found across all the colorings. Change both occurrences of `k6-2` to `k6-3` and run the second command again. This time, 1,760 colorings fall short of three. A separate checker verifies [one of them](tests/candidate.json), and the command exits with code 1 to signal that the claim is false.
 
-|Fixed target|Submitted claim|Result|
-|---|---|---|
-|At least 2|At least 2|PASS · exhaustive count|
-|At least 3|At least 3|FAIL · 1,760 counterexamples|
-|At least 1|At least 2|MISMATCH · the assignment changed, so the new claim remains unassessed|
+Now suppose the original question asked for *one* triangle and a revision claims *two*. The stronger claim happens to be true, but a program that stops at the first triangle cannot establish it. ProofForge flags the change so you can decide whether to check the stronger claim. [Try all three cases](docs/claim-review.md).
 
-[Run all three cases](docs/claim-review.md) · [Inspect the candidate coloring](tests/candidate.json)
+## Which parts of a proof need another look?
 
-## Review a proof revision
-
-Suppose an assistant replaces the enumeration output after you review a proof. The theorem can still be true while its evidence has changed. ProofForge compares the submitted files against a reviewer-supplied baseline and traces the affected dependencies.
-
-In the [worked example](docs/revision-review.md), replacing the output affects computation **C1** and theorem **T0**. Two independent lemmas and a separate branch stay outside the review set. The report shows the path `C1 → T0` alongside the result of recomputing the claim.
+In the [revision example](docs/revision-review.md), the main theorem `T0` relies on a computation called `C1`. If someone replaces the file containing the result, ProofForge highlights the path `C1 → T0`. You can see what changed even if a fresh calculation gives the same answer. Lemmas that never used the file can keep their earlier reviews.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/flow-en-dark.svg">
   <img src="assets/flow-en-light.svg" alt="Revision review and separate Lean audit" width="100%">
 </picture>
 
-The review tool accepts one JSON graph with stable node IDs. It checks referenced files against the baseline and follows declared dependencies. A reviewer must confirm the mapping from prose to structured goals. A changed statement can require review even when the computation passes.
+To compare two versions, record the lemmas, computations and theorem in a JSON graph. Give each step the same ID in both versions and list the steps it relies on. Check that the assumptions and goal in the file match the mathematics you intended.
 
-## What the offline evaluation measures
+### How much needs reviewing?
+
+We built 12 test cases around a five-node proof graph. One case leaves the original intact. The other 11 change an assumption, replace evidence or edit another part of the proof. Reviewing all five nodes after every change would take **55 node reviews**. Following the dependencies flagged **15** in total, matching the expected set in each case.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/review-dark.svg">
   <img src="assets/review-light.svg" alt="55 → 15" width="100%">
 </picture>
 
-Across **12 constructed revisions** of a five-node graph, reviewing every node after any file change would flag 55 node instances. Following dependencies flagged 15, matching the expected sets with **0 missed and 0 extra**. These counts measure review scope. They do not estimate time saved or model accuracy.
-
-|Check|Result on the 12 revisions|
-|---|---|
-|Schema and DAG validation|All 12 structurally valid|
-|Target and evidence checks before replay|5 failed, 7 unresolved|
-|With bounded replay|3 passed, 5 failed, 4 unresolved|
-
-The [runner](evaluation/run.py) also evaluates six threshold cases separately. All samples are developer-authored regression cases from one graph family.
+The [full results](evaluation/results.json) include six separate tests of mathematical claims. To reproduce the evaluation and run the unit tests, use the following commands.
 
 ~~~sh
 python evaluation/run.py
 python -m unittest discover -s tests
 ~~~
 
-## Check Lean proof dependencies
+## Checking a proof in Lean
 
-The [Lean audit](docs/lean-audit.md) builds two reviewed fixtures in fresh directories with Lean 4.32.0. It checks each declaration against an expected type and inspects transitive axiom dependencies.
-
-|Declaration|Lake build|Observed dependency|Verdict|
-|---|---|---|---|
-|`even_square`|Pass|`propext`|PASS|
-|`bad_release_theorem`|Pass|`sorryAx`|FAIL|
-|`suspicious_theorem`|Pass|`magic`|FAIL|
+One example proves that the square of an even integer is even. With Lean 4.32.0 installed, run the following command to check the type of the theorem and see which axioms its proof depends on.
 
 ~~~sh
 python scripts/audit_lean.py --fixture even-square
 ~~~
 
-Lean and Lake can execute code. Use a trusted checkout. The temporary directory provides a clean build, without sandboxing. The Lean examples are independent of the K6 computation.
+The [second example](docs/lean-audit.md) shows why this matters. Both declarations compile, even though one leaves a proof unfinished with `sorry` and the other assumes `False` as an axiom. The report identifies the dependencies as `sorryAx` and `magic`, respectively. Run these examples from a trusted checkout because Lean and Lake can execute code.
 
-## Use with Codex
+## Using ProofForge with Codex
 
-The [14 skills](docs/mvp-usage.md) guide specification, falsification, proof planning, formalization and review. Codex chooses which tools to run. You can also run the checks directly from Python or CI.
-
-With a Codex CLI that supports local marketplaces, run these commands from the clean checkout root. Keep credentials, virtual environments and private work outside the packaged directory.
+The plugin includes [14 skills](docs/mvp-usage.md) for tasks such as defining a problem, looking for counterexamples and reviewing proofs. If your Codex CLI supports local marketplaces, run these commands from a clean checkout. The plugin packages the whole directory, so keep virtual environments and private files outside it.
 
 ~~~sh
 codex plugin marketplace add .
 codex plugin add proof-forge@proofforge-local
 ~~~
 
-Start a new task and ask Codex to inspect the Ramsey example using `$build-proof-dag`. Install Python dependencies in the environment that runs the scripts. Lean is optional and installed separately.
+Start a new task and try asking Codex, “Use `$build-proof-dag` to inspect the Ramsey example. If the result of computation C1 changes, which conclusions should I revisit?”
 
-## Limits and project resources
-
-Automatic counting covers K6 thresholds 1–3. The Lean audit is scoped to bundled examples. A check can return UNKNOWN when evidence is incomplete. Strict publication review stays blocked without independent approval.
+---
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
