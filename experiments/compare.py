@@ -4,13 +4,14 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from . import papers
+from . import papers, review
 from .pilot import ARMS
 
 
-def read(folder):
+def read(folder, *, audit=False):
     manifest = json.loads((folder / "manifest.json").read_bytes())
-    cases = {k: c for k, c in papers.load().items() if c["split"] == "dev"}
+    cases = review.BANK if audit else {k: c for k, c in papers.load().items() if c["split"] == "dev"}
+    messages = review.messages if audit else papers.messages
     expected = {(k, arm) for k in cases for arm in ARMS}
     jobs = manifest["jobs"]
     if not manifest["live"] or len(jobs) != len(expected) or {
@@ -21,7 +22,7 @@ def read(folder):
     for i, job in enumerate(jobs):
         key, arm = job["case"], job["arm"]
         payload = job["payload"].copy()
-        if payload.pop("messages") != papers.messages(cases[key], arm):
+        if payload.pop("messages") != messages(cases[key], arm):
             raise ValueError(f"Prompt mismatch at {i}")
         if config is not None and payload != config:
             raise ValueError("Mixed configurations")
@@ -32,7 +33,12 @@ def read(folder):
             raise ValueError(f"Job mismatch at {i}")
         status = "truncated" if row["finish"] == "length" else "invalid"
         if row["finish"] == "stop":
-            status = papers.grade(cases[key], row["content"])
+            if audit:
+                status, parts = review.evaluate(cases[key], row["content"])
+                if parts != row["parts"]:
+                    raise ValueError(f"Partial grade mismatch at {i}")
+            else:
+                status = papers.grade(cases[key], row["content"])
         if row["status"] != status:
             raise ValueError(f"Grade mismatch at {i}")
         groups[arm][key] = row
@@ -46,6 +52,49 @@ def contrast(ref, other):
         if a != b:
             (gains if b else losses).append(key)
     return gains, losses
+
+
+def audit_report(folder):
+    manifest, config, groups = read(folder, audit=True)
+    lines = [
+        "# 证明审查的四组对照", "",
+        f"运行提交 `{manifest['commit'][:7]}`，模型 `{config['model']}`，思考模式 "
+        f"`{config['thinking']['type']}`，输出上限 {config['max_tokens']:,} token，种子 {manifest['seed']}。",
+        "每组独立审查同样的 12 对稿件。每份稿件只请求一次，不使用工具。"
+        "四组只改变指导语，没有加载完整技能包。", "",
+        "| 条件 | 全对 | 两稿均全对 | 答错 | 截断 | 格式异常 | 输入 token | 输出 token | 总 token |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    stats = review.summarize([r for group in groups.values() for r in group.values()])
+    for arm, group in groups.items():
+        c = Counter(r["status"] for r in group.values())
+        u = [sum(r["usage"][k] for r in group.values())
+             for k in ("prompt_tokens", "completion_tokens", "total_tokens")]
+        s = stats[arm]
+        lines.append(f"| {arm} | {c['pass']}/{len(group)} | {s['both_pass']}/{s['complete_pairs']} | "
+                     f"{c['wrong']} | {c['truncated']} | {c['invalid']} | "
+                     + " | ".join(f"{v:,}" for v in u) + " |")
+    lines.extend(["", "## 分项表现", "",
+                  "前三列分别检查首错位置、理由类别和独立核算。误收与误拒按首错位置是否为零判定，只计可解析的回答。", "",
+                  "| 条件 | 位置 | 理由 | 核算 | 误收错误稿 | 误拒正确稿 |",
+                  "|---|---:|---:|---:|---:|---:|"])
+    for arm in ARMS:
+        s = stats[arm]
+        lines.append(f"| {arm} | {s['first']}/{s['total']} | {s['reason']}/{s['total']} | "
+                     f"{s['check']}/{s['total']} | {s['accepted_flawed']}/{s['flawed']} | "
+                     f"{s['rejected_valid']}/{s['valid']} |")
+    wins, losses = contrast(groups["adaptive"], groups["procedural"])
+    lines.extend(["", "## 逐题核对", "",
+                  f"固定流程相对自适应新增 {len(wins)} 道全对，退步 {len(losses)} 道。"
+                  "全对要求三个字段同时正确。下表仅列出不一致的字段或未交付的原因。", "",
+                  "| 题号 | " + " | ".join(ARMS) + " |", "|---|" + "---|"*4])
+    for key in sorted(review.BANK):
+        cells = []
+        for group in groups.values():
+            r = group[key]
+            cells.append(", ".join(k for k, ok in r.get("parts", {}).items() if not ok) or r["status"])
+        lines.append(f"| {key} | " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"
 
 
 def report(folder):
@@ -94,7 +143,9 @@ def report(folder):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--audit", action="store_true")
     parser.add_argument("folder", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    args.output.write_text(report(args.folder), encoding="utf8", newline="\n")
+    render = audit_report if args.audit else report
+    args.output.write_text(render(args.folder), encoding="utf8", newline="\n")

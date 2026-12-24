@@ -9,7 +9,7 @@ from itertools import combinations, permutations, product
 from pathlib import Path
 from unittest.mock import patch
 
-from experiments import review, runner
+from experiments import compare, review, runner
 
 
 def greedy(lists, order, used=frozenset()):
@@ -94,10 +94,19 @@ class ReviewTests(unittest.TestCase):
     @patch("experiments.runner.request")
     def test_accept_all(self, request):
         request.return_value = dict(content='{"answer":{"first":0,"reason":"ok","check":0}}',
-                                    finish="stop", usage={})
+                                    finish="stop", model="deepseek-flash",
+                                    usage=dict(prompt_tokens=10, completion_tokens=20, total_tokens=30))
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
             runner.main(["--suite","review-dev","--out",tmp,"--live","--max-calls","96"])
             report = json.loads(next(Path(tmp).glob("live-*/summary.json")).read_bytes())
+            folder = next(Path(tmp).glob("live-*"))
+            self.assertIn("12/12 | 0/12", compare.audit_report(folder))
+            path = folder / "0000.json"
+            row = json.loads(path.read_bytes())
+            row["parts"]["first"] = not row["parts"]["first"]
+            path.write_text(json.dumps(row))
+            with self.assertRaisesRegex(ValueError, "Partial grade mismatch"):
+                compare.read(folder, audit=True)
             for stats in report["audit"].values():
                 self.assertEqual(stats["accepted_flawed"], 12)
                 self.assertEqual(stats["both_pass"], 0)
