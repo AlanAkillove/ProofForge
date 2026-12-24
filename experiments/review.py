@@ -197,6 +197,7 @@ def summarize(rows):
         case = BANK[row["case"]]
         arm = row["arm"]
         counts = stats.setdefault(arm, dict(total=0, first=0, reason=0, check=0, valid=0,
+                                            location_and_check=0, reason_only_mismatch=0,
                                             flawed=0, rejected_valid=0, accepted_flawed=0,
                                             unscored=0, complete_pairs=0, both_pass=0))
         counts["total"] += 1
@@ -206,6 +207,9 @@ def summarize(rows):
             continue
         for field, correct in row["parts"].items():
             counts[field] += int(correct)
+        if row["parts"]["first"] and row["parts"]["check"]:
+            counts["location_and_check"] += 1
+            counts["reason_only_mismatch"] += int(not row["parts"]["reason"])
         valid = case["gold"]["first"] == 0
         counts["valid" if valid else "flawed"] += 1
         accepted = json.loads(row["content"])["answer"]["first"] == 0
