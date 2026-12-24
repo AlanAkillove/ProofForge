@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Add a pinned Theta research pilot with bounded file access, integer search,
+  Lean 4.31.0 proof checks and offline replay of 12 DeepSeek sessions.
+
 ### 0.2.0-rc.2
 
 - Consolidate fourteen entry points into seven skills and a project status
