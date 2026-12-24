@@ -1,5 +1,7 @@
 # ProofForge 指导方式对照实验
 
+[三轮实验报告](REPORT.zh-CN.md) 汇总了固定预算、证明审查和技能消融结果，附[逐题数据](results-rc2.csv)和题面勘误说明。
+
 [第三轮技能文本实验](SKILLS_V2.md)直接加载仓库中的技能说明，比较旧版、新版和移除部分指导后的表现。
 
 [证明审查实验](REVIEW.md) 包含 24 份成对稿件和两道另行盲评的开放证明题。运行 `python -m experiments.runner --suite review-dev` 可离线检查四组任务。

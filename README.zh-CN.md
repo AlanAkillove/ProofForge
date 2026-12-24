@@ -89,6 +89,8 @@ python scripts/audit_lean.py --fixture even-square
 
 ## 在 Codex 中使用
 
+我们用同一个模型比较了不同的指导方式。[三轮实验报告](experiments/REPORT.zh-CN.md)列出了新版审查技能多答对的题目，也区分了推理错误、评分标签分歧和输出截断。
+
 插件提供 [7 个技能](docs/skills-v2.md)，可以帮你整理问题、寻找反例、梳理证明和审阅修改。如果你的 Codex CLI 支持本地插件市场，请在干净的仓库根目录中运行以下命令。安装时会打包整个目录，请把虚拟环境和私人文件放在仓库外。
 
 ~~~sh

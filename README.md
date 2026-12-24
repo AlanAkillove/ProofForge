@@ -89,6 +89,8 @@ The [second example](docs/lean-audit.md) shows why this matters. Both declaratio
 
 ## Using ProofForge with Codex
 
+The [experiment report in Chinese](experiments/REPORT.zh-CN.md) and [case-level data](experiments/results-rc2.csv) compare guidance on the same tasks and distinguish incorrect judgments from truncated answers.
+
 The plugin includes [7 skills](docs/skills-v2.md) for tasks such as defining a problem, looking for counterexamples and reviewing proofs. If your Codex CLI supports local marketplaces, run these commands from a clean checkout. The plugin packages the whole directory, so keep virtual environments and private files outside it.
 
 ~~~sh
