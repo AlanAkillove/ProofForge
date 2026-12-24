@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### 0.2.0-dev.1
+
+- Add [claim review](docs/claim-review.md) for K6 targets, evidence digests and exact counts.
+- Reject empty inputs and malformed artifact types.
+- Share release checks with routing. Strict mode now blocks unconfirmed approval (exit 2).
+  Use --inventory and --license-file for completeness checks with a shared license.
+- Run regression tests in CI. Existing artifact schema version 0.1 remains unchanged.
+
+## [0.1.0] - 2026-07-18
+
 ### Added
 
 - Initial Codex plugin manifest.
@@ -22,7 +32,3 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - Project name selected: ProofForge.
-
-## [0.1.0] - 2026-07-18
-
-Initial public-development baseline.

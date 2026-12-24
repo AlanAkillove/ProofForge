@@ -47,3 +47,4 @@ Stop or route backward if any of these occur:
 When routing to an audit, provide only frozen source artifacts and final target artifacts. Do not include generator self-justification, hidden discussion, or persuasive summaries unless the auditor explicitly asks for context after issuing an initial verdict.
 
 Read `references/state-machine.md` for full gate definitions when the project is nontrivial or the route is ambiguous.
+Treat stage as progress only. If release_eligible is false, report the blocking review status.

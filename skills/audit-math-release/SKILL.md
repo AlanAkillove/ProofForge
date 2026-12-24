@@ -34,3 +34,4 @@ Use this skill as the final gate. It should look for reasons not to release yet 
 ## Output
 
 Use `references/release-audit-template.yaml`. Report findings first, grouped by severity, then give a release verdict and required fixes.
+Treat --inventory as a completeness check only. Use release_status for publication decisions. UNKNOWN blocks release.
