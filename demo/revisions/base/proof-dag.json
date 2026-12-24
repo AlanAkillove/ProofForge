@@ -1,0 +1,120 @@
+{
+  "schema_version": "0.1",
+  "artifact_id": "proof-dag/ramsey-r33",
+  "artifact_type": "proof-dag",
+  "project_id": "ramsey-r33",
+  "created_at": "2026-07-18T00:00:00Z",
+  "created_by": {
+    "actor": "agent",
+    "model_or_tool": "manual-fixture"
+  },
+  "status": "candidate",
+  "supersedes": null,
+  "root": "T0",
+  "nodes": [
+    {
+      "id": "L1",
+      "kind": "lemma",
+      "statement": "Among five edges incident to one vertex and colored red or blue, at least three have the same color.",
+      "assumptions": [
+        "There are five incident edges and two colors."
+      ],
+      "local_definitions": [],
+      "depends_on": [],
+      "method": "pigeonhole principle",
+      "failure_modes": [
+        "Miscounting 5 = 2 + 3."
+      ],
+      "verification": {
+        "required": [
+          "human-check"
+        ],
+        "evidence": []
+      },
+      "status": "candidate"
+    },
+    {
+      "id": "L2",
+      "kind": "lemma",
+      "statement": "If a vertex has three incident edges of one color to vertices a,b,c, then either one edge among a,b,c has that color and forms a monochromatic triangle with the vertex, or all three edges among a,b,c have the other color and form a monochromatic triangle.",
+      "assumptions": [
+        "Edges are colored red or blue."
+      ],
+      "local_definitions": [],
+      "depends_on": [],
+      "method": "case split",
+      "failure_modes": [
+        "Forgetting the all-other-color case."
+      ],
+      "verification": {
+        "required": [
+          "human-check"
+        ],
+        "evidence": []
+      },
+      "status": "candidate"
+    },
+    {
+      "id": "C1",
+      "kind": "computation",
+      "statement": "Exact enumeration of all red-blue colorings of K6 finds no counterexample.",
+      "assumptions": [
+        "The enumeration covers all 2^15 colorings."
+      ],
+      "local_definitions": [],
+      "depends_on": [],
+      "method": "exact finite enumeration",
+      "failure_modes": [
+        "Incorrect edge indexing or triangle generation."
+      ],
+      "verification": {
+        "required": [
+          "script-run"
+        ],
+        "evidence": [
+          "enumeration.txt"
+        ]
+      },
+      "status": "checked"
+    },
+    {
+      "id": "T0",
+      "kind": "main-theorem",
+      "statement": "Every red-blue edge coloring of K6 contains at least 1 monochromatic triangle(s).",
+      "assumptions": [
+        "Complete graph",
+        "Each edge has one of two colors"
+      ],
+      "local_definitions": [],
+      "depends_on": [
+        "L1",
+        "L2",
+        "C1"
+      ],
+      "method": "pigeonhole plus case split, supported by exhaustive screen",
+      "failure_modes": [
+        "Treating enumeration as the general proof rather than a finite verification of this exact statement."
+      ],
+      "verification": {
+        "required": [
+          "independent-human-check"
+        ],
+        "evidence": []
+      },
+      "status": "candidate"
+    },
+    {
+      "id": "S",
+      "kind": "lemma",
+      "statement": "A triangle has three edges.",
+      "depends_on": [],
+      "verification": {
+        "required": [
+          "human-check"
+        ],
+        "evidence": []
+      },
+      "status": "candidate"
+    }
+  ]
+}

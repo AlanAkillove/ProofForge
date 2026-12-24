@@ -34,6 +34,12 @@ def main() -> int:
     args = parser.parse_args()
 
     dag = load_mapping(args.proof_dag)
+    report = validate(dag, set(args.changed))
+    print(json.dumps(report, indent=2, sort_keys=True))
+    return 0 if report["ok"] else 1
+
+
+def validate(dag: dict, changed: set[str]) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -90,7 +96,6 @@ def main() -> int:
     except CycleError as exc:
         errors.append("cycle detected: " + " -> ".join(exc.args[1]))
 
-    changed = set(args.changed)
     for unknown in sorted(changed.difference(graph)):
         errors.append(f"unknown changed node: {unknown}")
 
@@ -111,8 +116,7 @@ def main() -> int:
         affected = affected_nodes(graph, changed)
         report["affected_nodes"] = [node for node in graph if node in affected]
         report["root_affected"] = root in affected
-    print(json.dumps(report, indent=2, sort_keys=True))
-    return 0 if not errors else 1
+    return report
 
 
 if __name__ == "__main__":

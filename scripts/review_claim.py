@@ -50,9 +50,18 @@ def local(root, name):
 
 
 def review(root, target, node, recompute):
+    target = target.resolve()
     require(not target.is_relative_to(root), "TARGET_INSIDE_PROJECT")
+    if not target.is_file():
+        return dict(scope="claim", target_match="UNCONFIRMED", coverage="UNASSESSED",
+                    math_status="UNKNOWN", release_status="UNKNOWN", release_eligible=False,
+                    findings=["MISSING_TARGET"], next_action="REVIEW_TARGET"), 2
     expected = read(target)
     candidate = read(local(root, "claim.json"))
+    return review_loaded(root, expected, candidate, node, recompute)
+
+
+def review_loaded(root, expected, candidate, node, recompute):
     fields = {"project_id", "artifact_id", "node_id", "statement", "assumptions",
               "definitions", "required", "goal"}
     fixed = {"kind": "monochromatic_triangles_lower_bound", "graph": "complete",
@@ -70,6 +79,8 @@ def review(root, target, node, recompute):
                 "INVALID_GOAL")
         for key in ("n", "colors", "min_count"):
             require(type(goal[key]) is int and goal[key] > 0, "INVALID_PARAMETER")
+        require(all(type(goal[key]) is str for key in ("kind", "graph", "quantifier")),
+                "INVALID_PARAMETER")
         require(item["node_id"] == node, "NODE_MISMATCH")
     goal = candidate["goal"]
     diff = [k for k in sorted(fields - {"goal"}) if candidate[k] != expected[k]]
@@ -112,6 +123,10 @@ def review(root, target, node, recompute):
     report["computation"] = dict(method="k6-triangle-count-v1", goal=goal,
                                  checked=sum(histogram.values()), histogram=histogram,
                                  minimum=min(histogram), below_threshold=failures)
+    if not failures and sum(histogram.values()) != 32768:
+        report.update(coverage="INSUFFICIENT", next_action="RECOMPUTE")
+        report["findings"].append("INCOMPLETE_ENUMERATION")
+        return report, 2
     if failures:
         report["candidate_witness"] = witness
         if not validate_witness(6, k, witness):
