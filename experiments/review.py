@@ -62,7 +62,7 @@ pair("matrix-function", matrix + " Work over F_3 with P=a³-a.",
 union = ("Use this theorem. For a family of subsets of [n] with every pairwise union "
          "of size at most 2r, 1 ≤ 2r < n, the size is at most the number of subsets "
          "of size at most r. If 2r ≤ n-2, equality forces precisely that family.")
-pair("union-boundary", union + " Let n=5, r=2 and F consist of all subsets of {1,2,3}.",
+pair("union-boundary", union + " Let n=5, r=2 and F consist of all subsets of {1,2,3,4}.",
      ["All unions have size at most four.", "F has 16 members and attains the stated bound.",
       "The theorem @ that F is the family of all subsets of [5] of size at most two."],
      [("implies", 3, "hypothesis"), ("does not imply", 0, "ok")],

@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -38,6 +39,13 @@ class ReviewTests(unittest.TestCase):
 
     def test_bounds(self):
         subsets = [set(c) for k in range(8) for c in combinations(range(1,8), k)]
+        for suffix in "ab":
+            question = review.BANK["union-boundary-" + suffix]["question"]
+            members = re.search(r"F consist of all subsets of \{([0-9,]+)\}", question)
+            base = set(map(int, members[1].split(",")))
+            size = int(re.search(r"F has (\d+) members", question)[1])
+            self.assertEqual(2**len(base), size)
+            self.assertEqual(base, {1, 2, 3, 4})
         family = [s for s in subsets if s <= {1,2,3,4}]
         self.assertEqual(len(family), sum(len(s)<=2 and 6 not in s and 7 not in s for s in subsets))
         self.checks("union-boundary", sum(len(s)>2 for s in family))
