@@ -31,7 +31,9 @@ jobs:
       - name: Validate Lean trace
         run: python skills/formalize-proof-dag/scripts/check_lean_trace.py examples/even-square/artifacts/proof-dag.yaml examples/even-square/artifacts/formalization-map.yaml examples/even-square/lean
       - name: Validate release bundle
-        run: python skills/audit-math-release/scripts/check_release_bundle.py examples/even-square
+        run: python skills/audit-math-release/scripts/check_release_bundle.py examples/even-square --inventory --license-file LICENSE
+      - name: Regression tests
+        run: python -m unittest discover -s tests
       - name: Install Elan
         run: |
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.32.0

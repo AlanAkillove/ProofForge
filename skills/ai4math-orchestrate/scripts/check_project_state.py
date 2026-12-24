@@ -5,7 +5,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "audit-math-release/scripts"))
+from check_release_bundle import assess, exists_any
 
 
 ARTIFACTS = {
@@ -25,14 +30,6 @@ ARTIFACTS = {
 }
 
 
-def exists_any(root: Path, names: list[str]) -> str | None:
-    for name in names:
-        for candidate in [root / name, root / "artifacts" / name, root / "ai4math" / name]:
-            if candidate.exists():
-                return str(candidate)
-    return None
-
-
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("project_dir", type=Path)
@@ -45,13 +42,13 @@ def main() -> int:
     if not found["problem_contract"]:
         stage = "IDEA"
         next_skill = "specify-math-problem"
-    elif not found["literature_ledger"]:
+    elif not found["literature_ledger"] and not found["proof_dag"]:
         stage = "SPECIFIED"
         next_skill = "map-math-literature"
     elif not found["falsification_report"]:
         stage = "SPECIFIED"
         next_skill = "falsify-math-claim"
-    elif not found["route_portfolio"]:
+    elif not found["route_portfolio"] and not found["proof_dag"]:
         stage = "FALSIFICATION_SCREENED"
         next_skill = "explore-proof-routes"
     elif not found["route_decision"]:
@@ -85,7 +82,11 @@ def main() -> int:
         stage = "RELEASE_CANDIDATE"
         next_skill = None
 
-    print(json.dumps({"stage": stage, "next_skill": next_skill, "artifacts": present}, indent=2, sort_keys=True))
+    review = assess(root)
+    if stage == "RELEASE_CANDIDATE" and not review["release_eligible"]:
+        stage, next_skill = "REVIEW_REQUIRED", "audit-math-release"
+    print(json.dumps({"release_status": review["release_status"],
+                      "release_eligible": review["release_eligible"], "stage": stage, "next_skill": next_skill, "artifacts": present}, indent=2, sort_keys=True))
     return 0
 
 

@@ -50,7 +50,7 @@ def artifact_files(path: Path) -> list[Path]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("paths", nargs="+", type=Path)
-    parser.add_argument("--schemas", type=Path, default=Path("schemas"))
+    parser.add_argument("--schemas", type=Path, default=Path(__file__).resolve().parents[1] / "schemas")
     parser.add_argument("--allow-unknown", action="store_true")
     args = parser.parse_args()
 
@@ -59,13 +59,19 @@ def main() -> int:
     checked = 0
     skipped = []
     for input_path in args.paths:
-        for path in artifact_files(input_path):
+        files = artifact_files(input_path)
+        if not files:
+            errors.append({"file": str(input_path), "error": "no artifacts found"})
+        for path in files:
             try:
                 data = load_data(path)
             except Exception as exc:
                 errors.append({"file": str(path), "error": str(exc)})
                 continue
             artifact_type = data.get("artifact_type")
+            if not isinstance(artifact_type, str):
+                errors.append({"file": str(path), "error": "expected string artifact_type"})
+                continue
             schema_name = SCHEMA_BY_TYPE.get(artifact_type)
             if not schema_name:
                 message = f"unknown artifact_type {artifact_type!r}"

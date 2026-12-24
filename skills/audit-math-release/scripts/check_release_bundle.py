@@ -31,60 +31,53 @@ OPTIONAL = {
 
 
 def exists_any(root: Path, names: list[str]) -> str | None:
-    ancestors = [root, *root.parents]
-    places = [root, root / "artifacts", root / "ai4math", *ancestors]
     for name in names:
-        for place in places:
-            candidate = place / name
-            if candidate.exists():
-                return str(candidate)
+        for place in (root, root / "artifacts", root / "ai4math"):
+            path = place / name
+            if path.resolve().is_relative_to(root) and path.is_file():
+                return str(path)
     return None
+
+
+def assess(root: Path, license_file: Path | None = None) -> dict:
+    required = {k: exists_any(root, names) for k, names in REQUIRED.items()}
+    if license_file and license_file.is_file():
+        required["license"] = str(license_file.resolve())
+    missing = sorted(k for k, path in required.items() if not path)
+    audits = {}
+    for key in ("fidelity_audit", "lean_audit", "release_audit"):
+        if required[key]:
+            try:
+                data = yaml.safe_load(Path(required[key]).read_text(encoding="utf-8"))
+                verdict = data.get("verdict") if isinstance(data, dict) else None
+                audits[key] = verdict if verdict in ("pass", "conditional", "fail") else "invalid"
+            except (ValueError, OSError, yaml.YAMLError):
+                audits[key] = "invalid"
+    critical = {"problem_contract", "proof_dag", "lemma_certificate", "manuscript", "release_audit"}
+    failed = bool(critical.intersection(missing) or {"fail", "invalid"}.intersection(audits.values()))
+    complete = not missing and all(v == "pass" for v in audits.values())
+    # Uploaded verdicts alone cannot establish independent approval.
+    return {
+        "ok": complete, "scope": "inventory", "release_eligible": False,
+        "release_status": "FAIL" if failed else "UNKNOWN",
+        "verdict": "fail" if failed else "pass" if complete else "conditional",
+        "present_required": {k: v for k, v in required.items() if v},
+        "missing_required": missing, "audit_verdicts": audits,
+        "missing_optional": [k for k, names in OPTIONAL.items() if not exists_any(root, names)],
+    }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("project_dir", type=Path)
+    parser.add_argument("--license-file", type=Path)
+    parser.add_argument("--inventory", action="store_true", help="Only check bundle completeness")
     args = parser.parse_args()
-
-    root = args.project_dir.resolve()
-    required = {key: exists_any(root, names) for key, names in REQUIRED.items()}
-    optional = {key: exists_any(root, names) for key, names in OPTIONAL.items()}
-    missing_required = sorted(key for key, path in required.items() if not path)
-    missing_optional = sorted(key for key, path in optional.items() if not path)
-
-    critical_missing = [
-        key
-        for key in missing_required
-        if key in {"problem_contract", "proof_dag", "lemma_certificate", "manuscript", "release_audit"}
-    ]
-
-    audit_verdicts = {}
-    for key in ["fidelity_audit", "lean_audit", "release_audit"]:
-        path = required.get(key)
-        if path:
-            data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-            audit_verdicts[key] = data.get("verdict") if isinstance(data, dict) else None
-
-    verdict = "pass"
-    if critical_missing:
-        verdict = "fail"
-    elif any(value == "fail" for value in audit_verdicts.values()):
-        verdict = "fail"
-    elif any(value != "pass" for value in audit_verdicts.values()):
-        verdict = "conditional"
-    elif missing_required:
-        verdict = "conditional"
-
-    report = {
-        "ok": verdict == "pass",
-        "verdict": verdict,
-        "present_required": {key: path for key, path in required.items() if path},
-        "missing_required": missing_required,
-        "missing_optional": missing_optional,
-        "audit_verdicts": audit_verdicts,
-    }
+    report = assess(args.project_dir.resolve(), args.license_file)
+    if not args.inventory:
+        report.update(scope="release", ok=report["release_eligible"])
     print(json.dumps(report, indent=2, sort_keys=True))
-    return 0 if verdict != "fail" else 1
+    return 0 if report["ok"] else 1 if report["release_status"] == "FAIL" else 2
 
 
 if __name__ == "__main__":
