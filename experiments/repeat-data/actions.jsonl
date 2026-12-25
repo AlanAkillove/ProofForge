@@ -1,0 +1,86 @@
+{"action": {"read": ["Definitions", "Target", "Broken", "Diagnostic"]}, "arm": "adaptive", "finish": "stop", "sample": 1, "task": "chain", "tokens": 695, "turn": 1}
+{"action": {"check": [["unfold whitneyOf rankM", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "adaptive", "finish": "stop", "sample": 1, "task": "chain", "tokens": 1325, "turn": 2}
+{"action": {"proof": [["unfold whitneyOf rankM", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "adaptive", "finish": "stop", "sample": 1, "task": "chain", "tokens": 1140, "turn": 3}
+{"action": {"read": ["Definitions", "Target", "Broken", "Diagnostic"]}, "arm": "adaptive", "finish": "stop", "sample": 2, "task": "chain", "tokens": 702, "turn": 1}
+{"action": {"proof": [["unfold whitneyOf rankM", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "adaptive", "finish": "stop", "sample": 2, "task": "chain", "tokens": 1614, "turn": 2}
+{"action": {"read": ["Definitions", "Target", "Broken", "Diagnostic"]}, "arm": "adaptive", "finish": "stop", "sample": 3, "task": "chain", "tokens": 695, "turn": 1}
+{"action": {"proof": [["unfold whitneyOf rankM", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "adaptive", "finish": "stop", "sample": 3, "task": "chain", "tokens": 1422, "turn": 2}
+{"action": null, "arm": "baseline", "finish": "stop", "sample": 1, "task": "chain", "tokens": 264, "turn": 1}
+{"action": {"read": ["Definitions", "Target", "Broken", "Diagnostic"]}, "arm": "baseline", "finish": "stop", "sample": 1, "task": "chain", "tokens": 275, "turn": 2}
+{"action": {"proof": [["unfold whitneyOf rankM", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "baseline", "finish": "stop", "sample": 1, "task": "chain", "tokens": 1148, "turn": 3}
+{"action": {"read": ["Definitions", "Target", "Broken", "Diagnostic"]}, "arm": "baseline", "finish": "stop", "sample": 2, "task": "chain", "tokens": 282, "turn": 1}
+{"action": {"check": [["simp only [whitneyOf, rankM]", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "baseline", "finish": "stop", "sample": 2, "task": "chain", "tokens": 1312, "turn": 2}
+{"action": {"proof": [["simp only [whitneyOf, rankM]", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "baseline", "finish": "stop", "sample": 2, "task": "chain", "tokens": 734, "turn": 3}
+{"action": {"read": ["Definitions", "Target", "Broken", "Diagnostic"]}, "arm": "baseline", "finish": "stop", "sample": 3, "task": "chain", "tokens": 269, "turn": 1}
+{"action": {"check": [["unfold whitneyOf", "unfold rankM", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "baseline", "finish": "stop", "sample": 3, "task": "chain", "tokens": 1618, "turn": 2}
+{"action": {"proof": [["unfold whitneyOf", "unfold rankM", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "baseline", "finish": "stop", "sample": 3, "task": "chain", "tokens": 769, "turn": 3}
+{"action": {"read": ["Target"]}, "arm": "ordered", "finish": "stop", "sample": 1, "task": "chain", "tokens": 724, "turn": 1}
+{"action": {"read": ["Definitions", "Broken", "Diagnostic"]}, "arm": "ordered", "finish": "stop", "sample": 1, "task": "chain", "tokens": 815, "turn": 2}
+{"action": {"check": [["unfold whitneyOf rankM", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "ordered", "finish": "stop", "sample": 1, "task": "chain", "tokens": 1384, "turn": 3}
+{"action": {"proof": [["unfold whitneyOf rankM", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "ordered", "finish": "stop", "sample": 1, "task": "chain", "tokens": 1127, "turn": 4}
+{"action": {"read": ["Target"]}, "arm": "ordered", "finish": "stop", "sample": 2, "task": "chain", "tokens": 718, "turn": 1}
+{"action": {"read": ["Definitions", "Broken", "Diagnostic"]}, "arm": "ordered", "finish": "stop", "sample": 2, "task": "chain", "tokens": 804, "turn": 2}
+{"action": {"check": [["unfold whitneyOf rankM", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "ordered", "finish": "stop", "sample": 2, "task": "chain", "tokens": 1421, "turn": 3}
+{"action": {"proof": [["unfold whitneyOf rankM", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "ordered", "finish": "stop", "sample": 2, "task": "chain", "tokens": 1260, "turn": 4}
+{"action": null, "arm": "ordered", "finish": "stop", "sample": 3, "task": "chain", "tokens": 725, "turn": 1}
+{"action": {"read": ["Target"]}, "arm": "ordered", "finish": "stop", "sample": 3, "task": "chain", "tokens": 718, "turn": 2}
+{"action": {"read": ["Definitions", "Broken", "Diagnostic"]}, "arm": "ordered", "finish": "stop", "sample": 3, "task": "chain", "tokens": 844, "turn": 3}
+{"action": {"check": [["unfold whitneyOf", "unfold rankM", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "ordered", "finish": "stop", "sample": 3, "task": "chain", "tokens": 1441, "turn": 4}
+{"action": {"proof": [["unfold whitneyOf", "unfold rankM", "omega"], ["exact hW (whitneyOf n 2) (helper n hn)"]]}, "arm": "ordered", "finish": "stop", "sample": 3, "task": "chain", "tokens": 1184, "turn": 5}
+{"action": {"read": ["Definitions", "Target"]}, "arm": "adaptive", "finish": "stop", "sample": 1, "task": "mirror", "tokens": 665, "turn": 1}
+{"action": {"proof": [["unfold defectOf", "omega"]]}, "arm": "adaptive", "finish": "stop", "sample": 1, "task": "mirror", "tokens": 1178, "turn": 2}
+{"action": {"read": ["Definitions", "Target"]}, "arm": "adaptive", "finish": "stop", "sample": 2, "task": "mirror", "tokens": 672, "turn": 1}
+{"action": {"proof": [["unfold defectOf", "omega"]]}, "arm": "adaptive", "finish": "stop", "sample": 2, "task": "mirror", "tokens": 1101, "turn": 2}
+{"action": {"read": ["Definitions", "Target"]}, "arm": "adaptive", "finish": "stop", "sample": 3, "task": "mirror", "tokens": 651, "turn": 1}
+{"action": {"check": [["unfold defectOf rankM", "omega"]]}, "arm": "adaptive", "finish": "stop", "sample": 3, "task": "mirror", "tokens": 1091, "turn": 2}
+{"action": {"check": [["unfold defectOf", "omega"]]}, "arm": "adaptive", "finish": "stop", "sample": 3, "task": "mirror", "tokens": 2070, "turn": 3}
+{"action": {"proof": [["unfold defectOf", "omega"]]}, "arm": "adaptive", "finish": "stop", "sample": 3, "task": "mirror", "tokens": 1016, "turn": 4}
+{"action": {"read": ["Definitions", "Target"]}, "arm": "baseline", "finish": "stop", "sample": 1, "task": "mirror", "tokens": 233, "turn": 1}
+{"action": {"check": [["unfold defectOf", "omega"]]}, "arm": "baseline", "finish": "stop", "sample": 1, "task": "mirror", "tokens": 591, "turn": 2}
+{"action": {"proof": [["unfold defectOf", "omega"]]}, "arm": "baseline", "finish": "stop", "sample": 1, "task": "mirror", "tokens": 419, "turn": 3}
+{"action": {"read": ["Definitions", "Target"]}, "arm": "baseline", "finish": "stop", "sample": 2, "task": "mirror", "tokens": 248, "turn": 1}
+{"action": {"check": [["unfold defectOf", "omega"]]}, "arm": "baseline", "finish": "stop", "sample": 2, "task": "mirror", "tokens": 642, "turn": 2}
+{"action": {"proof": [["unfold defectOf", "omega"]]}, "arm": "baseline", "finish": "stop", "sample": 2, "task": "mirror", "tokens": 456, "turn": 3}
+{"action": {"read": ["Definitions", "Target"]}, "arm": "baseline", "finish": "stop", "sample": 3, "task": "mirror", "tokens": 247, "turn": 1}
+{"action": {"check": [["unfold defectOf", "omega"]]}, "arm": "baseline", "finish": "stop", "sample": 3, "task": "mirror", "tokens": 827, "turn": 2}
+{"action": {"proof": [["unfold defectOf", "omega"]]}, "arm": "baseline", "finish": "stop", "sample": 3, "task": "mirror", "tokens": 460, "turn": 3}
+{"action": {"read": ["Target"]}, "arm": "ordered", "finish": "stop", "sample": 1, "task": "mirror", "tokens": 678, "turn": 1}
+{"action": {"read": ["Definitions"]}, "arm": "ordered", "finish": "stop", "sample": 1, "task": "mirror", "tokens": 770, "turn": 2}
+{"action": {"check": [["unfold defectOf", "omega"]]}, "arm": "ordered", "finish": "stop", "sample": 1, "task": "mirror", "tokens": 1401, "turn": 3}
+{"action": {"proof": [["unfold defectOf", "omega"]]}, "arm": "ordered", "finish": "stop", "sample": 1, "task": "mirror", "tokens": 858, "turn": 4}
+{"action": null, "arm": "ordered", "finish": "stop", "sample": 2, "task": "mirror", "tokens": 771, "turn": 1}
+{"action": {"read": ["Target"]}, "arm": "ordered", "finish": "stop", "sample": 2, "task": "mirror", "tokens": 715, "turn": 2}
+{"action": {"read": ["Definitions"]}, "arm": "ordered", "finish": "stop", "sample": 2, "task": "mirror", "tokens": 766, "turn": 3}
+{"action": {"proof": [["unfold defectOf", "omega"]]}, "arm": "ordered", "finish": "stop", "sample": 2, "task": "mirror", "tokens": 1249, "turn": 4}
+{"action": null, "arm": "ordered", "finish": "stop", "sample": 3, "task": "mirror", "tokens": 1155, "turn": 1}
+{"action": {"read": ["Target"]}, "arm": "ordered", "finish": "stop", "sample": 3, "task": "mirror", "tokens": 699, "turn": 2}
+{"action": {"read": ["Definitions"]}, "arm": "ordered", "finish": "stop", "sample": 3, "task": "mirror", "tokens": 769, "turn": 3}
+{"action": {"check": [["unfold defectOf rankM at *", "omega"]]}, "arm": "ordered", "finish": "stop", "sample": 3, "task": "mirror", "tokens": 1569, "turn": 4}
+{"action": {"proof": [["unfold defectOf rankM at *", "omega"]]}, "arm": "ordered", "finish": "stop", "sample": 3, "task": "mirror", "tokens": 1119, "turn": 5}
+{"action": null, "arm": "adaptive", "finish": "stop", "sample": 1, "task": "transfer", "tokens": 666, "turn": 1}
+{"action": {"read": ["Definitions", "Target"]}, "arm": "adaptive", "finish": "stop", "sample": 1, "task": "transfer", "tokens": 687, "turn": 2}
+{"action": {"proof": [["have h : (i - 1) + 1 ≤ rankM n := by omega", "rw [hW i hi, hW (i - 1) h]", "unfold defectOf rankM", "omega"]]}, "arm": "adaptive", "finish": "stop", "sample": 1, "task": "transfer", "tokens": 2438, "turn": 3}
+{"action": {"read": ["Definitions", "Target"]}, "arm": "adaptive", "finish": "stop", "sample": 2, "task": "transfer", "tokens": 674, "turn": 1}
+{"action": {"proof": [["have hprev : (i - 1) + 1 ≤ rankM n := by omega", "have hiW : W i ↔ defectOf n i ≠ 2 := hW i hi", "have hpW : W (i - 1) ↔ defectOf n (i - 1) ≠ 2 := hW (i - 1) hprev", "rw [hiW, hpW]", "unfold defectOf rankM", "omega"]]}, "arm": "adaptive", "finish": "stop", "sample": 2, "task": "transfer", "tokens": 2292, "turn": 2}
+{"action": {"read": ["Definitions", "Target"]}, "arm": "adaptive", "finish": "stop", "sample": 3, "task": "transfer", "tokens": 661, "turn": 1}
+{"action": {"proof": [["have hb : (i - 1) + 1 ≤ rankM n := by omega", "have h1 : W i ↔ defectOf n i ≠ 2 := hW i hi", "have h2 : W (i - 1) ↔ defectOf n (i - 1) ≠ 2 := hW (i - 1) hb", "rw [h1, h2]", "unfold defectOf rankM", "omega"]]}, "arm": "adaptive", "finish": "stop", "sample": 3, "task": "transfer", "tokens": 3523, "turn": 2}
+{"action": {"read": ["Definitions", "Target"]}, "arm": "baseline", "finish": "stop", "sample": 1, "task": "transfer", "tokens": 260, "turn": 1}
+{"action": {"check": [["rw [hW i hi]", "have hprev : (i - 1) + 1 ≤ rankM n := by omega", "rw [hW (i - 1) hprev]", "unfold defectOf rankM", "omega"]]}, "arm": "baseline", "finish": "stop", "sample": 1, "task": "transfer", "tokens": 1661, "turn": 2}
+{"action": {"proof": [["rw [hW i hi]", "have hprev : (i - 1) + 1 ≤ rankM n := by omega", "rw [hW (i - 1) hprev]", "unfold defectOf rankM", "omega"]]}, "arm": "baseline", "finish": "stop", "sample": 1, "task": "transfer", "tokens": 531, "turn": 3}
+{"action": {"read": ["Definitions", "Target"]}, "arm": "baseline", "finish": "stop", "sample": 2, "task": "transfer", "tokens": 238, "turn": 1}
+{"action": null, "arm": "baseline", "finish": "length", "sample": 2, "task": "transfer", "tokens": 4470, "turn": 2}
+{"action": null, "arm": "baseline", "finish": "stop", "sample": 3, "task": "transfer", "tokens": 267, "turn": 1}
+{"action": {"read": ["Definitions", "Target"]}, "arm": "baseline", "finish": "stop", "sample": 3, "task": "transfer", "tokens": 249, "turn": 2}
+{"action": {"check": [["have hpred : (i - 1) + 1 ≤ rankM n := by omega", "rw [hW i hi, hW (i - 1) hpred]", "unfold defectOf rankM", "omega"]]}, "arm": "baseline", "finish": "stop", "sample": 3, "task": "transfer", "tokens": 2527, "turn": 3}
+{"action": {"proof": [["have hpred : (i - 1) + 1 ≤ rankM n := by omega", "rw [hW i hi, hW (i - 1) hpred]", "unfold defectOf rankM", "omega"]]}, "arm": "baseline", "finish": "stop", "sample": 3, "task": "transfer", "tokens": 698, "turn": 4}
+{"action": {"read": ["Target"]}, "arm": "ordered", "finish": "stop", "sample": 1, "task": "transfer", "tokens": 708, "turn": 1}
+{"action": {"read": ["Definitions"]}, "arm": "ordered", "finish": "stop", "sample": 1, "task": "transfer", "tokens": 780, "turn": 2}
+{"action": {"check": [["rw [hW i hi]", "have hprev : (i - 1) + 1 ≤ rankM n := by omega", "rw [hW (i - 1) hprev]", "unfold defectOf rankM", "omega"]]}, "arm": "ordered", "finish": "stop", "sample": 1, "task": "transfer", "tokens": 2688, "turn": 3}
+{"action": {"proof": [["rw [hW i hi]", "have hprev : (i - 1) + 1 ≤ rankM n := by omega", "rw [hW (i - 1) hprev]", "unfold defectOf rankM", "omega"]]}, "arm": "ordered", "finish": "stop", "sample": 1, "task": "transfer", "tokens": 1072, "turn": 4}
+{"action": null, "arm": "ordered", "finish": "stop", "sample": 2, "task": "transfer", "tokens": 855, "turn": 1}
+{"action": {"read": ["Target"]}, "arm": "ordered", "finish": "stop", "sample": 2, "task": "transfer", "tokens": 696, "turn": 2}
+{"action": {"read": ["Definitions"]}, "arm": "ordered", "finish": "stop", "sample": 2, "task": "transfer", "tokens": 788, "turn": 3}
+{"action": {"proof": [["have hprev : i - 1 + 1 ≤ rankM n := by omega", "have h1 : W i ↔ defectOf n i ≠ 2 := hW i hi", "have h2 : W (i - 1) ↔ defectOf n (i - 1) ≠ 2 := hW (i - 1) hprev", "rw [h1, h2]", "unfold defectOf rankM", "unfold rankM at hi", "omega"]]}, "arm": "ordered", "finish": "stop", "sample": 2, "task": "transfer", "tokens": 2903, "turn": 4}
+{"action": {"read": ["Target"]}, "arm": "ordered", "finish": "stop", "sample": 3, "task": "transfer", "tokens": 705, "turn": 1}
+{"action": {"read": ["Definitions"]}, "arm": "ordered", "finish": "stop", "sample": 3, "task": "transfer", "tokens": 780, "turn": 2}
+{"action": {"proof": [["have hidx : (i - 1) + 1 ≤ rankM n := by omega", "rw [hW i hi, hW (i - 1) hidx]", "unfold defectOf rankM at *", "omega"]]}, "arm": "ordered", "finish": "stop", "sample": 3, "task": "transfer", "tokens": 3539, "turn": 3}

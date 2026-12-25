@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+- Freeze and replay a three-task Lean repeat study with 27 sessions,
+  linked proof repairs and per-turn usage records.
+
 - Compare autonomous and ordered guidance on Theta proofs, module repairs
   and rank-domain audits. Replay the original and revised Lean filters.
 
