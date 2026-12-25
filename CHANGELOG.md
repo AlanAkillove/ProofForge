@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### 0.2.0-rc.3
+
+- Move the seven active skills into `plugin/skills/`, shorten their instructions
+  and keep the original helper paths available for existing projects.
+- Preserve the RC2 text used in model comparisons under `experiments/fixtures/rc2/`.
+- Reorganize the English and Chinese guides around reproducible examples.
+
 - Freeze and replay a three-task Lean repeat study with 27 sessions,
   linked proof repairs and per-turn usage records.
 

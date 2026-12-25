@@ -22,13 +22,13 @@ def render(case, arm):
         "lean": ("audit-formalization", "meaning"),
         "revision": ("review-research", "publication"),
     }.get(family, ("review-research", "argument"))
-    folder = ROOT / "skills-v2" / skill
-    text = (folder / "SKILL.md").read_text(encoding="utf-8")
+    folder = ROOT / "experiments/fixtures/rc2" / skill
+    text = (folder / "SKILL.md.txt").read_text(encoding="utf-8")
     if arm == "v2-no-methods":
         before, remainder = text.split("## Methods\n")
         text = before + "## Evidence\n" + remainder.split("## Evidence\n")[1]
     if arm != "v2-core":
-        text += "\n" + (folder / "references" / (module + ".md")).read_text(encoding="utf-8")
+        text += "\n" + (folder / "references" / (module + ".md.txt")).read_text(encoding="utf-8")
     return text
 
 

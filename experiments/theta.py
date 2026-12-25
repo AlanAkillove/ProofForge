@@ -41,10 +41,10 @@ def guidance(task, arm):
         return ""
     if arm == "v1":
         return (ROOT/"skills"/legacy/"SKILL.md").read_text(encoding="utf8")
-    folder = ROOT/"skills-v2"/current
-    core = (folder/"SKILL.md").read_text(encoding="utf8")
+    folder = ROOT/"experiments/fixtures/rc2"/current
+    core = (folder/"SKILL.md.txt").read_text(encoding="utf8")
     if arm == "v2" and ref:
-        return core + "\n" + (folder/"references"/ref).read_text(encoding="utf8")
+        return core + "\n" + (folder/"references"/(ref+".txt")).read_text(encoding="utf8")
     if arm == "v2":
         return core + "\n" + (ROOT/"skills"/legacy/"references"/
                               "falsification-report-template.yaml").read_text(encoding="utf8")

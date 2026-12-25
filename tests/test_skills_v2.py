@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 import os
@@ -9,15 +10,36 @@ from pathlib import Path
 from unittest.mock import patch
 
 from experiments import compare, review, runner, skill_profiles
+from scripts.project_status import ROUTES
 from test_gates import ROOT, invoke
 
 
 class CandidateTests(unittest.TestCase):
+    def test_historical_prompts(self):
+        # Raw files from ecec28e, independent of checkout history.
+        base = ROOT / "experiments/fixtures/rc2"
+        digest = hashlib.sha256()
+        for path in sorted(base.rglob("*.txt"), key=lambda item: item.as_posix()):
+            digest.update(path.relative_to(base).as_posix().encode() + b"\0" + path.read_bytes())
+        self.assertEqual(digest.hexdigest(),
+                         "a7e10dcc390959ae76cd7df12bea668255f67712b385929c59028ec4bd73d409")
+
+    def test_public_guides(self):
+        for path in [ROOT/"README.md", ROOT/"README.zh-CN.md", *ROOT.glob("docs/*.md"),
+                     ROOT/"experiments/README.md"]:
+            for link, image in re.findall(r'\]\(([^)]+)\)|src(?:set)?="([^"]+)"',
+                                          path.read_text(encoding="utf8")):
+                target = (link or image).split("#")[0]
+                if "://" not in target:
+                    self.assertTrue((path.parent/target).exists(), (path, target))
+
     def test_manifest_and_resources(self):
         data = json.loads((ROOT / ".codex-plugin/plugin.json").read_bytes())
         directory = ROOT / data["skills"]
         names = {p.parent.name for p in directory.glob("*/SKILL.md")}
         self.assertEqual(len(names), 7)
+        self.assertEqual(names, {skill for skill, _ in ROUTES.values()})
+        self.assertIn("version: " + data["version"], (ROOT/"CITATION.cff").read_text())
         for path in directory.rglob("*.md"):
             body = path.read_text(encoding="utf-8")
             for link in re.findall(r"\]\(([^)]+)\)", body):

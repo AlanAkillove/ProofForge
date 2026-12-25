@@ -43,7 +43,7 @@ def main():
     if args.max_calls < 1 or not os.getenv("DEEPSEEK_API_KEY"):
         parser.error("Supply a positive request cap and DEEPSEEK_API_KEY")
     source = hashlib.sha256()
-    for path in [Path(__file__), Path(t.__file__), *sorted((t.ROOT/"skills-v2").glob("*/SKILL.md"))]:
+    for path in [Path(__file__), Path(t.__file__), *sorted((t.ROOT/"experiments/fixtures/rc2").glob("*/SKILL.md.txt"))]:
         source.update(path.read_bytes())
     source.update(encode(settings))
     folder = args.out / ("transfer-"+source.hexdigest()[:16])

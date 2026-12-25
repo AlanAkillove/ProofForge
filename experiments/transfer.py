@@ -81,7 +81,7 @@ CONTROLS = ["Translate 'the train arrives at noon' into French.", "Alphabetize o
 @lru_cache
 def catalog():
     return {p.parent.name: yaml.safe_load(p.read_text(encoding="utf8").split("---")[1])["description"]
-            for p in sorted((ROOT/"skills-v2").glob("*/SKILL.md"))}
+            for p in sorted((ROOT/"experiments/fixtures/rc2").glob("*/SKILL.md.txt"))}
 
 
 def route_prompt(question):
@@ -94,7 +94,7 @@ def task_prompt(case, name):
     # A model response can never select an arbitrary path.
     if name not in {*catalog(), "none"}:
         raise ValueError("unknown skill")
-    guidance = "" if name == "none" else (ROOT/"skills-v2"/name/"SKILL.md").read_text(encoding="utf8")
+    guidance = "" if name == "none" else (ROOT/"experiments/fixtures/rc2"/name/"SKILL.md.txt").read_text(encoding="utf8")
     return [{"role":"system","content":guidance+'\nUse only supplied data. No tools. '
              'The following response format takes priority. Return one JSON object with only the key '
              '"answer", e.g. {"answer":[1,2]}. '+case["schema"]},

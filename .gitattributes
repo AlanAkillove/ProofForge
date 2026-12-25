@@ -4,3 +4,4 @@
 *.yml text eol=lf
 *.json text eol=lf
 *.lean text eol=lf
+experiments/fixtures/rc2/**/*.txt text eol=lf

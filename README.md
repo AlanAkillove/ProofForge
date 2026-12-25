@@ -5,101 +5,73 @@
 
 # ProofForge
 
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [Skills](docs/skills-v2.md) · [Experiments](experiments/README.md) · [Changelog](CHANGELOG.md)
 
-ProofForge brings together Codex skills and local tools for mathematical research. Start with a conjecture, check the literature, look for counterexamples and break a proof into lemmas. When you revise the paper, those records help answer a practical question. If one lemma changes, which conclusions need another look?
+ProofForge helps you develop a mathematical argument and check what still holds when it changes. Seven Codex skills cover the work from stating a conjecture to reviewing a paper. Local Python tools trace dependencies, rerun a finite calculation and inspect Lean proofs.
 
-## From a question to a paper
+## Try a claim in two commands
 
-The [guide to all 7 skills](docs/skills-v2.md) lists each task and its output. Start wherever your work stands. If you already have a Lean theorem, you can go straight to comparing it with the original question.
-
-| Stage | Research question | What you keep |
-|---|---|---|
-| Define the problem | Which assumptions matter? What has already been proved? | A precise statement and a record of sources |
-| Look for counterexamples | Which cases might break the claim? How far did the search go? | A counterexample or a search report |
-| Develop the proof | Which approach looks promising? What does each lemma depend on? | Candidate routes, a decision, a dependency graph and lemma records |
-| Check the proof in Lean | Does the statement match the problem? Which axioms does the proof use? | A symbol map, Lean files and separate reviews of meaning and proof dependencies |
-| Write and publish | Can readers trace each claim to a proof, computation or source? | A manuscript and release review |
-
-For an existing folder, run `python scripts/project_status.py PROJECT` to see which records exist and what to review next. The [even-square example](examples/even-square/) follows one result from its original statement through a lemma certificate to Lean.
-
-## What changed in 0.2
-
-The original skills and YAML templates record how a proof develops. The 0.2 preview adds tools to compare two revisions and trace the effect of a change through the proof graph. The six-point example below shows how to rerun a computation and independently check a counterexample. The even-square example shows how to build a Lean project and inspect its axioms.
-
-- [skills-v2/](skills-v2/) contains the seven active skills. [skills/](skills/) retains the original templates, scripts and instructions. [schemas/](schemas/) defines the formats for research records.
-- [examples/](examples/) contains sample research projects. [demo/](demo/) holds the separate JSON targets, submissions and revision pairs for the review tools. Keep IDs stable across revisions.
-- [scripts/](scripts/) contains the local commands. [evaluation/](evaluation/) records results on fixed cases and [tests/](tests/) covers expected behavior and invalid inputs.
-
-## How many triangles are guaranteed?
-
-Connect every pair of six points and color each edge red or blue. A triangle is *monochromatic* if all three edges are the same color. How many monochromatic triangles must every coloring contain?
-
-The answer is **two**. The drawing above shows a coloring with exactly two, both sharing the vertical edge in the middle. Solid and dashed lines represent the two colors. This rules out a guarantee of three. How do we know we can always find two?
-
-There are 15 edges, each with two possible colors. That gives us 2¹⁵ = 32,768 colorings, few enough to check them all.
-
-Run these commands from the repository root with Python 3.10 or later.
+Color every edge between six points red or blue. How many triangles must have three edges of the same color? The drawing above has exactly two. That rules out a guarantee of three. To see whether every coloring has at least two, run the following from the repository root with Python 3.10 or later. No API key or Lean installation is needed.
 
 ~~~sh
 python -m pip install -r requirements-dev.txt
 python scripts/review_claim.py --target demo/targets/k6-2.json --project demo/submissions/k6-2 --node T0 --recompute
 ~~~
 
-Look for `minimum` in the output. It gives the smallest number of monochromatic triangles found across all the colorings. Change both occurrences of `k6-2` to `k6-3` and run the second command again. This time, 1,760 colorings fall short of three. A separate checker verifies [one of them](tests/candidate.json), and the command exits with code 1 to signal that the claim is false.
+The checker reports `checked: 32768`, `minimum: 2` and `math_status: PASS`. There are 15 edges and two choices per edge. The enumeration covers every labeled coloring, and the drawing attains the lower bound.
 
-Now suppose the original question asked for *one* triangle and a revision claims *two*. The stronger claim happens to be true, but a program that stops at the first triangle cannot establish it. ProofForge flags the change so you can decide whether to check the stronger claim. [Try all three cases](docs/claim-review.md).
+Change both occurrences of `k6-2` to `k6-3`. Now 1,760 colorings violate the claim. The command exits with code 1. [Inspect a counterexample or try a mismatched target](docs/claim-review.md).
 
-## Which parts of a proof need another look?
+## What changes when a proof changes?
 
-In the [revision example](docs/revision-review.md), the main theorem `T0` relies on a computation called `C1`. If someone replaces the file containing the result, ProofForge highlights the path `C1 → T0`. You can see what changed even if a fresh calculation gives the same answer. Lemmas that never used the file can keep their earlier reviews.
+The [revision example](docs/revision-review.md) replaces the computation recorded as `C1`. ProofForge follows the path `C1 → T0` to flag the theorem that used it. A fresh calculation can still give the same answer. The report tells the reviewer which evidence changed and which conclusions use it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/flow-en-dark.svg">
-  <img src="assets/flow-en-light.svg" alt="Revision review and separate Lean audit" width="100%">
+  <img src="assets/flow-en-light.svg" alt="Revision review and Lean audit" width="100%">
 </picture>
 
-To compare two versions, record the lemmas, computations and theorem in a JSON graph. Give each step the same ID in both versions and list the steps it relies on. Check that the assumptions and goal in the file match the mathematics you intended.
+In the [even-square project](examples/even-square/), you can follow a statement through its lemmas to Lean. From a trusted checkout with Lean 4.32.0 and Lake available, run `python scripts/audit_lean.py --fixture even-square`. The [Lean guide](docs/lean-audit.md) shows how to inspect the declaration and its axioms. Checking that the declaration expresses the original claim takes a separate comparison.
 
-### How much needs reviewing?
+## Use ProofForge in Codex
 
-We built 12 test cases around a five-node proof graph. One case leaves the original intact. The other 11 change an assumption, replace evidence or edit another part of the proof. Reviewing all five nodes after every change would take **55 node reviews**. Following the dependencies flagged **15** in total, matching the expected set in each case.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/review-dark.svg">
-  <img src="assets/review-light.svg" alt="55 → 15" width="100%">
-</picture>
-
-The [full results](evaluation/results.json) include six separate tests of mathematical claims. To reproduce the evaluation and run the unit tests, use the following commands.
-
-~~~sh
-python evaluation/run.py
-python -m unittest discover -s tests
-~~~
-
-## Checking a proof in Lean
-
-One example proves that the square of an even integer is even. With Lean 4.32.0 installed, run the following command to check the type of the theorem and see which axioms its proof depends on.
-
-~~~sh
-python scripts/audit_lean.py --fixture even-square
-~~~
-
-The [second example](docs/lean-audit.md) shows why this matters. Both declarations compile, even though one leaves a proof unfinished with `sorry` and the other assumes `False` as an axiom. The report identifies the dependencies as `sorryAx` and `magic`, respectively. Run these examples from a trusted checkout because Lean and Lake can execute code.
-
-## Using ProofForge with Codex
-
-The [experiment report in Chinese](experiments/REPORT.zh-CN.md) and [case-level data](experiments/results-rc2.csv) compare guidance on the same tasks and distinguish incorrect judgments from truncated answers.
-
-The plugin includes [7 skills](docs/skills-v2.md) for tasks such as defining a problem, looking for counterexamples and reviewing proofs. If your Codex CLI supports local marketplaces, run these commands from a clean checkout. The plugin packages the whole directory, so keep virtual environments and private files outside it.
+With a Codex CLI that supports local marketplaces, run these commands from a clean checkout. The installer copies the repository, so keep private files and virtual environments outside it.
 
 ~~~sh
 codex plugin marketplace add .
 codex plugin add proof-forge@proofforge-local
 ~~~
 
-Start a new task and try asking Codex, “Use `$proof-forge:develop-proof` to inspect the Ramsey example. If the result of computation C1 changes, which conclusions should I revisit?”
+Start a new task and try “Use `$proof-forge:develop-proof` to trace what depends on C1 in demo/revisions/base.”
 
----
+| If you need to… | Choose |
+|---|---|
+| Pin down quantifiers and boundary cases | `define-problem` |
+| Check a theorem against its source | `verify-literature` |
+| Find or independently check a witness | `find-counterexamples` |
+| Compare strategies, prove a lemma or trace a revision | `develop-proof` |
+| Translate a statement or repair a Lean proof | `formalize-lean` |
+| Compare a Lean declaration with the mathematics or inspect its dependencies | `audit-formalization` |
+| Review a proof, manuscript or release | `review-research` |
 
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+For an existing project, try `python scripts/project_status.py examples/even-square`. The [migration guide](docs/skills-v2.md) maps the original fourteen entry points to seven skills and this command.
+
+## Evidence behind the design
+
+- **Revision checks.** Across eleven edits to a five-node graph, following dependencies flagged 15 nodes for review out of 55 possible reviews. [Reproduce the fixed cases](evaluation/) with `python evaluation/run.py`.
+- **Model experiments.** In [27 Lean sessions](experiments/REPEAT.md), flexible guidance and a prescribed sequence each produced nine accepted proofs. Flexible guidance used 22 turns versus 37. The unguided group used the fewest tokens. These are three tasks repeated three times per condition.
+- **Real project.** The [Theta study](experiments/THETA_PAIR.md) tests how a classification theorem can still compile after a lemma connecting its model to a graph has been removed. That project uses Lean 4.31.0.
+
+The experiments used earlier skill text. [Design decisions](docs/skill-decisions.md) explain what changed for 0.2.0-rc.3 and which questions remain open.
+
+## Repository guide
+
+| Directory | Contents |
+|---|---|
+| [plugin/skills](plugin/skills/) · [scripts](scripts/) | Active Codex skills and local commands |
+| [examples](examples/) · [demo](demo/) | Research projects and small inputs for the review commands |
+| [schemas](schemas/) · [skills](skills/) | Record formats, original templates and compatibility scripts |
+| [evaluation](evaluation/) · [experiments](experiments/) | Deterministic checks and model studies with replay data |
+| [docs](docs/) · [tests](tests/) | Guides and regression tests |
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [MIT license](LICENSE)

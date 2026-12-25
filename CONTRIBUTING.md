@@ -4,7 +4,7 @@ Thank you for helping improve ProofForge. This project is about reliable AI-assi
 
 ## Ways to Contribute
 
-- Add or improve a Codex skill.
+- Edit active skills in `plugin/skills/`. Keep historical prompts in `experiments/fixtures/rc2/` unchanged.
 - Tighten artifact schemas.
 - Add realistic mathematical examples.
 - Improve Lean/Lake fixtures.
@@ -23,6 +23,7 @@ py -3.10 -m pip install -r requirements-dev.txt
 Run the main checks:
 
 ```powershell
+py -3.10 scripts\validate_skills.py plugin/skills
 py -3.10 scripts\validate_skills.py skills
 py -3.10 scripts\validate_artifacts.py examples
 py -3.10 scripts\validate_plugin_manifest.py .codex-plugin\plugin.json

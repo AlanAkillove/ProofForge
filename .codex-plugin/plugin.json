@@ -1,6 +1,6 @@
 {
   "name": "proof-forge",
-  "version": "0.2.0-rc.2",
+  "version": "0.2.0-rc.3",
   "description": "Seven skills for developing and checking mathematical proofs.",
   "author": {
     "name": "ProofForge contributors"
@@ -13,7 +13,7 @@
     "proofs",
     "research"
   ],
-  "skills": "./skills-v2/",
+  "skills": "./plugin/skills/",
   "interface": {
     "displayName": "ProofForge",
     "shortDescription": "Develop and review mathematical proofs with Lean.",
@@ -25,8 +25,8 @@
     ],
     "defaultPrompt": [
       "Use ProofForge to specify and audit this theorem.",
-      "Run an AI4Math falsification screen before proof work.",
-      "Build a Proof DAG for this proof strategy."
+      "Find a counterexample and check every assumption.",
+      "Which results depend on the lemma I changed?"
     ],
     "brandColor": "#2563EB"
   }

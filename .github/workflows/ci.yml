@@ -17,7 +17,7 @@ jobs:
       - name: Validate skills
         run: |
           python scripts/validate_skills.py skills
-          python scripts/validate_skills.py skills-v2
+          python scripts/validate_skills.py plugin/skills
       - name: Validate plugin manifest
         run: python scripts/validate_plugin_manifest.py .codex-plugin/plugin.json
       - name: Validate artifacts
