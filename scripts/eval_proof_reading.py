@@ -48,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     p_grade.add_argument("--split", choices=["dev", "formal"], required=True)
     p_grade.add_argument("--responses", type=Path, required=True, help="JSONL responses file.")
     p_grade.add_argument("--ledger", type=Path, default=None, help="Optional session ledger JSONL.")
+    p_grade.add_argument("--repeats", type=int, default=1, help="Expected repeats per item per arm.")
     p_grade.add_argument("--markdown", action="store_true", help="Print Markdown table instead of JSON.")
 
     args = parser.parse_args(argv)
@@ -95,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         graded.append(grade_response(item, resp, ledger=ledger))
 
-    summary = summarize_runs(ds["items"], graded)
+    summary = summarize_runs(ds["items"], graded, expected_repeats=args.repeats)
     if args.markdown:
         print(render_markdown_report(summary))
     else:
