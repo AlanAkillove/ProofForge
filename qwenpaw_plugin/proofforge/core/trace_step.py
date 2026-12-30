@@ -13,8 +13,12 @@ from .contracts import (
     check_request_size,
 )
 
-CLAIM_STATUSES = frozenset({"assumed", "valid", "refuted", "unverified"})
+CLAIM_STATUSES = frozenset({"assumed", "valid", "refuted", "unverified", "unknown"})
+MATERIAL_STATUSES = frozenset({"provided", "missing", "unchecked", "stale"})
 INFERENCE_STATUSES = frozenset({"valid", "invalid", "unverified"})
+ZERO_PREMISE_JUSTIFICATIONS = frozenset(
+    {"independent_proof", "definition", "trusted_theorem", "axiom"}
+)
 
 
 def _reject(
@@ -66,6 +70,7 @@ def _evaluate_graph(
     for cid in topo_order:
         c = claims[cid]
         base = c["status"]
+        mat = c["material_status"]
         if cid == disabled_claim:
             claim_eval[cid] = "blocked"
             for rid in routes_by_conc[cid]:
@@ -80,14 +85,18 @@ def _evaluate_graph(
             req_states = [claim_eval[req] for req in r["requires"]]
             if inf == "invalid" or any(s in ("refuted", "blocked") for s in req_states):
                 route_eval[rid] = "blocked"
+            elif any(s in ("missing_material", "blocked_missing_material") for s in req_states):
+                route_eval[rid] = "blocked_missing_material"
             elif inf == "valid" and all(s == "established" for s in req_states):
                 route_eval[rid] = "effective"
             else:
                 route_eval[rid] = "unknown"
 
-        # Determine claim status
+        # Determine claim status (separating mathematical refutation from missing proof material)
         if base == "refuted":
             claim_eval[cid] = "refuted"
+        elif mat in ("missing", "stale") and base not in ("assumed", "valid"):
+            claim_eval[cid] = "missing_material"
         elif base in ("assumed", "valid"):
             claim_eval[cid] = "established"
         elif not incoming:
@@ -96,8 +105,11 @@ def _evaluate_graph(
             r_states = [route_eval[rid] for rid in incoming]
             if any(s == "effective" for s in r_states):
                 claim_eval[cid] = "established"
-            elif all(s == "blocked" for s in r_states):
-                claim_eval[cid] = "blocked"
+            elif all(s in ("blocked", "blocked_missing_material") for s in r_states):
+                if any(s == "blocked_missing_material" for s in r_states):
+                    claim_eval[cid] = "blocked_missing_material"
+                else:
+                    claim_eval[cid] = "blocked"
             else:
                 claim_eval[cid] = "unknown"
 
@@ -178,7 +190,13 @@ def trace_step(
             )
         cid = item.get("id")
         status = item.get("status", "unverified")
-        if not isinstance(cid, str) or not cid.strip() or status not in CLAIM_STATUSES:
+        mat_status = item.get("material_status", "provided")
+        if (
+            not isinstance(cid, str)
+            or not cid.strip()
+            or status not in CLAIM_STATUSES
+            or mat_status not in MATERIAL_STATUSES
+        ):
             return _reject(
                 input_digest=in_digest,
                 error_code="INVALID_INPUT",
@@ -202,6 +220,7 @@ def trace_step(
             "id": cid,
             "anchor": item.get("anchor"),
             "status": status,
+            "material_status": mat_status,
         }
 
     if target not in claims:
@@ -231,6 +250,7 @@ def trace_step(
         conc = item.get("conclusion")
         reqs = item.get("requires")
         inf = item.get("inference_status", "unverified")
+        justification = item.get("justification")
         if (
             not isinstance(rid, str)
             or not rid.strip()
@@ -249,6 +269,20 @@ def trace_step(
                 claim_id=target,
                 ledger=ledger,
             )
+        if len(reqs) == 0 and inf == "valid":
+            if not isinstance(justification, str) or justification not in ZERO_PREMISE_JUSTIFICATIONS:
+                return _reject(
+                    input_digest=in_digest,
+                    error_code="INVALID_INPUT",
+                    message=(
+                        f"Zero-premise valid route {rid!r} requires explicit justification in "
+                        f"{sorted(ZERO_PREMISE_JUSTIFICATIONS)}."
+                    ),
+                    draft_sha256=draft_sha256,
+                    source_kind=source_kind,
+                    claim_id=target,
+                    ledger=ledger,
+                )
         if rid in routes:
             return _reject(
                 input_digest=in_digest,
@@ -264,6 +298,7 @@ def trace_step(
             "conclusion": conc,
             "requires": list(reqs),
             "inference_status": inf,
+            "justification": justification,
         }
 
     # Build claim-level DAG (req -> conc) and check acyclicity via Kahn's algorithm
@@ -333,28 +368,35 @@ def trace_step(
     unreferenced_claims = sorted(cid for cid in claims if cid not in reachable_claims)
     unreferenced_routes = sorted(rid for rid in routes if rid not in reachable_routes)
 
-    # Failure propagation: downstream of refuted claims or invalid routes
+    # Failure and missing-material propagation
     # Note: independent valid/assumed claims are NOT contaminated.
+    missing_material_claims = sorted(
+        cid for cid, c in claims.items() if claim_eval[cid] == "missing_material"
+    )
+    missing_set = set(missing_material_claims)
+
     affected_routes: set[str] = set()
     affected_claims: set[str] = set()
-    for rid, r in routes.items():
-        if r["inference_status"] == "invalid" or any(
-            claims[req]["status"] == "refuted" or req in affected_claims for req in r["requires"]
-        ):
-            affected_routes.add(rid)
-            conc = r["conclusion"]
-            if claims[conc]["status"] not in ("valid", "assumed"):
-                affected_claims.add(conc)
-    # Propagate transitively in topological order
+    missing_affected_routes: set[str] = set()
+    missing_affected_claims: set[str] = set()
+
     for cid in topo_order:
         for rid in routes_by_conc[cid]:
             r = routes[rid]
-            if rid in affected_routes or any(
+            is_refuted_or_invalid = r["inference_status"] == "invalid" or any(
                 claims[req]["status"] == "refuted" or req in affected_claims for req in r["requires"]
-            ):
+            )
+            is_missing_dep = any(
+                req in missing_set or req in missing_affected_claims for req in r["requires"]
+            )
+            if is_refuted_or_invalid:
                 affected_routes.add(rid)
                 if claims[cid]["status"] not in ("valid", "assumed"):
                     affected_claims.add(cid)
+            if is_missing_dep:
+                missing_affected_routes.add(rid)
+                if claims[cid]["status"] not in ("valid", "assumed"):
+                    missing_affected_claims.add(cid)
 
     # Alternative availability: if target is currently established, which reachable claims/routes
     # can be removed while leaving target still established?
@@ -376,7 +418,9 @@ def trace_step(
     reusable_claims = sorted(
         cid
         for cid, c in claims.items()
-        if c["status"] in ("valid", "assumed") and cid not in affected_claims
+        if c["status"] in ("valid", "assumed")
+        and cid not in affected_claims
+        and cid not in missing_affected_claims
     )
 
     target_status = claim_eval[target]
@@ -389,8 +433,14 @@ def trace_step(
             labels.append("alternative_available")
         if cid in affected_claims:
             labels.append("affected")
+        if cid in missing_set:
+            labels.append("missing_material")
+        elif cid in missing_affected_claims:
+            labels.append("affected_by_missing_material")
         if claim_eval[cid] == "blocked":
             labels.append("blocked")
+        elif claim_eval[cid] == "blocked_missing_material":
+            labels.append("blocked_missing_material")
         elif claim_eval[cid] == "unknown":
             labels.append("unknown")
         claim_labels[cid] = labels
@@ -404,11 +454,26 @@ def trace_step(
             labels.append("alternative_available")
         if rid in affected_routes:
             labels.append("affected")
+        if rid in missing_affected_routes:
+            labels.append("affected_by_missing_material")
         if route_eval[rid] == "blocked":
             labels.append("blocked")
+        elif route_eval[rid] == "blocked_missing_material":
+            labels.append("blocked_missing_material")
         elif route_eval[rid] == "unknown":
             labels.append("unknown")
         route_labels[rid] = labels
+
+    if target_status == "blocked_missing_material":
+        truth_note = (
+            "Current provided materials are insufficient to close this proof route. "
+            "The missing lemma(s) themselves have NOT been mathematically refuted."
+        )
+    else:
+        truth_note = (
+            "Structural route status reflects only the declared proof routes; "
+            "a blocked route does not by itself prove the target statement is mathematically false."
+        )
 
     return build_evidence_record(
         query={"tool": "trace_step"},
@@ -429,21 +494,23 @@ def trace_step(
             "checked_count": len(claims) + len(routes),
             "target": target,
             "target_proof_status": target_status,
-            "target_truth_note": (
-                "Structural route status reflects only the declared proof routes; "
-                "a blocked route does not by itself prove the target statement is mathematically false."
-            ),
+            "established_under_declared_routes": target_status == "established",
+            "target_truth_note": truth_note,
             "claim_status": claim_eval,
+            "claim_material_status": {cid: c["material_status"] for cid, c in claims.items()},
             "route_status": route_eval,
             "claim_labels": claim_labels,
             "route_labels": route_labels,
             "reusable_claims": reusable_claims,
+            "missing_material_claims": missing_material_claims,
             "unreferenced_claims": unreferenced_claims,
             "unreferenced_routes": unreferenced_routes,
             "alternative_available_claims": alternative_claims,
             "alternative_available_routes": alternative_routes,
             "affected_claims": sorted(affected_claims),
             "affected_routes": sorted(affected_routes),
+            "missing_affected_claims": sorted(missing_affected_claims),
+            "missing_affected_routes": sorted(missing_affected_routes),
         },
         ledger=ledger,
     )

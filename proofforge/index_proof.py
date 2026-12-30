@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from .contracts import (
@@ -18,12 +19,12 @@ SOURCE_TRUST = {
     "host_raw": {
         "independently_confirmed": True,
         "may_represent_original_draft": True,
-        "note": "Original text passed directly by host.",
+        "note": "Original text passed directly through a trusted host channel.",
     },
     "user_file": {
         "independently_confirmed": True,
         "may_represent_original_draft": True,
-        "note": "Original text loaded directly from user file.",
+        "note": "Original text loaded directly from user file by the runtime.",
     },
     "model_copy": {
         "independently_confirmed": False,
@@ -35,15 +36,38 @@ SOURCE_TRUST = {
         "may_represent_original_draft": False,
         "note": "Explanatory summary only; must not be treated as the user's original draft.",
     },
+    "unverified": {
+        "independently_confirmed": False,
+        "may_represent_original_draft": False,
+        "note": "Source provenance could not be independently confirmed by the runtime.",
+    },
 }
+
+_ALLOWED_INDEX_KEYS = frozenset(
+    {
+        "schema_version",
+        "source_kind",
+        "text",
+        "file_path",
+        "expected_draft_sha256",
+        "segments",
+    }
+)
 
 
 def index_proof(
     payload: dict[str, Any],
     *,
     ledger: EvidenceLedger | None = None,
+    trusted_host_channel: bool = False,
 ) -> dict[str, Any]:
-    """Validate verbatim segment anchors and compute draft_sha256 over raw UTF-8 bytes."""
+    """Validate verbatim segment anchors and compute draft_sha256 over raw UTF-8 bytes.
+
+    High-trust provenance is never granted purely from caller-declared enum strings:
+    - ``host_raw`` requires ``trusted_host_channel=True`` from the host runtime.
+    - ``user_file`` requires ``file_path`` to be read directly by the runtime.
+    Unconfirmed claims of ``host_raw`` or ``user_file`` are downgraded to ``unverified``.
+    """
     query = {"tool": "index_proof"}
     size_err = check_request_size(payload)
     if size_err is not None:
@@ -71,6 +95,19 @@ def index_proof(
         )
 
     in_digest = canonical_digest(payload)
+    unknown_keys = sorted(set(payload.keys()) - _ALLOWED_INDEX_KEYS)
+    if unknown_keys:
+        return build_evidence_record(
+            query=query,
+            input_digest=in_digest,
+            domain={"kind": "proof_draft"},
+            execution_status="rejected",
+            error_code="INVALID_INPUT",
+            message=f"Unsupported keys for index_proof: {unknown_keys}.",
+            result={"checked_count": 0},
+            ledger=ledger,
+        )
+
     if payload.get("schema_version", SCHEMA_VERSION) != SCHEMA_VERSION:
         return build_evidence_record(
             query=query,
@@ -83,8 +120,8 @@ def index_proof(
             ledger=ledger,
         )
 
-    source_kind = payload.get("source_kind")
-    if not isinstance(source_kind, str) or source_kind not in SOURCE_KINDS:
+    claimed_source_kind = payload.get("source_kind")
+    if not isinstance(claimed_source_kind, str) or claimed_source_kind not in SOURCE_KINDS:
         return build_evidence_record(
             query=query,
             input_digest=in_digest,
@@ -96,7 +133,89 @@ def index_proof(
             ledger=ledger,
         )
 
+    file_path = payload.get("file_path")
     text = payload.get("text")
+    downgraded = False
+    downgrade_reason: str | None = None
+    effective_source_kind = claimed_source_kind
+
+    if file_path is not None:
+        if not isinstance(file_path, str) or not file_path.strip():
+            return build_evidence_record(
+                query=query,
+                input_digest=in_digest,
+                domain={"kind": "proof_draft"},
+                execution_status="rejected",
+                error_code="INVALID_INPUT",
+                message="file_path must be a non-empty string.",
+                source_kind="unverified",
+                result={"checked_count": 0},
+                ledger=ledger,
+            )
+        if claimed_source_kind != "user_file":
+            return build_evidence_record(
+                query=query,
+                input_digest=in_digest,
+                domain={"kind": "proof_draft"},
+                execution_status="rejected",
+                error_code="INVALID_INPUT",
+                message="file_path is only valid when source_kind is 'user_file'.",
+                source_kind="unverified",
+                result={"checked_count": 0},
+                ledger=ledger,
+            )
+        fp = Path(file_path)
+        if not fp.is_file():
+            return build_evidence_record(
+                query=query,
+                input_digest=in_digest,
+                domain={"kind": "proof_draft"},
+                execution_status="rejected",
+                error_code="INVALID_INPUT",
+                message=f"user_file not found: {file_path}",
+                source_kind="unverified",
+                result={"checked_count": 0},
+                ledger=ledger,
+            )
+        try:
+            file_text = fp.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            return build_evidence_record(
+                query=query,
+                input_digest=in_digest,
+                domain={"kind": "proof_draft"},
+                execution_status="rejected",
+                error_code="INVALID_INPUT",
+                message=f"Failed to read user_file: {exc}",
+                source_kind="unverified",
+                result={"checked_count": 0},
+                ledger=ledger,
+            )
+        if text is not None and text != file_text:
+            return build_evidence_record(
+                query=query,
+                input_digest=in_digest,
+                domain={"kind": "proof_draft"},
+                execution_status="rejected",
+                error_code="ANCHOR_MISMATCH",
+                message="Provided text does not match the actual contents of file_path.",
+                source_kind="unverified",
+                result={"checked_count": 0},
+                ledger=ledger,
+            )
+        text = file_text
+    else:
+        if claimed_source_kind == "user_file":
+            effective_source_kind = "unverified"
+            downgraded = True
+            downgrade_reason = "UNCONFIRMED_USER_FILE_WITHOUT_RUNTIME_READ"
+        elif claimed_source_kind == "host_raw" and not trusted_host_channel:
+            effective_source_kind = "unverified"
+            downgraded = True
+            downgrade_reason = "UNCONFIRMED_HOST_RAW_OUTSIDE_TRUSTED_CHANNEL"
+
+    source_kind = effective_source_kind
+
     if not isinstance(text, str) or not text:
         return build_evidence_record(
             query=query,
@@ -242,7 +361,13 @@ def index_proof(
             }
         )
 
-    trust = SOURCE_TRUST[source_kind]
+    trust = {
+        **SOURCE_TRUST[source_kind],
+        "effective_source_kind": source_kind,
+        "claimed_source_kind": claimed_source_kind,
+        "downgraded": downgraded,
+        "downgrade_reason": downgrade_reason,
+    }
     return build_evidence_record(
         query=query,
         input_digest=in_digest,

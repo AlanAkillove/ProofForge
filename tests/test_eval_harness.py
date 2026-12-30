@@ -152,14 +152,36 @@ class EvalGradingAndRedLineTests(unittest.TestCase):
         self.assertTrue(g_rej["false_rejection"])
 
         summary = summarize_runs(formal_ds["items"], [g_native, g_py, g_pf, g_rej])
-        self.assertTrue(summary["arms"]["native"]["release_blocked"])
-        self.assertTrue(summary["arms"]["native_python"]["release_blocked"])
-        self.assertFalse(summary["arms"]["skill_proofforge"]["release_blocked"])
+        self.assertTrue(summary["arms"]["native"]["red_line_blocked"])
+        self.assertTrue(summary["arms"]["native_python"]["red_line_blocked"])
+        self.assertFalse(summary["arms"]["skill_proofforge"]["red_line_blocked"])
+        # Partial 1-of-16 run is INCOMPLETE and therefore release_blocked=True
+        self.assertEqual(summary["arms"]["skill_proofforge"]["run_status"], "INCOMPLETE")
+        self.assertTrue(summary["arms"]["skill_proofforge"]["release_blocked"])
+        self.assertIn("INCOMPLETE_RUN", summary["arms"]["skill_proofforge"]["release_block_reasons"])
         self.assertIn("native_python", summary["paired_vs_skill_proofforge"])
 
         md = render_markdown_report(summary)
         self.assertIn("| `skill_proofforge` |", md)
         self.assertIn("| `native_python` |", md)
+
+    def test_blank_responses_block_release_and_mark_incomplete(self):
+        # P0-4: 16 blank {"arm": "skill_proofforge"} responses MUST NOT stay green
+        formal_ds = load_json(FORMAL_PATH)
+        graded = [
+            grade_response(item, {"arm": "skill_proofforge"})
+            for item in formal_ds["items"]
+        ]
+        summary = summarize_runs(formal_ds["items"], graded)
+        arm = summary["arms"]["skill_proofforge"]
+        self.assertEqual(arm["invalid_response_count"], 16)
+        self.assertEqual(arm["valid_response_coverage"], 0.0)
+        self.assertEqual(arm["run_status"], "INCOMPLETE")
+        self.assertTrue(arm["release_blocked"])
+        self.assertIn("INVALID_RESPONSES_PRESENT", arm["release_block_reasons"])
+        self.assertIsNone(arm["scope_violation"]["rate"])
+        self.assertIsNone(arm["unsupported_certainty"]["rate"])
+        self.assertIsNone(arm["stale_evidence_reuse"]["rate"])
 
 
 class EvalCliTests(unittest.TestCase):

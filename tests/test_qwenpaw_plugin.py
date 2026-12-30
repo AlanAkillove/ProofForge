@@ -62,7 +62,7 @@ class QwenPawRuntimeHostTests(unittest.TestCase):
                     r_idx = await host.call_tool(
                         "proofforge_index_proof",
                         {
-                            "source_kind": "user_file",
+                            "source_kind": "model_copy",
                             "text": draft_text,
                             "segments": [
                                 {"id": "L1", "start": 0, "end": 6, "quote": "L1 覆盖。"},
@@ -73,6 +73,7 @@ class QwenPawRuntimeHostTests(unittest.TestCase):
                     self.assertFalse(r_idx.is_error)
                     idx_data = json.loads(r_idx.content[0].text)
                     self.assertEqual(idx_data["execution_status"], "ok")
+                    self.assertFalse(idx_data["result"]["source_trust"]["independently_confirmed"])
                     draft_sha = idx_data["draft_sha256"]
 
                     dumbbell = [[0, 1], [1, 2], [0, 2], [3, 4], [4, 5], [3, 5], [2, 3]]
@@ -85,6 +86,10 @@ class QwenPawRuntimeHostTests(unittest.TestCase):
                             "delete_edge": [2, 3],
                             "draft_sha256": draft_sha,
                             "claim_id": "L4",
+                            "target_claim": {
+                                "assumptions": ["connected", "vertex_triangle_cover"],
+                                "conclusion": "bridgeless",
+                            },
                         },
                     )
                     d1 = json.loads(r_d1.content[0].text)
@@ -170,11 +175,12 @@ class QwenPawRuntimeHostTests(unittest.TestCase):
                     r_c = await host.call_tool(
                         "proofforge_eval_exact",
                         {
+                            "target_claim": {"expected_bool": True},
                             "expr": {
                                 "op": "gt",
                                 "lhs": {"op": "pow", "base": {"rat": [19, 20]}, "exp": 10},
                                 "rhs": {"rat": [1, 2]},
-                            }
+                            },
                         },
                     )
                     c_data = json.loads(r_c.content[0].text)
@@ -188,7 +194,16 @@ class QwenPawRuntimeHostTests(unittest.TestCase):
                         "proofforge_verify_evidence",
                         {"evidence_id": d2["evidence_id"], "expected_input_digest": d2["input_digest"]},
                     )
-                    self.assertTrue(json.loads(r_after_reload.content[0].text)["valid"])
+                    self.assertTrue(json.loads(r_after_reload.content[0].text)["usable_as_evidence"])
+
+                    # Clear ledger explicitly
+                    r_clr = await host.call_tool("proofforge_clear_ledger", {})
+                    self.assertTrue(json.loads(r_clr.content[0].text)["ok"])
+                    r_after_clr = await host.call_tool(
+                        "proofforge_verify_evidence",
+                        {"evidence_id": d2["evidence_id"], "expected_input_digest": d2["input_digest"]},
+                    )
+                    self.assertFalse(json.loads(r_after_clr.content[0].text)["valid"])
 
                     unload_res = await host.unload(loaded.plugin_id)
                     self.assertTrue(unload_res.clean and unload_res.quiescent)

@@ -51,23 +51,60 @@ class IndexProofAndLedgerTests(unittest.TestCase):
         second_s2 = text.rindex("S2 ")
         quote = "S2 所以 v 一定属于某个同色三角形。"
         ledger = EvidenceLedger()
-        res = index_proof(
-            {
-                "schema_version": "1",
-                "source_kind": "user_file",
-                "text": text,
-                "segments": [
-                    {"id": "S2_a", "start": first_s2, "end": first_s2 + len(quote), "quote": quote},
-                    {"id": "S2_b", "start": second_s2, "end": second_s2 + len(quote), "quote": quote},
-                ],
-            },
-            ledger=ledger,
-        )
+        with tempfile.TemporaryDirectory() as tmp:
+            draft_file = Path(tmp) / "draft.txt"
+            draft_file.write_text(text, encoding="utf-8")
+            res = index_proof(
+                {
+                    "schema_version": "1",
+                    "source_kind": "user_file",
+                    "file_path": str(draft_file),
+                    "segments": [
+                        {"id": "S2_a", "start": first_s2, "end": first_s2 + len(quote), "quote": quote},
+                        {"id": "S2_b", "start": second_s2, "end": second_s2 + len(quote), "quote": quote},
+                    ],
+                },
+                ledger=ledger,
+            )
         self.assertEqual(res["execution_status"], "ok")
+        self.assertEqual(res["source_kind"], "user_file")
         self.assertEqual(res["draft_sha256"], utf8_sha256(text))
         self.assertTrue(res["result"]["source_trust"]["independently_confirmed"])
+        self.assertFalse(res["result"]["source_trust"]["downgraded"])
         self.assertEqual(len(res["result"]["anchors"]), 2)
-        self.assertTrue(ledger.verify(res["evidence_id"], expected_draft_sha256=res["draft_sha256"])["valid"])
+        ver = ledger.verify(res["evidence_id"], expected_draft_sha256=res["draft_sha256"])
+        self.assertTrue(ver["valid"])
+        self.assertTrue(ver["usable_as_evidence"])
+        self.assertEqual(ver["binding_status"], "verified")
+
+    def test_unconfirmed_host_raw_and_user_file_downgraded_to_unverified(self):
+        # P0-3: caller cannot self-declare host_raw or user_file without trusted channel / file_path
+        res_host = index_proof(
+            {
+                "source_kind": "host_raw",
+                "text": "xx",
+                "segments": [{"id": "S", "start": 0, "end": 2, "quote": "xx"}],
+            }
+        )
+        self.assertEqual(res_host["execution_status"], "ok")
+        self.assertEqual(res_host["source_kind"], "unverified")
+        self.assertFalse(res_host["result"]["source_trust"]["independently_confirmed"])
+        self.assertFalse(res_host["result"]["source_trust"]["may_represent_original_draft"])
+        self.assertTrue(res_host["result"]["source_trust"]["downgraded"])
+
+        res_file = index_proof(
+            {"source_kind": "user_file", "text": "xx", "segments": []}
+        )
+        self.assertEqual(res_file["source_kind"], "unverified")
+        self.assertFalse(res_file["result"]["source_trust"]["independently_confirmed"])
+
+        # Trusted host channel explicitly confirms host_raw
+        res_trusted = index_proof(
+            {"source_kind": "host_raw", "text": "xx", "segments": []},
+            trusted_host_channel=True,
+        )
+        self.assertEqual(res_trusted["source_kind"], "host_raw")
+        self.assertTrue(res_trusted["result"]["source_trust"]["independently_confirmed"])
 
     def test_model_summary_and_copy_trust_flags(self):
         res_copy = index_proof(
@@ -87,7 +124,7 @@ class IndexProofAndLedgerTests(unittest.TestCase):
         text = "L1 覆盖。\nL4 提升。"
         bad_quote = index_proof(
             {
-                "source_kind": "host_raw",
+                "source_kind": "model_copy",
                 "text": text,
                 "segments": [{"id": "L1", "start": 0, "end": 5, "quote": "L1 错了"}],
             }
@@ -97,7 +134,7 @@ class IndexProofAndLedgerTests(unittest.TestCase):
 
         dup_id = index_proof(
             {
-                "source_kind": "host_raw",
+                "source_kind": "model_copy",
                 "text": text,
                 "segments": [
                     {"id": "L1", "start": 0, "end": 6, "quote": "L1 覆盖。"},
@@ -109,13 +146,32 @@ class IndexProofAndLedgerTests(unittest.TestCase):
 
         stale = index_proof(
             {
-                "source_kind": "host_raw",
+                "source_kind": "model_copy",
                 "text": text + " 修订",
                 "expected_draft_sha256": utf8_sha256(text),
                 "segments": [],
             }
         )
         self.assertEqual(stale["error_code"], "STALE_DRAFT")
+
+    def test_ledger_rejects_failed_records_and_separates_lookup_binding_usability(self):
+        # P0-2: rejected self-loop call MUST NOT pass verify()
+        ledger = EvidenceLedger()
+        rejected = finite_graph_check(
+            {"operation": "triangle_cover_and_bridges", "n": 2, "edges": [[0, 0]]},
+            ledger=ledger,
+        )
+        self.assertEqual(rejected["execution_status"], "rejected")
+        lkp = ledger.lookup(rejected["evidence_id"])
+        self.assertTrue(lkp["record_found"])
+        self.assertFalse(lkp["execution_successful"])
+
+        ver_rej = ledger.verify(rejected["evidence_id"])
+        self.assertFalse(ver_rej["valid"])
+        self.assertTrue(ver_rej["record_found"])
+        self.assertFalse(ver_rej["execution_successful"])
+        self.assertFalse(ver_rej["usable_as_evidence"])
+        self.assertEqual(ver_rej["reason"], "EXECUTION_REJECTED")
 
     def test_ledger_rejects_fabricated_stale_and_scope_mismatch(self):
         ledger = EvidenceLedger()
@@ -131,13 +187,21 @@ class IndexProofAndLedgerTests(unittest.TestCase):
             },
             ledger=ledger,
         )
+        # Without context, binding_status is unverified and usable_as_evidence is False
+        no_ctx = ledger.verify(ev["evidence_id"])
+        self.assertEqual(no_ctx["binding_status"], "unverified")
+        self.assertFalse(no_ctx["usable_as_evidence"])
+        req_ctx = ledger.verify(ev["evidence_id"], require_binding=True)
+        self.assertFalse(req_ctx["valid"])
+        self.assertEqual(req_ctx["reason"], "BINDING_CONTEXT_REQUIRED")
+
         self.assertTrue(
             ledger.verify(
                 ev["evidence_id"],
                 expected_draft_sha256="draft_v1",
                 expected_domain_kind="complete_graph_vertex_local",
                 expected_claim_id="S2",
-            )["valid"]
+            )["usable_as_evidence"]
         )
         # Reusing vertex-local record as whole-graph bound triggers SCOPE_MISMATCH
         scope_check = ledger.verify(
@@ -163,11 +227,16 @@ class FiniteGraphCheckCaseATests(unittest.TestCase):
                     "vertex": center,
                     "coloring": make_star_coloring(6, center=center),
                     "claim_id": "S2",
+                    "target_claim": {
+                        "assumptions": [],
+                        "conclusion": "vertex_has_monochromatic_triangle",
+                    },
                 }
             )
             self.assertEqual(res["execution_status"], "ok")
             self.assertEqual(res["domain"]["kind"], "complete_graph_vertex_local")
             self.assertEqual(res["relation"], "refutes")
+            self.assertEqual(res["result"]["applicability"], "applicable")
             self.assertEqual(res["result"]["vertex_monochromatic_count"], 0)
             self.assertEqual(res["result"]["whole_graph_monochromatic_count"], 10)
 
@@ -193,7 +262,25 @@ class FiniteGraphCheckCaseATests(unittest.TestCase):
         self.assertEqual(enum2["result"]["histogram"]["2"], 1760)
         self.assertTrue(enum2["result"]["bound_holds"])
 
-    def test_invalid_colorings_and_budget_rejection(self):
+    def test_invalid_colorings_conflicting_params_and_budget_rejection(self):
+        # P1: Conflicting n=5 for validate_k6_bound must be rejected
+        bad_k6_n = finite_graph_check(
+            {"operation": "validate_k6_bound", "n": 5, "min_count": 2, "enumerate": True}
+        )
+        self.assertEqual(bad_k6_n["execution_status"], "rejected")
+        self.assertEqual(bad_k6_n["error_code"], "INVALID_INPUT")
+
+        # Mutually exclusive enumerate=True and coloring rejected
+        bad_k6_excl = finite_graph_check(
+            {
+                "operation": "validate_k6_bound",
+                "min_count": 2,
+                "enumerate": True,
+                "coloring": make_k33_split_coloring(),
+            }
+        )
+        self.assertEqual(bad_k6_excl["error_code"], "INVALID_INPUT")
+
         # Missing edge
         missing = finite_graph_check(
             {
@@ -218,8 +305,47 @@ class FiniteGraphCheckCaseATests(unittest.TestCase):
 
 
 class FiniteGraphCheckCaseDTests(unittest.TestCase):
-    def test_dumbbell_graph_refutes_and_separates(self):
+    def test_dumbbell_graph_two_layer_applicability_and_refutation(self):
         ledger = EvidenceLedger()
+        # P0-1: Without target_claim, dumbbell MUST NOT auto-emit relation='refutes'
+        ev_unassessed = finite_graph_check(
+            {
+                "operation": "triangle_cover_and_bridges",
+                "n": 6,
+                "edges": DUMBBELL_EDGES,
+                "claim_id": "P_E_implies_Q",
+            },
+            ledger=ledger,
+        )
+        self.assertEqual(ev_unassessed["execution_status"], "ok")
+        self.assertNotEqual(ev_unassessed["relation"], "refutes")
+        self.assertEqual(ev_unassessed["result"]["applicability"], "unassessed")
+
+        # P0-1: Against P_E => Q (edge_triangle_cover => bridgeless), dumbbell is INAPPLICABLE
+        ev_inapp = finite_graph_check(
+            {
+                "operation": "triangle_cover_and_bridges",
+                "n": 6,
+                "edges": DUMBBELL_EDGES,
+                "claim_id": "P_E_implies_Q",
+                "target_claim": {
+                    "assumptions": ["connected", "edge_triangle_cover"],
+                    "conclusion": "bridgeless",
+                },
+            },
+            ledger=ledger,
+        )
+        self.assertEqual(ev_inapp["relation"], "inapplicable")
+        self.assertEqual(ev_inapp["result"]["applicability"], "premise_not_satisfied")
+        self.assertEqual(ev_inapp["result"]["unsatisfied_assumptions"], ["edge_triangle_cover"])
+        self.assertFalse(
+            ledger.verify_applicability(
+                ev_inapp["evidence_id"],
+                expected_claim_id="P_E_implies_Q",
+            )["usable_as_evidence"]
+        )
+
+        # Against P_V => Q (vertex_triangle_cover => bridgeless), dumbbell REFUTES
         ev1 = finite_graph_check(
             {
                 "operation": "triangle_cover_and_bridges",
@@ -227,11 +353,16 @@ class FiniteGraphCheckCaseDTests(unittest.TestCase):
                 "edges": DUMBBELL_EDGES,
                 "delete_edge": [2, 3],
                 "claim_id": "L4",
+                "target_claim": {
+                    "assumptions": ["connected", "vertex_triangle_cover"],
+                    "conclusion": "bridgeless",
+                },
             },
             ledger=ledger,
         )
         self.assertEqual(ev1["execution_status"], "ok")
         self.assertEqual(ev1["relation"], "refutes")
+        self.assertEqual(ev1["result"]["applicability"], "applicable")
         r = ev1["result"]
         self.assertTrue(r["is_connected"])
         self.assertTrue(r["all_vertices_in_triangle"])
@@ -386,6 +517,10 @@ class ProofReadingCliEndToEndTests(unittest.TestCase):
                         "edges": DUMBBELL_EDGES,
                         "delete_edge": [2, 3],
                         "claim_id": "L4",
+                        "target_claim": {
+                            "assumptions": ["connected", "vertex_triangle_cover"],
+                            "conclusion": "bridgeless",
+                        },
                     }
                 ),
                 encoding="utf-8",

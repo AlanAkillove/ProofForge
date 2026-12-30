@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import time
 from fractions import Fraction
 from typing import Any
 
@@ -20,6 +21,19 @@ MAX_EXPR_DEPTH = 24
 MAX_INT_BITS = 4096
 MAX_EXPONENT = 1024
 MAX_SET_ITEMS = 256
+MAX_WALL_SECONDS = 2.0
+
+_ALLOWED_EVAL_KEYS = frozenset(
+    {
+        "schema_version",
+        "expr",
+        "draft_sha256",
+        "source_kind",
+        "claim_id",
+        "target_claim",
+        "timeout_seconds",
+    }
+)
 
 ARITH_BINARY_OPS = frozenset({"add", "sub", "mul", "div", "floordiv", "mod", "gcd"})
 COMPARE_OPS = frozenset({"eq", "ne", "lt", "le", "gt", "ge", "divides"})
@@ -72,10 +86,16 @@ def _format_value(val: Fraction | bool) -> dict[str, Any]:
 
 
 class _Evaluator:
-    def __init__(self) -> None:
+    def __init__(self, *, deadline: float | None = None) -> None:
         self.nodes = 0
+        self.deadline = deadline
+
+    def _check_deadline(self) -> None:
+        if self.deadline is not None and time.monotonic() > self.deadline:
+            raise _EvalError("OUT_OF_BUDGET", "Wall-clock time budget exceeded.")
 
     def eval_node(self, node: Any, depth: int = 1) -> Fraction | bool:
+        self._check_deadline()
         self.nodes += 1
         if self.nodes > MAX_EXPR_NODES:
             raise _EvalError("OUT_OF_BUDGET", f"Expression exceeds {MAX_EXPR_NODES} AST nodes.")
@@ -295,6 +315,22 @@ def eval_exact(
     source_kind = payload.get("source_kind")
     claim_id = payload.get("claim_id")
 
+    unknown_keys = sorted(set(payload.keys()) - _ALLOWED_EVAL_KEYS)
+    if unknown_keys:
+        return build_evidence_record(
+            query=query,
+            input_digest=in_digest,
+            domain={"kind": "exact_expression"},
+            execution_status="rejected",
+            error_code="INVALID_INPUT",
+            message=f"Unsupported keys for eval_exact: {unknown_keys}.",
+            draft_sha256=draft_sha256,
+            source_kind=source_kind,
+            claim_id=claim_id,
+            result={"checked_count": 0},
+            ledger=ledger,
+        )
+
     if payload.get("schema_version", SCHEMA_VERSION) != SCHEMA_VERSION:
         return build_evidence_record(
             query=query,
@@ -309,6 +345,47 @@ def eval_exact(
             result={"checked_count": 0},
             ledger=ledger,
         )
+
+    raw_timeout = payload.get("timeout_seconds")
+    if raw_timeout is None:
+        deadline = time.monotonic() + MAX_WALL_SECONDS
+    elif isinstance(raw_timeout, bool) or not isinstance(raw_timeout, (int, float)) or raw_timeout <= 0 or raw_timeout > MAX_WALL_SECONDS:
+        return build_evidence_record(
+            query=query,
+            input_digest=in_digest,
+            domain={"kind": "exact_expression"},
+            execution_status="rejected",
+            error_code="INVALID_INPUT",
+            message=f"timeout_seconds must be a positive number <= {MAX_WALL_SECONDS}.",
+            draft_sha256=draft_sha256,
+            source_kind=source_kind,
+            claim_id=claim_id,
+            result={"checked_count": 0},
+            ledger=ledger,
+        )
+    else:
+        deadline = time.monotonic() + float(raw_timeout)
+
+    target_claim = payload.get("target_claim")
+    if target_claim is not None:
+        if (
+            not isinstance(target_claim, dict)
+            or sorted(set(target_claim.keys()) - {"expected_bool"}) != []
+            or type(target_claim.get("expected_bool")) is not bool
+        ):
+            return build_evidence_record(
+                query=query,
+                input_digest=in_digest,
+                domain={"kind": "exact_expression"},
+                execution_status="rejected",
+                error_code="INVALID_INPUT",
+                message="target_claim must be {'expected_bool': true|false}.",
+                draft_sha256=draft_sha256,
+                source_kind=source_kind,
+                claim_id=claim_id,
+                result={"checked_count": 0},
+                ledger=ledger,
+            )
 
     expr = payload.get("expr")
     if not isinstance(expr, dict):
@@ -326,7 +403,7 @@ def eval_exact(
             ledger=ledger,
         )
 
-    evaluator = _Evaluator()
+    evaluator = _Evaluator(deadline=deadline)
     try:
         value = evaluator.eval_node(expr)
     except _EvalError as exc:
@@ -352,7 +429,7 @@ def eval_exact(
     }
     witness: list[Any] = []
     if expr.get("op") in COMPARE_OPS and "lhs" in expr and "rhs" in expr:
-        sub_eval = _Evaluator()
+        sub_eval = _Evaluator(deadline=deadline)
         lhs_val = sub_eval.eval_node(expr["lhs"])
         rhs_val = sub_eval.eval_node(expr["rhs"])
         details["lhs"] = _format_value(lhs_val)
@@ -370,9 +447,27 @@ def eval_exact(
         details["divisible_pair_count"] = len(pairs)
         witness = pairs[:MAX_WITNESSES]
 
-    relation = "illustrates"
-    if type(value) is bool:
-        relation = "decisive_witness" if False else ("supports" if value else "refutes")
+    if target_claim is not None:
+        if type(value) is not bool:
+            return build_evidence_record(
+                query={**query, "op": expr.get("op", "literal")},
+                input_digest=in_digest,
+                domain={"kind": "exact_expression", "nodes_evaluated": evaluator.nodes},
+                execution_status="rejected",
+                error_code="INVALID_INPUT",
+                message="target_claim.expected_bool requires a boolean-valued expression.",
+                draft_sha256=draft_sha256,
+                source_kind=source_kind,
+                claim_id=claim_id,
+                result={"checked_count": 0, "nodes_evaluated": evaluator.nodes},
+                ledger=ledger,
+            )
+        relation = "supports" if value is target_claim["expected_bool"] else "refutes"
+        details["applicability"] = "applicable"
+        details["target_claim"] = target_claim
+    else:
+        relation = "illustrates"
+        details["applicability"] = "unassessed"
 
     return build_evidence_record(
         query={**query, "op": expr.get("op", "literal")},

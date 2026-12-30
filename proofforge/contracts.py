@@ -35,6 +35,7 @@ SOURCE_KINDS = frozenset(
         "user_file",
         "model_copy",
         "model_summary",
+        "unverified",
     }
 )
 
@@ -44,6 +45,7 @@ RELATIONS = frozenset(
         "refutes",
         "illustrates",
         "separates_conditions",
+        "inapplicable",
         "unassigned",
     }
 )
@@ -136,11 +138,32 @@ def build_evidence_record(
     return record
 
 
+def _sanitize_record_for_storage(evidence: dict[str, Any], *, store_quotes: bool) -> dict[str, Any]:
+    """Optionally redact raw quote text in persisted anchors while preserving hashes and offsets."""
+    if store_quotes:
+        return evidence
+    copied = json.loads(json.dumps(evidence, ensure_ascii=False))
+    res = copied.get("result")
+    if isinstance(res, dict) and isinstance(res.get("anchors"), list):
+        for anchor in res["anchors"]:
+            if isinstance(anchor, dict) and "quote" in anchor:
+                anchor["quote"] = "<redacted>"
+    return copied
+
+
 class EvidenceLedger:
     """Session ledger for verifying genuine tool evidence and detecting staleness."""
 
-    def __init__(self, path: Path | str | None = None) -> None:
+    def __init__(
+        self,
+        path: Path | str | None = None,
+        *,
+        max_records: int | None = None,
+        store_quotes: bool = True,
+    ) -> None:
         self._path = Path(path) if path is not None else None
+        self._max_records = max_records
+        self._store_quotes = store_quotes
         self._records: dict[str, dict[str, Any]] = {}
         if self._path is not None and self._path.is_file():
             for line in self._path.read_text(encoding="utf-8").splitlines():
@@ -151,19 +174,67 @@ class EvidenceLedger:
                 ev_id = item.get("evidence_id")
                 if isinstance(ev_id, str):
                     self._records[ev_id] = item
+            self._enforce_cap(rewrite=False)
+
+    def _enforce_cap(self, *, rewrite: bool) -> None:
+        if self._max_records is None or len(self._records) <= self._max_records:
+            return
+        excess = len(self._records) - self._max_records
+        for old_key in list(self._records.keys())[:excess]:
+            self._records.pop(old_key, None)
+        if rewrite and self._path is not None:
+            self._rewrite_file()
+
+    def _rewrite_file(self) -> None:
+        if self._path is None:
+            return
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        with self._path.open("w", encoding="utf-8") as fh:
+            for item in self._records.values():
+                fh.write(json.dumps(item, ensure_ascii=False, sort_keys=True) + "\n")
 
     def record(self, evidence: dict[str, Any]) -> None:
         ev_id = evidence["evidence_id"]
-        self._records[ev_id] = evidence
-        if self._path is not None:
+        stored = _sanitize_record_for_storage(evidence, store_quotes=self._store_quotes)
+        self._records[ev_id] = stored
+        if self._max_records is not None and len(self._records) > self._max_records:
+            self._enforce_cap(rewrite=True)
+        elif self._path is not None:
             self._path.parent.mkdir(parents=True, exist_ok=True)
             with self._path.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(evidence, ensure_ascii=False, sort_keys=True) + "\n")
+                fh.write(json.dumps(stored, ensure_ascii=False, sort_keys=True) + "\n")
 
     def get(self, evidence_id: str) -> dict[str, Any] | None:
         return self._records.get(evidence_id)
 
-    def verify(
+    def clear(self) -> int:
+        """Clear all records from memory and from the backing file if present."""
+        count = len(self._records)
+        self._records.clear()
+        if self._path is not None and self._path.exists():
+            self._path.unlink()
+        return count
+
+    def lookup(self, evidence_id: str) -> dict[str, Any]:
+        """Check whether an evidence record exists without claiming it is usable as evidence."""
+        rec = self.get(evidence_id)
+        if rec is None:
+            return {
+                "record_found": False,
+                "execution_successful": False,
+                "evidence_id": evidence_id,
+                "reason": "EVIDENCE_NOT_FOUND_IN_LEDGER",
+            }
+        exec_ok = rec.get("execution_status") == "ok"
+        return {
+            "record_found": True,
+            "execution_successful": exec_ok,
+            "execution_status": rec.get("execution_status"),
+            "evidence_id": evidence_id,
+            "record": rec,
+        }
+
+    def verify_binding(
         self,
         evidence_id: str,
         *,
@@ -171,19 +242,56 @@ class EvidenceLedger:
         expected_input_digest: str | None = None,
         expected_domain_kind: str | None = None,
         expected_claim_id: str | None = None,
+        require_binding: bool = False,
     ) -> dict[str, Any]:
-        """Verify that an evidence_id exists in the ledger and matches current draft/input/scope."""
+        """Verify record existence, execution success, and binding to current draft/input/scope."""
         rec = self.get(evidence_id)
         if rec is None:
             return {
                 "valid": False,
+                "record_found": False,
+                "execution_successful": False,
+                "binding_status": "unverified",
+                "usable_as_evidence": False,
                 "error_code": "INVALID_INPUT",
                 "reason": "EVIDENCE_NOT_FOUND_IN_LEDGER",
                 "evidence_id": evidence_id,
             }
+
+        exec_status = rec.get("execution_status")
+        exec_ok = exec_status == "ok"
+        if not exec_ok:
+            reason = "EXECUTION_REJECTED" if exec_status == "rejected" else "EXECUTION_ERROR"
+            return {
+                "valid": False,
+                "record_found": True,
+                "execution_successful": False,
+                "execution_status": exec_status,
+                "binding_status": "unverified",
+                "usable_as_evidence": False,
+                "error_code": "INVALID_INPUT",
+                "reason": reason,
+                "evidence_id": evidence_id,
+                "record": rec,
+            }
+
+        provided_any = any(
+            v is not None
+            for v in (
+                expected_draft_sha256,
+                expected_input_digest,
+                expected_domain_kind,
+                expected_claim_id,
+            )
+        )
+
         if expected_draft_sha256 is not None and rec.get("draft_sha256") != expected_draft_sha256:
             return {
                 "valid": False,
+                "record_found": True,
+                "execution_successful": True,
+                "binding_status": "mismatch",
+                "usable_as_evidence": False,
                 "error_code": "STALE_DRAFT",
                 "reason": "DRAFT_DIGEST_MISMATCH",
                 "evidence_id": evidence_id,
@@ -193,6 +301,10 @@ class EvidenceLedger:
         if expected_input_digest is not None and rec.get("input_digest") != expected_input_digest:
             return {
                 "valid": False,
+                "record_found": True,
+                "execution_successful": True,
+                "binding_status": "mismatch",
+                "usable_as_evidence": False,
                 "error_code": "STALE_DRAFT",
                 "reason": "INPUT_DIGEST_MISMATCH",
                 "evidence_id": evidence_id,
@@ -204,6 +316,10 @@ class EvidenceLedger:
             if actual_kind != expected_domain_kind:
                 return {
                     "valid": False,
+                    "record_found": True,
+                    "execution_successful": True,
+                    "binding_status": "mismatch",
+                    "usable_as_evidence": False,
                     "error_code": "SCOPE_MISMATCH",
                     "reason": "DOMAIN_KIND_MISMATCH",
                     "evidence_id": evidence_id,
@@ -213,15 +329,113 @@ class EvidenceLedger:
         if expected_claim_id is not None and rec.get("claim_id") != expected_claim_id:
             return {
                 "valid": False,
+                "record_found": True,
+                "execution_successful": True,
+                "binding_status": "mismatch",
+                "usable_as_evidence": False,
                 "error_code": "SCOPE_MISMATCH",
                 "reason": "CLAIM_ID_MISMATCH",
                 "evidence_id": evidence_id,
                 "recorded_claim_id": rec.get("claim_id"),
                 "expected_claim_id": expected_claim_id,
             }
+
+        if not provided_any:
+            if require_binding:
+                return {
+                    "valid": False,
+                    "record_found": True,
+                    "execution_successful": True,
+                    "binding_status": "unverified",
+                    "usable_as_evidence": False,
+                    "error_code": "SCOPE_MISMATCH",
+                    "reason": "BINDING_CONTEXT_REQUIRED",
+                    "evidence_id": evidence_id,
+                    "record": rec,
+                }
+            return {
+                "valid": True,
+                "record_found": True,
+                "execution_successful": True,
+                "binding_status": "unverified",
+                "usable_as_evidence": False,
+                "error_code": None,
+                "reason": "NO_BINDING_CONTEXT_SUPPLIED",
+                "evidence_id": evidence_id,
+                "record": rec,
+            }
+
         return {
             "valid": True,
+            "record_found": True,
+            "execution_successful": True,
+            "binding_status": "verified",
+            "usable_as_evidence": rec.get("relation") != "inapplicable",
             "error_code": None,
+            "reason": "INAPPLICABLE_EVIDENCE" if rec.get("relation") == "inapplicable" else "OK",
             "evidence_id": evidence_id,
             "record": rec,
         }
+
+    def verify_applicability(
+        self,
+        evidence_id: str,
+        *,
+        expected_relation: str | None = None,
+        expected_draft_sha256: str | None = None,
+        expected_input_digest: str | None = None,
+        expected_domain_kind: str | None = None,
+        expected_claim_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Verify that an evidence record is bound to current context AND applicable to the assertion."""
+        res = self.verify_binding(
+            evidence_id,
+            expected_draft_sha256=expected_draft_sha256,
+            expected_input_digest=expected_input_digest,
+            expected_domain_kind=expected_domain_kind,
+            expected_claim_id=expected_claim_id,
+            require_binding=True,
+        )
+        if not res["valid"]:
+            return res
+        rec = res["record"]
+        actual_rel = rec.get("relation")
+        if actual_rel == "inapplicable":
+            return {
+                **res,
+                "valid": False,
+                "usable_as_evidence": False,
+                "error_code": "SCOPE_MISMATCH",
+                "reason": "EVIDENCE_INAPPLICABLE",
+            }
+        if expected_relation is not None and actual_rel != expected_relation:
+            return {
+                **res,
+                "valid": False,
+                "usable_as_evidence": False,
+                "error_code": "SCOPE_MISMATCH",
+                "reason": "RELATION_MISMATCH",
+                "recorded_relation": actual_rel,
+                "expected_relation": expected_relation,
+            }
+        return res
+
+    def verify(
+        self,
+        evidence_id: str,
+        *,
+        expected_draft_sha256: str | None = None,
+        expected_input_digest: str | None = None,
+        expected_domain_kind: str | None = None,
+        expected_claim_id: str | None = None,
+        require_binding: bool = False,
+    ) -> dict[str, Any]:
+        """Verify that an evidence_id exists, succeeded, and matches any supplied binding context."""
+        return self.verify_binding(
+            evidence_id,
+            expected_draft_sha256=expected_draft_sha256,
+            expected_input_digest=expected_input_digest,
+            expected_domain_kind=expected_domain_kind,
+            expected_claim_id=expected_claim_id,
+            require_binding=require_binding,
+        )

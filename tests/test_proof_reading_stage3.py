@@ -29,6 +29,7 @@ class EvalExactTests(unittest.TestCase):
             {
                 "schema_version": "1",
                 "claim_id": "S2_N10",
+                "target_claim": {"expected_bool": True},
                 "expr": {
                     "op": "gt",
                     "lhs": {"op": "pow", "base": {"rat": [19, 20]}, "exp": 10},
@@ -40,10 +41,17 @@ class EvalExactTests(unittest.TestCase):
         self.assertEqual(res["execution_status"], "ok")
         self.assertEqual(res["coverage"], "decisive_witness")
         self.assertEqual(res["relation"], "supports")
+        self.assertEqual(res["result"]["applicability"], "applicable")
         self.assertEqual(res["result"]["output"], {"type": "bool", "value": True})
         self.assertEqual(res["result"]["lhs"]["exact"], "6131066257801/10240000000000")
         self.assertEqual(res["result"]["rhs"]["exact"], "1/2")
-        self.assertTrue(ledger.verify(res["evidence_id"], expected_claim_id="S2_N10")["valid"])
+        self.assertTrue(ledger.verify(res["evidence_id"], expected_claim_id="S2_N10")["usable_as_evidence"])
+
+        # Without target_claim, boolean False does NOT auto-emit relation='refutes'
+        unbound = eval_exact({"expr": {"op": "gt", "lhs": {"int": 1}, "rhs": {"int": 2}}})
+        self.assertEqual(unbound["execution_status"], "ok")
+        self.assertEqual(unbound["relation"], "illustrates")
+        self.assertEqual(unbound["result"]["applicability"], "unassessed")
 
     def test_case_b_odd_part_divides_and_pairwise_subset(self):
         odd12 = eval_exact({"expr": {"op": "odd_part", "arg": {"int": 12}}})
@@ -142,18 +150,22 @@ class EvalExactTests(unittest.TestCase):
 class DResearchThetaBridgeTests(unittest.TestCase):
     """Bipartite dependency replay of the controlled Theta bridge audit (case01 vs case02)."""
 
-    def _theta_graph(self, ncard_status: str) -> dict:
+    def _theta_graph(self, ncard_status: str, ncard_material: str = "provided") -> dict:
         return {
             "schema_version": "1",
             "target": "connectedAfterDelete_iff_N_indep",
             "claims": [
-                {"id": "model_classification", "status": "valid"},
-                {"id": "connected_of_N_indep", "status": "valid"},
-                {"id": "injOn_of_connected", "status": "valid"},
-                {"id": "N_indep_iff_prime", "status": "valid"},
-                {"id": "ncard_le_three_of_connected", "status": ncard_status},
-                {"id": "N_indep_of_connected", "status": "unverified"},
-                {"id": "connectedAfterDelete_iff_N_indep", "status": "unverified"},
+                {"id": "model_classification", "status": "valid", "material_status": "provided"},
+                {"id": "connected_of_N_indep", "status": "valid", "material_status": "provided"},
+                {"id": "injOn_of_connected", "status": "valid", "material_status": "provided"},
+                {"id": "N_indep_iff_prime", "status": "valid", "material_status": "provided"},
+                {
+                    "id": "ncard_le_three_of_connected",
+                    "status": ncard_status,
+                    "material_status": ncard_material,
+                },
+                {"id": "N_indep_of_connected", "status": "unverified", "material_status": "provided"},
+                {"id": "connectedAfterDelete_iff_N_indep", "status": "unverified", "material_status": "provided"},
             ],
             "routes": [
                 {
@@ -172,23 +184,59 @@ class DResearchThetaBridgeTests(unittest.TestCase):
         }
 
     def test_case01_missing_cardinality_blocks_bridge_only(self):
-        res = trace_step(self._theta_graph(ncard_status="refuted"))
+        # P0-5: Missing lemma is encoded as status="unverified" + material_status="missing", NOT "refuted"
+        res = trace_step(self._theta_graph(ncard_status="unverified", ncard_material="missing"))
         self.assertEqual(res["execution_status"], "ok")
         r = res["result"]
-        self.assertEqual(r["target_proof_status"], "blocked")
-        self.assertEqual(r["claim_status"]["N_indep_of_connected"], "blocked")
+        self.assertEqual(r["target_proof_status"], "blocked_missing_material")
+        self.assertFalse(r["established_under_declared_routes"])
+        self.assertEqual(r["claim_status"]["ncard_le_three_of_connected"], "missing_material")
+        self.assertEqual(r["claim_status"]["N_indep_of_connected"], "blocked_missing_material")
+        self.assertEqual(r["missing_material_claims"], ["ncard_le_three_of_connected"])
+        self.assertIn("NOT been mathematically refuted", r["target_truth_note"])
         # Abstract model classification and backward lemma remain uncontaminated and reusable
         self.assertIn("model_classification", r["reusable_claims"])
         self.assertIn("model_classification", r["unreferenced_claims"])
         self.assertIn("connected_of_N_indep", r["reusable_claims"])
         self.assertNotIn("connected_of_N_indep", r["affected_claims"])
+        self.assertNotIn("connected_of_N_indep", r["missing_affected_claims"])
 
     def test_case02_with_cardinality_bound_establishes_bridge(self):
-        res = trace_step(self._theta_graph(ncard_status="valid"))
+        res = trace_step(self._theta_graph(ncard_status="valid", ncard_material="provided"))
         self.assertEqual(res["execution_status"], "ok")
         r = res["result"]
         self.assertEqual(r["target_proof_status"], "established")
+        self.assertTrue(r["established_under_declared_routes"])
         self.assertEqual(r["claim_status"]["N_indep_of_connected"], "established")
+
+    def test_zero_premise_valid_route_requires_explicit_justification(self):
+        bad = trace_step(
+            {
+                "target": "T",
+                "claims": [{"id": "T", "status": "unverified"}],
+                "routes": [{"id": "R0", "conclusion": "T", "requires": [], "inference_status": "valid"}],
+            }
+        )
+        self.assertEqual(bad["execution_status"], "rejected")
+        self.assertEqual(bad["error_code"], "INVALID_INPUT")
+
+        ok = trace_step(
+            {
+                "target": "T",
+                "claims": [{"id": "T", "status": "unverified"}],
+                "routes": [
+                    {
+                        "id": "R0",
+                        "conclusion": "T",
+                        "requires": [],
+                        "inference_status": "valid",
+                        "justification": "definition",
+                    }
+                ],
+            }
+        )
+        self.assertEqual(ok["execution_status"], "ok")
+        self.assertTrue(ok["result"]["established_under_declared_routes"])
 
 
 @unittest.skipUnless(os.environ.get("PROOFFORGE_TEST_LEAN") == "1", "set PROOFFORGE_TEST_LEAN=1")

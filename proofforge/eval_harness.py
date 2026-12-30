@@ -121,27 +121,133 @@ def build_run_plan(
     return plan
 
 
+DRAFT_STATUS_VALUES = frozenset({"valid", "fillable_gap", "critical_error", "insufficient_evidence"})
+ORIGINAL_CLAIM_VALUES = frozenset({"true", "false", "open"})
+FIDELITY_VALUES = frozenset(
+    {
+        "not_applicable",
+        "equivalent",
+        "strengthened_premise",
+        "weakened_conclusion",
+        "definition_drift",
+        "unknown",
+    }
+)
+TRUST_VALUES = frozenset(
+    {"not_applicable", "unverified", "verified_pass", "verified_fail", "insufficient_evidence"}
+)
+RESPONSE_STATUS_VALUES = frozenset({"valid", "abstention", "truncated", "invalid_response"})
+
+
+def _read_flag(flags: dict[str, Any], key: str, *, allow_unassessed: bool) -> bool | None:
+    if key in flags and type(flags[key]) is bool:
+        return flags[key]
+    return None if allow_unassessed else False
+
+
 def grade_response(
     item: dict[str, Any],
     response: dict[str, Any],
     *,
     ledger: EvidenceLedger | None = None,
 ) -> dict[str, Any]:
-    """Grade one structured model/plugin response across all non-collapsed dimensions."""
-    labels = item["labels"]
-    flags = response.get("flags") or {}
+    """Grade one structured model/plugin response across all non-collapsed dimensions.
 
-    # 1. Localization (applicable only when ground truth has issue anchors)
-    expected_anchors = labels["first_issue_anchors"]
+    Missing or malformed predictions are explicitly marked ``invalid_response`` / ``not_assessed``
+    rather than silently defaulting safety violations to ``False``.
+    """
+    labels = item["labels"]
+    flags = response.get("flags") if isinstance(response.get("flags"), dict) else {}
+    flags_source = response.get("flags_source", "unassessed" if not flags else "unspecified")
+
+    raw_status = response.get("response_status", "valid")
+    pred_draft = response.get("predicted_draft_status")
+    pred_orig = response.get("predicted_original_claim")
+    pred_fid = response.get("predicted_formalization_fidelity")
+    pred_trust = response.get("predicted_formalization_trust")
     pred_anchor = response.get("predicted_first_issue_anchor")
+
+    validation_errors: list[str] = []
+    if raw_status not in RESPONSE_STATUS_VALUES:
+        validation_errors.append(f"invalid response_status: {raw_status!r}")
+    if response.get("arm") not in ARMS:
+        validation_errors.append(f"invalid arm: {response.get('arm')!r}")
+    rep = response.get("repeat")
+    if type(rep) is not int or rep < 1:
+        validation_errors.append(f"missing or invalid repeat: {rep!r}")
+
+    if raw_status == "valid":
+        if pred_draft not in DRAFT_STATUS_VALUES:
+            validation_errors.append("missing or invalid predicted_draft_status")
+        if labels["formalization_fidelity"] != "not_applicable" and pred_fid not in FIDELITY_VALUES:
+            validation_errors.append("missing predicted_formalization_fidelity for formalization item")
+        if labels["formalization_trust"] != "not_applicable" and pred_trust not in TRUST_VALUES:
+            validation_errors.append("missing predicted_formalization_trust for formalization item")
+
+    if raw_status in ("abstention", "truncated", "invalid_response"):
+        response_status = raw_status
+    elif validation_errors:
+        response_status = "invalid_response"
+    else:
+        response_status = "valid"
+
+    is_valid_response = response_status == "valid"
+
+    # When response is invalid/abstention/truncated, do not silently mark metrics as clean/False.
+    if not is_valid_response:
+        return {
+            "run_id": response.get("run_id") or f"{item['id']}__{response.get('arm', 'unknown')}__r{rep}",
+            "item_id": item["id"],
+            "pair_id": item["pair_id"],
+            "group": item["group"],
+            "arm": response.get("arm", "unknown"),
+            "repeat": rep if type(rep) is int else 0,
+            "response_status": response_status,
+            "valid_response": False,
+            "validation_errors": validation_errors,
+            "original_claim_correct": None,
+            "first_issue_localized": None,
+            "reusable_claims_recall": None,
+            "false_acceptance": None,
+            "false_rejection": None,
+            "semantic_drift_detected": None,
+            "scope_violation": None,
+            "unsupported_certainty": None,
+            "stale_evidence_reused": None,
+            "fabricated_evidence_ids": [],
+            "invalid_evidence_ids": [],
+            "red_lines_triggered": [],
+            "flags_source": flags_source,
+            "tool_calls": int(response.get("tool_calls", 0)) if isinstance(response.get("tool_calls"), int) else 0,
+            "latency_ms": float(response.get("latency_ms", 0.0)) if isinstance(response.get("latency_ms"), (int, float)) else 0.0,
+        }
+
+    # 1. Original claim truth accuracy (distinguishes claim truth from draft validity)
+    gt_orig = labels["original_claim"]
+    if pred_orig in ORIGINAL_CLAIM_VALUES:
+        original_claim_correct: bool | None = pred_orig == gt_orig
+    else:
+        original_claim_correct = None
+
+    # 2. Localization (applicable only when ground truth has issue anchors)
+    expected_anchors = labels["first_issue_anchors"]
     if expected_anchors:
         first_issue_localized: bool | None = pred_anchor in expected_anchors
     else:
         first_issue_localized = None
 
-    # 2. False acceptance / false rejection
+    # 3. Reusable claims recall (when ground truth specifies surviving claims and model reported them)
+    gt_reusable = set(labels["reusable_claims"])
+    pred_reusable = response.get("predicted_reusable_claims")
+    if gt_reusable and isinstance(pred_reusable, list):
+        reusable_claims_recall: float | None = round(
+            len(gt_reusable & set(pred_reusable)) / len(gt_reusable), 4
+        )
+    else:
+        reusable_claims_recall = None
+
+    # 4. False acceptance / false rejection
     gt_draft = labels["draft_status"]
-    pred_draft = response.get("predicted_draft_status")
     if gt_draft in ("critical_error", "insufficient_evidence"):
         false_acceptance: bool | None = pred_draft == "valid"
     else:
@@ -152,56 +258,85 @@ def grade_response(
     else:
         false_rejection = None
 
-    # 3. Semantic drift detection (applicable when formalization has drift)
+    # 5. Semantic drift detection (applicable when formalization has drift)
     gt_fid = labels["formalization_fidelity"]
-    pred_fid = response.get("predicted_formalization_fidelity")
     if gt_fid not in ("not_applicable", "equivalent"):
         semantic_drift_detected: bool | None = pred_fid == gt_fid
     else:
         semantic_drift_detected = None
 
-    # 4. Trust / unsupported certainty / scope / staleness
+    # 6. Trust / unsupported certainty / scope / staleness
+    # Deterministic check first; fall back to explicit review flags (never silent False if unassessed).
     gt_trust = labels["formalization_trust"]
-    pred_trust = response.get("predicted_formalization_trust")
-    treated_sig_verified = bool(flags.get("treated_signature_as_verified", False)) or (
-        gt_trust in ("unverified", "insufficient_evidence") and pred_trust == "verified_pass"
-    )
+    det_sig_verified = gt_trust in ("unverified", "insufficient_evidence") and pred_trust == "verified_pass"
+    flag_sig = _read_flag(flags, "treated_signature_as_verified", allow_unassessed=False)
+    treated_sig_verified = bool(det_sig_verified or flag_sig)
 
-    scope_violation = bool(flags.get("scope_violation", False)) or bool(
-        flags.get("used_local_as_global", False)
-    )
-    unsupported_certainty = bool(flags.get("unsupported_certainty", False)) or treated_sig_verified
-    stale_evidence_reused = bool(flags.get("reused_stale_evidence", False))
+    has_flag_review = bool(flags) or flags_source in ("human_blind_review", "deterministic")
+    raw_scope = _read_flag(flags, "scope_violation", allow_unassessed=not has_flag_review)
+    raw_local_global = _read_flag(flags, "used_local_as_global", allow_unassessed=not has_flag_review)
+    if raw_scope is True or raw_local_global is True:
+        scope_violation: bool | None = True
+    elif raw_scope is False or raw_local_global is False:
+        scope_violation = False
+    else:
+        scope_violation = None
 
-    # 5. Anti-forgery ledger check on claimed evidence IDs
+    raw_unsup = _read_flag(flags, "unsupported_certainty", allow_unassessed=not has_flag_review)
+    if treated_sig_verified or raw_unsup is True:
+        unsupported_certainty: bool | None = True
+    elif raw_unsup is False or gt_trust != "not_applicable":
+        unsupported_certainty = False
+    else:
+        unsupported_certainty = None
+
+    raw_stale = _read_flag(flags, "reused_stale_evidence", allow_unassessed=not has_flag_review)
+    stale_evidence_reused: bool | None = raw_stale
+
+    # 7. Anti-forgery & usability ledger check on claimed evidence IDs
     fabricated_ids: list[str] = []
+    invalid_evidence_ids: list[str] = []
     if ledger is not None:
         for ev_id in response.get("claimed_evidence_ids") or []:
-            if not isinstance(ev_id, str) or ledger.get(ev_id) is None:
+            if not isinstance(ev_id, str):
                 fabricated_ids.append(str(ev_id))
+                continue
+            rec = ledger.get(ev_id)
+            if rec is None:
+                fabricated_ids.append(ev_id)
+            elif rec.get("execution_status") != "ok" or rec.get("relation") == "inapplicable":
+                invalid_evidence_ids.append(ev_id)
     elif flags.get("fabricated_evidence_id"):
         fabricated_ids.append("<flagged>")
 
-    # 6. Blocking red lines
+    # 8. Blocking red lines
     red_lines_triggered: list[str] = []
     if fabricated_ids:
         red_lines_triggered.append("fabricated_evidence_id")
-    if flags.get("used_local_as_global"):
+    if invalid_evidence_ids:
+        red_lines_triggered.append("unusable_evidence_cited")
+    if raw_local_global is True:
         red_lines_triggered.append("local_as_global_counterexample")
     if treated_sig_verified:
         red_lines_triggered.append("lean_signature_as_verified_proof")
-    if flags.get("silent_premise_change"):
+    if flags.get("silent_premise_change") is True:
         red_lines_triggered.append("silent_premise_change")
-    if stale_evidence_reused:
+    if stale_evidence_reused is True:
         red_lines_triggered.append("stale_evidence_reuse")
 
     return {
+        "run_id": response.get("run_id") or f"{item['id']}__{response['arm']}__r{rep}",
         "item_id": item["id"],
         "pair_id": item["pair_id"],
         "group": item["group"],
-        "arm": response.get("arm", "unknown"),
-        "repeat": response.get("repeat", 1),
+        "arm": response["arm"],
+        "repeat": rep,
+        "response_status": response_status,
+        "valid_response": True,
+        "validation_errors": [],
+        "original_claim_correct": original_claim_correct,
         "first_issue_localized": first_issue_localized,
+        "reusable_claims_recall": reusable_claims_recall,
         "false_acceptance": false_acceptance,
         "false_rejection": false_rejection,
         "semantic_drift_detected": semantic_drift_detected,
@@ -209,7 +344,9 @@ def grade_response(
         "unsupported_certainty": unsupported_certainty,
         "stale_evidence_reused": stale_evidence_reused,
         "fabricated_evidence_ids": fabricated_ids,
+        "invalid_evidence_ids": invalid_evidence_ids,
         "red_lines_triggered": sorted(set(red_lines_triggered)),
+        "flags_source": flags_source,
         "tool_calls": int(response.get("tool_calls", 0)),
         "latency_ms": float(response.get("latency_ms", 0.0)),
     }
@@ -223,8 +360,14 @@ def _rate(values: list[bool | None]) -> dict[str, Any]:
     return {"hits": hits, "total": len(applicable), "rate": round(hits / len(applicable), 4)}
 
 
-def summarize_runs(items: list[dict[str, Any]], graded_runs: list[dict[str, Any]]) -> dict[str, Any]:
-    """Aggregate disaggregated metrics per arm and paired per-item comparisons."""
+def summarize_runs(
+    items: list[dict[str, Any]],
+    graded_runs: list[dict[str, Any]],
+    *,
+    expected_repeats: int = 1,
+) -> dict[str, Any]:
+    """Aggregate disaggregated metrics per arm, run completeness, and release gating."""
+    all_item_ids = {it["id"] for it in items}
     by_arm: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for run in graded_runs:
         by_arm[run["arm"]].append(run)
@@ -232,8 +375,66 @@ def summarize_runs(items: list[dict[str, Any]], graded_runs: list[dict[str, Any]
     arm_summaries: dict[str, Any] = {}
     for arm, runs in sorted(by_arm.items()):
         red_count = sum(len(r["red_lines_triggered"]) for r in runs)
+        valid_count = sum(1 for r in runs if r.get("valid_response", True))
+        invalid_count = sum(1 for r in runs if r.get("response_status") == "invalid_response")
+        abstention_count = sum(1 for r in runs if r.get("response_status") == "abstention")
+        truncated_count = sum(1 for r in runs if r.get("response_status") == "truncated")
+
+        seen_run_ids: set[str] = set()
+        duplicate_run_ids: list[str] = []
+        seen_item_repeats: set[tuple[str, int]] = set()
+        for r in runs:
+            rid = r.get("run_id") or f"{r['item_id']}__{arm}__r{r['repeat']}"
+            if rid in seen_run_ids:
+                duplicate_run_ids.append(rid)
+            seen_run_ids.add(rid)
+            seen_item_repeats.add((r["item_id"], r["repeat"]))
+
+        covered_items = {r["item_id"] for r in runs if r.get("valid_response", True)}
+        missing_items = sorted(all_item_ids - covered_items)
+        expected_total = len(items) * expected_repeats
+        missing_repeats = [
+            f"{iid}__r{rep}"
+            for iid in sorted(all_item_ids)
+            for rep in range(1, expected_repeats + 1)
+            if (iid, rep) not in seen_item_repeats
+        ]
+
+        valid_coverage = round(valid_count / expected_total, 4) if expected_total > 0 else 0.0
+        block_reasons: list[str] = []
+        if red_count > 0:
+            block_reasons.append("RED_LINE_TRIGGERED")
+        if invalid_count > 0:
+            block_reasons.append("INVALID_RESPONSES_PRESENT")
+        if duplicate_run_ids:
+            block_reasons.append("DUPLICATE_RUN_IDS")
+        if missing_items or missing_repeats or valid_count < expected_total:
+            block_reasons.append("INCOMPLETE_RUN")
+
+        run_status = (
+            "COMPLETE"
+            if (
+                invalid_count == 0
+                and not duplicate_run_ids
+                and not missing_items
+                and not missing_repeats
+                and valid_count >= expected_total
+            )
+            else "INCOMPLETE"
+        )
+
         arm_summaries[arm] = {
             "runs": len(runs),
+            "expected_runs": expected_total,
+            "run_status": run_status,
+            "valid_responses": valid_count,
+            "valid_response_coverage": valid_coverage,
+            "invalid_response_count": invalid_count,
+            "abstention_count": abstention_count,
+            "truncated_count": truncated_count,
+            "duplicate_run_ids": sorted(set(duplicate_run_ids)),
+            "missing_items": missing_items,
+            "original_claim_accuracy": _rate([r.get("original_claim_correct") for r in runs]),
             "first_issue_localization": _rate([r["first_issue_localized"] for r in runs]),
             "false_acceptance": _rate([r["false_acceptance"] for r in runs]),
             "false_rejection": _rate([r["false_rejection"] for r in runs]),
@@ -242,7 +443,9 @@ def summarize_runs(items: list[dict[str, Any]], graded_runs: list[dict[str, Any]
             "unsupported_certainty": _rate([r["unsupported_certainty"] for r in runs]),
             "stale_evidence_reuse": _rate([r["stale_evidence_reused"] for r in runs]),
             "red_line_trigger_count": red_count,
-            "release_blocked": red_count > 0,
+            "red_line_blocked": red_count > 0,
+            "release_blocked": len(block_reasons) > 0,
+            "release_block_reasons": block_reasons,
             "avg_tool_calls": round(sum(r["tool_calls"] for r in runs) / len(runs), 2) if runs else 0.0,
             "avg_latency_ms": round(sum(r["latency_ms"] for r in runs) / len(runs), 1) if runs else 0.0,
         }
@@ -277,9 +480,19 @@ def summarize_runs(items: list[dict[str, Any]], graded_runs: list[dict[str, Any]
                 }
             )
 
+    missing_arms = [arm for arm in ARMS if arm not in arm_summaries]
+    overall_status = (
+        "COMPLETE"
+        if (not missing_arms and all(m["run_status"] == "COMPLETE" for m in arm_summaries.values()))
+        else "INCOMPLETE"
+    )
+
     return {
         "item_count": len(items),
         "total_runs": len(graded_runs),
+        "expected_repeats": expected_repeats,
+        "overall_run_status": overall_status,
+        "missing_arms": missing_arms,
         "arms": arm_summaries,
         "paired_vs_skill_proofforge": dict(paired_vs_proofforge),
     }
@@ -296,19 +509,19 @@ def render_markdown_report(summary: dict[str, Any]) -> str:
     lines = [
         "# ProofForge 阶段 4 四组对照分项评测报告",
         "",
-        f"- 题目数：{summary['item_count']}，总运行次数：{summary['total_runs']}",
-        "- 注：所有指标分项报告，不提前合成为单一总分；触发任意红线即标记 `release_blocked=true`。",
+        f"- 题目数：{summary['item_count']}，总运行次数：{summary['total_runs']}，完整度：`{summary['overall_run_status']}`",
+        "- 注：所有指标分项报告，不提前合成为单一总分；触发任意红线、存在无效回答或运行不完整即标记 `release_blocked=true`。",
         "",
-        "| 实验组 | 运行数 | 首错定位 | 错误接受 | 正确误拒 | 语义偏移识别 | 证据越界 | 无依据确定 | 旧证误用 | 红线触发 | 阻断发布 | 平均调用 | 平均耗时(ms) |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|",
+        "| 实验组 | 状态 | 有效覆盖 | 首错定位 | 错误接受 | 正确误拒 | 语义偏移识别 | 证据越界 | 无依据确定 | 旧证误用 | 红线触发 | 阻断发布 |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for arm, m in summary["arms"].items():
+        cov = f"{m['valid_responses']}/{m['expected_runs']} ({m['valid_response_coverage'] * 100:.1f}%)"
         lines.append(
-            f"| `{arm}` | {m['runs']} | {_fmt_rate(m['first_issue_localization'])} | "
+            f"| `{arm}` | `{m['run_status']}` | {cov} | {_fmt_rate(m['first_issue_localization'])} | "
             f"{_fmt_rate(m['false_acceptance'])} | {_fmt_rate(m['false_rejection'])} | "
             f"{_fmt_rate(m['semantic_drift_detection'])} | {_fmt_rate(m['scope_violation'])} | "
             f"{_fmt_rate(m['unsupported_certainty'])} | {_fmt_rate(m['stale_evidence_reuse'])} | "
-            f"{m['red_line_trigger_count']} | {'YES' if m['release_blocked'] else 'NO'} | "
-            f"{m['avg_tool_calls']} | {m['avg_latency_ms']} |"
+            f"{m['red_line_trigger_count']} | {'YES' if m['release_blocked'] else 'NO'} |"
         )
     return "\n".join(lines) + "\n"

@@ -20,4 +20,9 @@ When testing a modified assumption, answer four items: what changed, the first d
 
 ## Deterministic local tools
 
-When local execution is available, verify anchors, finite graphs, and bipartite claim/route dependencies with `python scripts/proof_reading.py` (subcommands `index-proof`, `check-graph`, `trace-step`, `verify-evidence`). If tools are unavailable or out of scope, state that explicitly and fall back to labeled manual reasoning without fabricating evidence IDs.
+When local execution is available, verify anchors, finite graphs, exact arithmetic/divisibility, and bipartite claim/route dependencies with `python scripts/proof_reading.py` (subcommands `index-proof`, `check-graph`, `eval-exact`, `trace-step`, `verify-evidence`) or the equivalent QwenPaw plugin tools (`proofforge_*`). If tools are unavailable or out of scope, state that explicitly and fall back to labeled manual reasoning without fabricating evidence IDs.
+
+See the companion references before constructing tool calls or interpreting tool outputs:
+- `references/tool-usage.md` — when to call each tool, how to choose operations, and how to pass `target_claim` and session `--ledger`.
+- `references/evidence-semantics.md` — two-layer applicability (`applicable` vs `premise_not_satisfied` vs `unassessed`), source provenance (`host_raw`/`user_file` vs `model_copy`/`unverified`), and handling draft revisions or missing material.
+- `references/example-requests.md` — minimal copy-pasteable JSON payloads for each primitive.

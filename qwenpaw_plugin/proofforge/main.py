@@ -22,6 +22,7 @@ from .core import (
 )
 
 LEDGER_FILENAME = "evidence_ledger.json"
+MAX_LEDGER_RECORDS = 500
 
 
 def _json_result(data: dict[str, Any], *, is_error: bool = False) -> ToolResult:
@@ -37,7 +38,7 @@ class Plugin:
 
     async def _load_ledger(self, context: ToolContext) -> EvidenceLedger:
         raw = await context.storage.aread_json(LEDGER_FILENAME, {})
-        ledger = EvidenceLedger()
+        ledger = EvidenceLedger(max_records=MAX_LEDGER_RECORDS, store_quotes=False)
         if isinstance(raw, dict):
             for rec in raw.values():
                 if isinstance(rec, dict) and isinstance(rec.get("evidence_id"), str):
@@ -48,10 +49,16 @@ class Plugin:
         raw = await context.storage.aread_json(LEDGER_FILENAME, {})
         if not isinstance(raw, dict):
             raw = {}
+        # Redact raw quote text before persisting to workspace storage; keep hashes & offsets.
+        ledger_tmp = EvidenceLedger(max_records=MAX_LEDGER_RECORDS, store_quotes=False)
+        for existing in raw.values():
+            if isinstance(existing, dict) and isinstance(existing.get("evidence_id"), str):
+                ledger_tmp.record(existing)
         ev_id = record.get("evidence_id")
         if isinstance(ev_id, str):
-            raw[ev_id] = record
-            await context.storage.awrite_json(LEDGER_FILENAME, raw)
+            ledger_tmp.record(record)
+            persisted = {k: v for k, v in ledger_tmp._records.items()}
+            await context.storage.awrite_json(LEDGER_FILENAME, persisted)
 
     async def _run_and_record(
         self,
@@ -79,7 +86,13 @@ class Plugin:
         context: ToolContext,
         arguments: dict[str, Any],
     ) -> ToolResult:
-        return await self._run_and_record(context, index_proof, arguments, "proofforge_index_proof")
+        # Tool invocations come from the model loop, never a trusted host_raw channel.
+        return await self._run_and_record(
+            context,
+            lambda args: index_proof(args, trusted_host_channel=False),
+            arguments,
+            "proofforge_index_proof",
+        )
 
     async def handle_check_graph(
         self,
@@ -109,22 +122,52 @@ class Plugin:
     ) -> ToolResult:
         async with self._locks[context.workspace_id]:
             ledger = await self._load_ledger(context)
-        res = ledger.verify(
-            arguments["evidence_id"],
-            expected_draft_sha256=arguments.get("expected_draft_sha256"),
-            expected_input_digest=arguments.get("expected_input_digest"),
-            expected_domain_kind=arguments.get("expected_domain_kind"),
-            expected_claim_id=arguments.get("expected_claim_id"),
-        )
+        expected_relation = arguments.get("expected_relation")
+        if expected_relation is not None:
+            res = ledger.verify_applicability(
+                arguments["evidence_id"],
+                expected_relation=expected_relation,
+                expected_draft_sha256=arguments.get("expected_draft_sha256"),
+                expected_input_digest=arguments.get("expected_input_digest"),
+                expected_domain_kind=arguments.get("expected_domain_kind"),
+                expected_claim_id=arguments.get("expected_claim_id"),
+            )
+        else:
+            res = ledger.verify(
+                arguments["evidence_id"],
+                expected_draft_sha256=arguments.get("expected_draft_sha256"),
+                expected_input_digest=arguments.get("expected_input_digest"),
+                expected_domain_kind=arguments.get("expected_domain_kind"),
+                expected_claim_id=arguments.get("expected_claim_id"),
+                require_binding=bool(arguments.get("require_binding", False)),
+            )
         context.logger.info(
             "ProofForge evidence verification",
             fields={
                 "evidence_id": arguments["evidence_id"],
                 "valid": res.get("valid"),
+                "usable_as_evidence": res.get("usable_as_evidence"),
+                "binding_status": res.get("binding_status"),
                 "error_code": res.get("error_code"),
             },
         )
         return _json_result(res)
+
+    async def handle_clear_ledger(
+        self,
+        context: ToolContext,
+        arguments: dict[str, Any],
+    ) -> ToolResult:
+        del arguments
+        async with self._locks[context.workspace_id]:
+            raw = await context.storage.aread_json(LEDGER_FILENAME, {})
+            cleared = len(raw) if isinstance(raw, dict) else 0
+            await context.storage.awrite_json(LEDGER_FILENAME, {})
+        context.logger.info(
+            "ProofForge workspace ledger cleared",
+            fields={"cleared_records": cleared},
+        )
+        return _json_result({"ok": True, "cleared_records": cleared})
 
     def register(self, context: PluginContext) -> None:
         context.register_tool(
@@ -132,8 +175,10 @@ class Plugin:
                 name="proofforge_index_proof",
                 description=(
                     "Anchor verbatim proof segments using Unicode codepoint offsets, compute raw UTF-8 "
-                    "draft_sha256, classify source_kind trust (host_raw/user_file/model_copy/model_summary), "
-                    "and record an auditable evidence_id in the workspace ledger."
+                    "draft_sha256, and record an auditable evidence_id. Use 'file_path' with source_kind='user_file' "
+                    "for runtime-confirmed file reads; model-pasted text is at most 'model_copy' (claims of "
+                    "'user_file' without 'file_path' are downgraded to 'unverified'). Raw quotes are redacted in "
+                    "persisted workspace storage while preserving SHA-256 digests and offsets."
                 ),
                 handler=self.handle_index_proof,
                 input_schema={
@@ -142,9 +187,10 @@ class Plugin:
                         "schema_version": {"type": "string", "default": "1"},
                         "source_kind": {
                             "type": "string",
-                            "enum": ["host_raw", "user_file", "model_copy", "model_summary"],
+                            "enum": ["user_file", "model_copy", "model_summary", "unverified"],
                         },
                         "text": {"type": "string"},
+                        "file_path": {"type": "string"},
                         "expected_draft_sha256": {"type": "string"},
                         "segments": {
                             "type": "array",
@@ -161,7 +207,7 @@ class Plugin:
                             },
                         },
                     },
-                    "required": ["source_kind", "text", "segments"],
+                    "required": ["source_kind", "segments"],
                     "additionalProperties": False,
                 },
                 enabled=True,
@@ -172,10 +218,12 @@ class Plugin:
             ToolSpec(
                 name="proofforge_check_graph",
                 description=(
-                    "Run deterministic finite_graph_check: (1) 2-colored complete graph local vertex vs "
+                    "Run deterministic finite_graph_check (Layer 1 graph properties + optional Layer 2 "
+                    "target_claim applicability check): (1) 2-colored complete graph local vertex vs "
                     "whole-graph monochromatic triangle counts and exact K6 32,768 enumeration; "
                     "(2) general simple undirected graph connectivity, vertex/edge triangle cover, "
-                    "bridges/edge deletion, and cut vertices/vertex deletion."
+                    "bridges/edge deletion, and cut vertices/vertex deletion. Pass target_claim="
+                    "{assumptions: [...], conclusion: '...'} to check whether a graph refutes a claim."
                 ),
                 handler=self.handle_check_graph,
                 input_schema={
@@ -202,6 +250,16 @@ class Plugin:
                         "edges": {"type": "array"},
                         "delete_edge": {"type": "array"},
                         "delete_vertex": {"type": "integer"},
+                        "target_claim": {
+                            "type": "object",
+                            "properties": {
+                                "assumptions": {"type": "array", "items": {"type": "string"}},
+                                "conclusion": {"type": "string"},
+                            },
+                            "required": ["assumptions", "conclusion"],
+                            "additionalProperties": False,
+                        },
+                        "timeout_seconds": {"type": "number"},
                         "draft_sha256": {"type": "string"},
                         "source_kind": {"type": "string"},
                         "claim_id": {"type": "string"},
@@ -219,8 +277,8 @@ class Plugin:
                 description=(
                     "Evaluate a structured JSON integer/rational expression with exact Fraction arithmetic "
                     "and pre-execution budgets (<=64KiB, <=256 AST nodes, <=24 depth, <=4096-bit ints, "
-                    "<=1024 exponent). Supports add/sub/mul/div/pow/floordiv/mod/gcd/divides/odd_part/"
-                    "abs/eq/ne/lt/le/gt/ge and pairwise_not_divisible."
+                    "<=1024 exponent, <=2.0s wall clock). Pass target_claim={'expected_bool': true|false} "
+                    "to evaluate claim support/refutation."
                 ),
                 handler=self.handle_eval_exact,
                 input_schema={
@@ -228,6 +286,13 @@ class Plugin:
                     "properties": {
                         "schema_version": {"type": "string", "default": "1"},
                         "expr": {"type": "object"},
+                        "target_claim": {
+                            "type": "object",
+                            "properties": {"expected_bool": {"type": "boolean"}},
+                            "required": ["expected_bool"],
+                            "additionalProperties": False,
+                        },
+                        "timeout_seconds": {"type": "number"},
                         "draft_sha256": {"type": "string"},
                         "source_kind": {"type": "string"},
                         "claim_id": {"type": "string"},
@@ -243,9 +308,10 @@ class Plugin:
             ToolSpec(
                 name="proofforge_trace_step",
                 description=(
-                    "Analyze a bipartite claim + route (AND/OR) proof dependency graph with independent "
-                    "inference_status, cycle detection, failure propagation, reusable_claims identification, "
-                    "and structural labels (unreferenced/alternative_available/affected/blocked/unknown)."
+                    "Analyze a bipartite claim + route (AND/OR) proof dependency graph separating "
+                    "mathematical status (assumed/valid/refuted/unverified/unknown) from proof-material "
+                    "availability (provided/missing/unchecked/stale), with cycle detection, failure and "
+                    "missing-material propagation, and reusable_claims identification."
                 ),
                 handler=self.handle_trace_step,
                 input_schema={
@@ -269,8 +335,9 @@ class Plugin:
             ToolSpec(
                 name="proofforge_verify_evidence",
                 description=(
-                    "Verify that an evidence_id exists in the workspace's anti-forgery evidence ledger "
-                    "and still matches the current draft_sha256, input_digest, domain_kind, and claim_id."
+                    "Verify that an evidence_id exists in the workspace's anti-forgery evidence ledger, "
+                    "succeeded (execution_status=='ok'), and still matches current draft_sha256, "
+                    "input_digest, domain_kind, claim_id, and optional expected_relation."
                 ),
                 handler=self.handle_verify_evidence,
                 input_schema={
@@ -281,8 +348,26 @@ class Plugin:
                         "expected_input_digest": {"type": "string"},
                         "expected_domain_kind": {"type": "string"},
                         "expected_claim_id": {"type": "string"},
+                        "expected_relation": {"type": "string"},
+                        "require_binding": {"type": "boolean"},
                     },
                     "required": ["evidence_id"],
+                    "additionalProperties": False,
+                },
+                enabled=True,
+            )
+        )
+
+        context.register_tool(
+            ToolSpec(
+                name="proofforge_clear_ledger",
+                description=(
+                    "Clear all persisted ProofForge evidence records from the current workspace ledger."
+                ),
+                handler=self.handle_clear_ledger,
+                input_schema={
+                    "type": "object",
+                    "properties": {},
                     "additionalProperties": False,
                 },
                 enabled=True,
