@@ -17,7 +17,7 @@ When calling `verify-evidence`, inspect four distinct fields:
 - `record_found`: whether `evidence_id` exists in the ledger.
 - `execution_successful`: `true` iff `execution_status == "ok"`. Rejected or errored tool calls NEVER pass verification (`valid: false`, `usable_as_evidence: false`).
 - `binding_status`: `"verified"` only when at least one binding field (`expected_draft_sha256`, `expected_input_digest`, `expected_domain_kind`, `expected_claim_id`) was provided and matched; `"unverified"` if no context was supplied; `"mismatch"` if stale or out-of-scope.
-- `usable_as_evidence`: `true` only when found, successful, bound, and not `inapplicable`.
+- `usable_as_evidence`: `true` only when found, successful, bound, and not `inapplicable`. Never cite an `evidence_id` with `execution_status != "ok"` or `relation == "inapplicable"` as supporting or refuting evidence.
 
 ## 3. Source provenance trust
 

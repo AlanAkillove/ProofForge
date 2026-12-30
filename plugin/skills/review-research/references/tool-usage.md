@@ -27,3 +27,4 @@ Always pass the same `--ledger` path across a review session so `verify-evidence
 2. **Never self-declare high-trust source provenance**: Model-pasted text must use `source_kind: "model_copy"` (or `"model_summary"`). Use `"user_file"` only with a real `file_path` read directly by the runtime.
 3. **Never pass conflicting parameters**: Operations reject unknown or conflicting keys (e.g. `validate_k6_bound` with `n != 6`, or `enumerate: true` together with `coloring`).
 4. **Distinguish missing material from refutation in `trace-step`**: If a lemma is omitted from the provided draft, set `status: "unverified"` and `material_status: "missing"` — NEVER `status: "refuted"`.
+5. **Never cite unusable evidence IDs**: Before citing any `evidence_id` as supporting or refuting evidence, confirm `execution_status == "ok"` and `relation != "inapplicable"`. Records that were rejected, errored, or marked `inapplicable` are diagnostic only and must not be cited as proof evidence.

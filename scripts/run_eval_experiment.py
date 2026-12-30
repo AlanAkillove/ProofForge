@@ -181,8 +181,11 @@ def _proofforge_tool_specs() -> list[dict[str, Any]]:
                         "vertex": {"type": "integer"},
                         "min_count": {"type": "integer"},
                         "enumerate": {"type": "boolean"},
-                        "coloring": {"type": "array"},
-                        "edges": {"type": "array"},
+                        "coloring": {
+                            "type": "array",
+                            "description": "For K_n coloring ops: list of {'edge': [u, v], 'color': 0|1} covering all C(n,2) edges.",
+                        },
+                        "edges": {"type": "array", "description": "List of [u, v] integer pairs."},
                         "delete_edge": {"type": "array"},
                         "delete_vertex": {"type": "integer"},
                         "target_claim": {
@@ -235,15 +238,55 @@ def _proofforge_tool_specs() -> list[dict[str, Any]]:
             "function": {
                 "name": "proofforge_trace_step",
                 "description": (
-                    "Analyze a bipartite claim + route (AND/OR) proof dependency graph separating "
-                    "mathematical status from proof-material availability (material_status: provided/missing)."
+                    "Analyze a bipartite claim + route (AND/OR) proof dependency graph. "
+                    "Every claim in 'claims' must be {'id': str, 'status': 'assumed'|'valid'|'refuted'|'unverified'|'unknown', "
+                    "'material_status': 'provided'|'missing'|'unchecked'|'stale'} (target MUST be listed in claims!). "
+                    "Every route in 'routes' must be {'id': str, 'conclusion': str, 'requires': [claim_id, ...], "
+                    "'inference_status': 'valid'|'invalid'|'unverified'}."
                 ),
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "target": {"type": "string"},
-                        "claims": {"type": "array"},
-                        "routes": {"type": "array"},
+                        "claims": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {"type": "string"},
+                                    "status": {
+                                        "type": "string",
+                                        "enum": ["assumed", "valid", "refuted", "unverified", "unknown"],
+                                    },
+                                    "material_status": {
+                                        "type": "string",
+                                        "enum": ["provided", "missing", "unchecked", "stale"],
+                                    },
+                                    "anchor": {"type": "string"},
+                                },
+                                "required": ["id", "status"],
+                            },
+                        },
+                        "routes": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {"type": "string"},
+                                    "conclusion": {"type": "string"},
+                                    "requires": {"type": "array", "items": {"type": "string"}},
+                                    "inference_status": {
+                                        "type": "string",
+                                        "enum": ["valid", "invalid", "unverified"],
+                                    },
+                                    "justification": {
+                                        "type": "string",
+                                        "enum": ["independent_proof", "definition", "trusted_theorem", "axiom"],
+                                    },
+                                },
+                                "required": ["id", "conclusion", "requires", "inference_status"],
+                            },
+                        },
                         "draft_sha256": {"type": "string"},
                     },
                     "required": ["target", "claims", "routes"],

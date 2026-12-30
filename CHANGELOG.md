@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### 0.2.0
+
+- Add zero-dependency deterministic proof-reading core (`proofforge/`): `index_proof`, `finite_graph_check`, `eval_exact`, `trace_step`, and `EvidenceLedger`.
+- Enforce two-layer applicability (`target_claim` -> `applicable` / `premise_not_satisfied` / `unassessed`), strict per-operation parameter whitelists, and 2.0s wall-clock deadlines in `finite_graph_check` and `eval_exact`.
+- Separate ledger `record_found`, `execution_successful`, `binding_status`, and `usable_as_evidence`; reject failed, stale, out-of-scope, and `inapplicable` evidence citations.
+- Enforce provenance trust in `index_proof` (downgrading unconfirmed `host_raw`/`user_file` claims to `unverified`, plus unique-quote auto-offset calculation).
+- Separate mathematical status from proof-material availability (`material_status`) in `trace_step` and require explicit justification for zero-premise valid routes.
+- Add self-contained QwenPaw public SDK plugin (`qwenpaw_plugin/proofforge/`) with quote-redacted capped ledger storage, `proofforge_clear_ledger`, and dedicated `qwenpaw-plugin` CI (`qwenpaw==2.3.1.post1`).
+- Add self-contained Lean 4 `examples/triangle-bridge/Statements.lean` fixture (verified live in CI) and independent exhaustive cross-validation across all 33,867 labeled simple graphs ($n=1\dots 6$).
+- Complete Stage 4 128-run DeepSeek-Chat 4-arm controlled evaluation (`docs/product/eval-report-deepseek-formal-128.md`) with anonymized blind review and 3 live multi-turn E2E transcripts (`docs/demos/e2e-transcripts-deepseek.md`).
+
 ### 0.2.0-rc.3
 
 - Move the seven active skills into `plugin/skills/`, shorten their instructions
