@@ -1,5 +1,7 @@
 # ProofForge 0.2 产品与作品集设计
 
+> 这是第一版方案，保留用于研究跨稿审查。当前方向见[第二版 PRD · AI 数学证明精读插件](proof-reading.md)。独立网页不在参赛产品范围内。
+
 **设计提案**　基于 [ef27d3b](https://github.com/AlanAkillove/ProofForge/commit/ef27d3b) · [交互预览](preview.html) · [首页与演示脚本](showcase.md)
 
 建议把下一版的核心体验定为 **审阅一次数学证明的修改**。研究者带着一份认可的旧稿和一份新稿来，离开时能指出哪里变了、哪些结论需要重查、为什么，以及下一步该查哪份材料。
