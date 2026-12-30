@@ -1,0 +1,26 @@
+{
+  "id": "proofforge",
+  "name": {
+    "en-US": "ProofForge — AI Proof Verification & Reading",
+    "zh-CN": "ProofForge · AI 数学证明核查与精读"
+  },
+  "version": "0.2.0",
+  "type": "tool",
+  "description": {
+    "en-US": "Deterministic AI proof-reading tools: verbatim draft anchoring, finite graph counterexample & semantic-separation checks, bounded exact rational arithmetic, bipartite AND/OR lemma tracing, and anti-forgery evidence ledger.",
+    "zh-CN": "确定性 AI 数学证明核查与精读工具集：原文锚定与来源分级、有限图反例与语义分离核验、受限精确有理数计算、命题/推导二部依赖追踪与防伪证据账本。"
+  },
+  "author": "Jianqiu Zheng",
+  "entry": {
+    "backend": "main.py"
+  },
+  "dependencies": [],
+  "sdk": {
+    "version": "1.0.0",
+    "capabilities": [
+      "tools",
+      "storage",
+      "logging"
+    ]
+  }
+}
