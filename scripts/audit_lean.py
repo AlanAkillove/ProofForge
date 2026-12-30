@@ -18,6 +18,13 @@ TARGETS = {
         "even_square": "∀ n : Int, (∃ k : Int, n = 2 * k) → ∃ m : Int, n * n = 2 * m"
     },
     "lean-bad": {"bad_release_theorem": "True", "suspicious_theorem": "False"},
+    "triangle-bridge": {
+        "no_bridge_of_triangle_cover": (
+            "∀ {V : Type} (G : SimpleGraph V), Connected G → "
+            "(∀ u v : V, G.Adj u v → ∃ w : V, G.Adj u w ∧ G.Adj v w) → "
+            "∀ u v : V, G.Adj u v → Connected (deleteEdge G u v)"
+        )
+    },
 }
 
 
@@ -46,7 +53,12 @@ def digest(data):
 def prepare(directory, fixture):
     files = {name: (PROJECT / name).read_bytes()
              for name in ("lean-toolchain", "lakefile.lean", "lake-manifest.json")}
-    source = PROJECT / "Statements.lean" if fixture == "even-square" else ROOT / "examples/lean-bad/Bad.lean"
+    sources = {
+        "even-square": PROJECT / "Statements.lean",
+        "lean-bad": ROOT / "examples/lean-bad/Bad.lean",
+        "triangle-bridge": ROOT / "examples/triangle-bridge/Statements.lean",
+    }
+    source = sources[fixture]
     files["Statements.lean"] = source.read_bytes()
     commands = ["import Statements"]
     for name, expected in TARGETS[fixture].items():

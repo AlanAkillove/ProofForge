@@ -11,6 +11,7 @@ from .contracts import (
     canonical_digest,
     utf8_sha256,
 )
+from .eval_exact import eval_exact
 from .finite_graph import finite_graph_check
 from .index_proof import index_proof
 from .trace_step import trace_step
@@ -24,6 +25,7 @@ __all__ = [
     "SOURCE_KINDS",
     "EvidenceLedger",
     "canonical_digest",
+    "eval_exact",
     "finite_graph_check",
     "index_proof",
     "trace_step",

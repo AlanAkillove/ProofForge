@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
 
 from proofforge import (  # noqa: E402
     EvidenceLedger,
+    eval_exact,
     finite_graph_check,
     index_proof,
     trace_step,
@@ -43,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     for cmd_name, help_text in [
         ("index-proof", "Anchor verbatim proof segments and compute draft_sha256."),
         ("check-graph", "Run finite_graph_check on a 2-colored complete graph or simple graph."),
+        ("eval-exact", "Evaluate a structured JSON integer/rational expression with budgets."),
         ("trace-step", "Analyze bipartite claim/route dependencies and failure propagation."),
     ]:
         p = sub.add_parser(cmd_name, help=help_text)
@@ -98,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
         res = index_proof(payload, ledger=ledger)
     elif args.command == "check-graph":
         res = finite_graph_check(payload, ledger=ledger)
+    elif args.command == "eval-exact":
+        res = eval_exact(payload, ledger=ledger)
     else:
         res = trace_step(payload, ledger=ledger)
 
