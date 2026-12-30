@@ -1,0 +1,50 @@
+{"task": "audit", "arm": "baseline", "turn": 1, "finish": "stop", "tokens": 355, "action": {"read": ["ThetaCographicCard", "ThetaGraph", "WhitneyIdentify"]}}
+{"task": "audit", "arm": "baseline", "turn": 2, "finish": "stop", "tokens": 858, "action": {"direct": false, "calls": "whitneyNDual_logConcavity_classification", "forward": "N_indep_of_connected", "reverse": "connected_of_N_indep", "via_dual": true}}
+{"task": "audit", "arm": "baseline", "turn": 3, "finish": "stop", "tokens": 1003, "action": {"final": {"direct": false, "calls": "whitneyNDual_logConcavity_classification", "forward": "N_indep_of_connected", "reverse": "connected_of_N_indep", "via_dual": true}}}
+{"task": "audit", "arm": "v1", "turn": 1, "finish": "stop", "tokens": 695, "action": null}
+{"task": "audit", "arm": "v1", "turn": 2, "finish": "stop", "tokens": 791, "action": {"read": ["ThetaCographicCard"]}}
+{"task": "audit", "arm": "v1", "turn": 3, "finish": "stop", "tokens": 945, "action": {"read": ["ThetaGraph", "WhitneyIdentify"]}}
+{"task": "audit", "arm": "v1", "turn": 4, "finish": "stop", "tokens": 1309, "action": {"direct": false, "calls": "whitneyNDual_logConcavity_classification", "forward": "N_indep_of_connected", "reverse": "connected_of_N_indep", "via_dual": true}}
+{"task": "audit", "arm": "v1", "turn": 5, "finish": "stop", "tokens": 1329, "action": {"final": {"direct": false, "calls": "whitneyNDual_logConcavity_classification", "forward": "N_indep_of_connected", "reverse": "connected_of_N_indep", "via_dual": true}}}
+{"task": "audit", "arm": "v2", "turn": 1, "finish": "stop", "tokens": 666, "action": {"read": ["ThetaCographicCard", "ThetaGraph", "WhitneyIdentify"]}}
+{"task": "audit", "arm": "v2", "turn": 2, "finish": "stop", "tokens": 1374, "action": {"direct": false, "calls": "whitneyNDual_logConcavity_classification", "forward": "N_indep_of_connected", "reverse": "connected_of_N_indep", "via_dual": true}}
+{"task": "audit", "arm": "v2", "turn": 3, "finish": "stop", "tokens": 1202, "action": {"final": {"direct": false, "calls": "whitneyNDual_logConcavity_classification", "forward": "N_indep_of_connected", "reverse": "connected_of_N_indep", "via_dual": true}}}
+{"task": "audit", "arm": "v2-core", "turn": 1, "finish": "stop", "tokens": 553, "action": {"read": ["ThetaCographicCard", "ThetaGraph", "WhitneyIdentify"]}}
+{"task": "audit", "arm": "v2-core", "turn": 2, "finish": "stop", "tokens": 1119, "action": {"direct": false, "calls": "whitneyNDual_logConcavity_classification", "forward": "N_indep_of_connected", "reverse": "connected_of_N_indep", "via_dual": true}}
+{"task": "audit", "arm": "v2-core", "turn": 3, "finish": "stop", "tokens": 1059, "action": {"final": {"direct": false, "calls": "whitneyNDual_logConcavity_classification", "forward": "N_indep_of_connected", "reverse": "connected_of_N_indep", "via_dual": true}}}
+{"task": "repair", "arm": "baseline", "turn": 1, "finish": "stop", "tokens": 246, "action": {"read": ["Definitions", "Goal"]}}
+{"task": "repair", "arm": "baseline", "turn": 2, "finish": "stop", "tokens": 657, "action": {"check": ["unfold defectOf", "omega"]}}
+{"task": "repair", "arm": "baseline", "turn": 3, "finish": "stop", "tokens": 566, "action": {"final": {"proof": ["unfold defectOf", "omega"]}}}
+{"task": "repair", "arm": "v1", "turn": 1, "finish": "stop", "tokens": 596, "action": {"read": ["Definitions", "Goal"]}}
+{"task": "repair", "arm": "v1", "turn": 2, "finish": "stop", "tokens": 946, "action": {"check": ["unfold defectOf; omega"]}}
+{"task": "repair", "arm": "v1", "turn": 3, "finish": "stop", "tokens": 975, "action": {"check": ["unfold defectOf rankM", "omega"]}}
+{"task": "repair", "arm": "v1", "turn": 4, "finish": "stop", "tokens": 1554, "action": {"check": ["unfold defectOf rankM", "simp", "omega"]}}
+{"task": "repair", "arm": "v1", "turn": 5, "finish": "stop", "tokens": 2047, "action": {"proof": ["unfold defectOf", "omega"]}}
+{"task": "repair", "arm": "v2", "turn": 1, "finish": "stop", "tokens": 698, "action": {"read": ["Definitions", "Goal"]}}
+{"task": "repair", "arm": "v2", "turn": 2, "finish": "stop", "tokens": 872, "action": {"check": ["unfold defectOf", "omega"]}}
+{"task": "repair", "arm": "v2", "turn": 3, "finish": "stop", "tokens": 876, "action": {"proof": ["unfold defectOf", "omega"]}}
+{"task": "repair", "arm": "v2", "turn": 4, "finish": "stop", "tokens": 882, "action": {"final": {"proof": ["unfold defectOf", "omega"]}}}
+{"task": "repair", "arm": "v2-core", "turn": 1, "finish": "stop", "tokens": 647, "action": null}
+{"task": "repair", "arm": "v2-core", "turn": 2, "finish": "stop", "tokens": 659, "action": {"read": ["Definitions", "Goal"]}}
+{"task": "repair", "arm": "v2-core", "turn": 3, "finish": "stop", "tokens": 980, "action": {"check": ["unfold defectOf", "omega"]}}
+{"task": "repair", "arm": "v2-core", "turn": 4, "finish": "stop", "tokens": 802, "action": {"proof": ["unfold defectOf", "omega"]}}
+{"task": "repair", "arm": "v2-core", "turn": 5, "finish": "stop", "tokens": 851, "action": {"proof": ["unfold defectOf", "omega"]}}
+{"task": "search", "arm": "baseline", "turn": 1, "finish": "stop", "tokens": 369, "action": {"read": ["LowDegree", "WhitneyTransfer"]}}
+{"task": "search", "arm": "baseline", "turn": 2, "finish": "stop", "tokens": 2424, "action": {"gap": [31, 40]}}
+{"task": "search", "arm": "baseline", "turn": 3, "finish": "stop", "tokens": 1153, "action": {"gap": [20, 30]}}
+{"task": "search", "arm": "baseline", "turn": 4, "finish": "length", "tokens": 4778, "action": null}
+{"task": "search", "arm": "v1", "turn": 1, "finish": "stop", "tokens": 787, "action": {"read": ["LowDegree", "WhitneyTransfer"]}}
+{"task": "search", "arm": "v1", "turn": 2, "finish": "stop", "tokens": 3863, "action": {"gap": [12, 21]}}
+{"task": "search", "arm": "v1", "turn": 3, "finish": "stop", "tokens": 4114, "action": {"gap": [22, 31]}}
+{"task": "search", "arm": "v1", "turn": 4, "finish": "stop", "tokens": 1498, "action": {"n": 26, "index": 74, "gap": -14546142650, "previous": 6568923750}}
+{"task": "search", "arm": "v1", "turn": 5, "finish": "stop", "tokens": 1415, "action": {"final": {"n": 26, "index": 74, "gap": -14546142650, "previous": 6568923750}}}
+{"task": "search", "arm": "v2", "turn": 1, "finish": "stop", "tokens": 890, "action": {"read": ["LowDegree", "WhitneyTransfer"]}}
+{"task": "search", "arm": "v2", "turn": 2, "finish": "stop", "tokens": 1246, "action": {"gap": [2, 11]}}
+{"task": "search", "arm": "v2", "turn": 3, "finish": "stop", "tokens": 4570, "action": {"gap": [22, 31]}}
+{"task": "search", "arm": "v2", "turn": 4, "finish": "stop", "tokens": 1429, "action": {"gap": [12, 21]}}
+{"task": "search", "arm": "v2", "turn": 5, "finish": "stop", "tokens": 1798, "action": {"final": {"n": 26, "index": 74, "gap": -14546142650, "previous": 6568923750}}}
+{"task": "search", "arm": "v2-core", "turn": 1, "finish": "stop", "tokens": 675, "action": null}
+{"task": "search", "arm": "v2-core", "turn": 2, "finish": "stop", "tokens": 832, "action": {"gap": [2, 11]}}
+{"task": "search", "arm": "v2-core", "turn": 3, "finish": "stop", "tokens": 938, "action": {"read": ["LowDegree", "WhitneyTransfer"]}}
+{"task": "search", "arm": "v2-core", "turn": 4, "finish": "stop", "tokens": 2317, "action": {"gap": [12, 21]}}
+{"task": "search", "arm": "v2-core", "turn": 5, "finish": "length", "tokens": 5154, "action": null}

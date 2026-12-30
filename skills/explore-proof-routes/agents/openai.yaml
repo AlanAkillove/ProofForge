@@ -1,4 +1,4 @@
 interface:
   display_name: "Explore Proof Routes"
   short_description: "Generate diverse proof and construction routes."
-  default_prompt: "Use $explore-proof-routes to propose diverse proof routes and testable predictions for this problem."
+  default_prompt: "Use $explore-proof-routes to propose several distinct approaches to a fixed problem before choosing one."

@@ -34,7 +34,8 @@ def main() -> int:
 
     errors = []
     checked = 0
-    for skill_dir in sorted(p for p in args.skills_dir.iterdir() if p.is_dir()):
+    folders = args.skills_dir.iterdir() if args.skills_dir.is_dir() else []
+    for skill_dir in sorted(p for p in folders if p.is_dir() and p.name != "__pycache__"):
         checked += 1
         skill_md = skill_dir / "SKILL.md"
         if not skill_md.exists():
@@ -63,6 +64,8 @@ def main() -> int:
             if not isinstance(prompt, str) or f"${skill_dir.name}" not in prompt:
                 errors.append({"skill": skill_dir.name, "error": "default_prompt must mention the skill"})
 
+    if not checked:
+        errors.append({"error": "no skills found"})
     print(json.dumps({"ok": not errors, "checked": checked, "errors": errors}, indent=2, sort_keys=True))
     return 0 if not errors else 1
 

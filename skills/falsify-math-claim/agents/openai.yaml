@@ -1,4 +1,4 @@
 interface:
   display_name: "Falsify Math Claim"
   short_description: "Search for counterexamples before proof work."
-  default_prompt: "Use $falsify-math-claim to test this math claim for counterexamples before attempting a proof."
+  default_prompt: "Use $falsify-math-claim to search for counterexamples to a stated claim and record the limits of the search."

@@ -1,0 +1,22 @@
+{
+  "project_id": "ramsey-r33",
+  "artifact_id": "proof-dag/ramsey-r33",
+  "node_id": "T0",
+  "statement": "Every red-blue edge coloring of K6 contains at least 2 monochromatic triangle(s).",
+  "assumptions": [
+    "Complete graph",
+    "Each edge has one of two colors"
+  ],
+  "definitions": [],
+  "required": [
+    "independent-human-check"
+  ],
+  "goal": {
+    "kind": "monochromatic_triangles_lower_bound",
+    "graph": "complete",
+    "colors": 2,
+    "n": 6,
+    "quantifier": "forall_edge_colorings",
+    "min_count": 2
+  }
+}

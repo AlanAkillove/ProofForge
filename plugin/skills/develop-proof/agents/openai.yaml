@@ -1,0 +1,4 @@
+interface:
+  display_name: "Develop a proof"
+  short_description: "Develop lemmas and trace proof dependencies."
+  default_prompt: "Use $develop-proof to examine this proof and identify which conclusions depend on the changed lemma."

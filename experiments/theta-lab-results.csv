@@ -1,0 +1,13 @@
+task,arm,status,turns,tokens,valid_bare_answer
+audit1,adaptive,pass,2,2502,False
+audit1,baseline,pass,3,3173,False
+audit1,ordered,pass,4,5372,False
+audit2,adaptive,pass,2,2465,False
+audit2,baseline,pass,2,2089,False
+audit2,ordered,pass,3,4262,False
+derive,adaptive,exhausted,5,13933,False
+derive,baseline,syntax,5,8112,False
+derive,ordered,syntax,5,8464,False
+repair,adaptive,pass,2,2619,False
+repair,baseline,pass,3,3527,False
+repair,ordered,pass,3,3445,False

@@ -1,4 +1,4 @@
 interface:
   display_name: "Map Math Literature"
   short_description: "Build source-backed math literature maps."
-  default_prompt: "Use $map-math-literature to build a source-backed literature map for this math problem."
+  default_prompt: "Use $map-math-literature to check prior results, citations and whether sources support a novelty claim."

@@ -1,6 +1,6 @@
 ---
 name: write-math-manuscript
-description: Convert audited AI4Math artifacts into a readable mathematical manuscript, proof note, or preprint draft. Use after proof nodes, computations, Lean artifacts, and audits exist, when Codex should explain the theorem, organize definitions and proofs, state evidence levels, disclose AI assistance, and separate human-readable mathematics from machine certificates.
+description: Use when asked to draft a paper or proof note from reviewed results and disclose unresolved steps.
 ---
 
 # Write Math Manuscript

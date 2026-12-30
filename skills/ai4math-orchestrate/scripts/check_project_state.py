@@ -5,7 +5,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "audit-math-release/scripts"))
+from check_release_bundle import assess, exists_any
 
 
 ARTIFACTS = {
@@ -25,33 +30,30 @@ ARTIFACTS = {
 }
 
 
-def exists_any(root: Path, names: list[str]) -> str | None:
-    for name in names:
-        for candidate in [root / name, root / "artifacts" / name, root / "ai4math" / name]:
-            if candidate.exists():
-                return str(candidate)
-    return None
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("project_dir", type=Path)
-    args = parser.parse_args()
-
-    root = args.project_dir.resolve()
+def inspect_project(project_dir: Path) -> dict:
+    root = project_dir.resolve()
     found = {key: exists_any(root, names) for key, names in ARTIFACTS.items()}
     present = {key: path for key, path in found.items() if path}
 
+    review = assess(root)
+    blockers = review["blockers"]
+    audits = review["audit_verdicts"]
+
     if not found["problem_contract"]:
-        stage = "IDEA"
-        next_skill = "specify-math-problem"
-    elif not found["literature_ledger"]:
+        stage, next_skill = "IDEA", "specify-math-problem"
+    elif "falsification_report" in blockers:
+        stage, next_skill = "BLOCKED", "falsify-math-claim"
+    elif "problem_contract" in blockers:
+        stage, next_skill = "BLOCKED", "specify-math-problem"
+    elif "falsification_report" in review["pending"]:
+        stage, next_skill = "REVIEW_REQUIRED", "falsify-math-claim"
+    elif not found["literature_ledger"] and not found["proof_dag"]:
         stage = "SPECIFIED"
         next_skill = "map-math-literature"
     elif not found["falsification_report"]:
         stage = "SPECIFIED"
         next_skill = "falsify-math-claim"
-    elif not found["route_portfolio"]:
+    elif not found["route_portfolio"] and not found["proof_dag"]:
         stage = "FALSIFICATION_SCREENED"
         next_skill = "explore-proof-routes"
     elif not found["route_decision"]:
@@ -63,18 +65,24 @@ def main() -> int:
     elif not found["lemma_certificate"]:
         stage = "BLUEPRINTED"
         next_skill = "prove-proof-node"
+    elif "lemma_certificate" in blockers or "lemma_certificate" in review["pending"]:
+        stage, next_skill = "REVIEW_REQUIRED", "prove-proof-node"
     elif not found["formalization_map"]:
         stage = "INFORMALLY_CLOSED"
         next_skill = "formalize-math-statement"
-    elif not found["lean_trace"]:
-        stage = "FORMALIZED"
-        next_skill = "formalize-proof-dag"
     elif not found["fidelity_audit"]:
         stage = "FORMALIZED"
         next_skill = "audit-formalization-fidelity"
+    elif "fidelity_audit" in blockers or audits.get("fidelity_audit") != "pass":
+        stage, next_skill = "REVIEW_REQUIRED", "audit-formalization-fidelity"
+    elif not found["lean_trace"]:
+        stage = "FORMALIZED"
+        next_skill = "formalize-proof-dag"
     elif not found["lean_audit"]:
         stage = "FORMALIZED"
         next_skill = "audit-lean-project"
+    elif "lean_audit" in blockers or audits.get("lean_audit") != "pass":
+        stage, next_skill = "REVIEW_REQUIRED", "audit-lean-project"
     elif not found["manuscript"]:
         stage = "AUDITED"
         next_skill = "write-math-manuscript"
@@ -85,7 +93,18 @@ def main() -> int:
         stage = "RELEASE_CANDIDATE"
         next_skill = None
 
-    print(json.dumps({"stage": stage, "next_skill": next_skill, "artifacts": present}, indent=2, sort_keys=True))
+    if stage == "RELEASE_CANDIDATE" and not review["release_eligible"]:
+        stage, next_skill = "REVIEW_REQUIRED", "audit-math-release"
+    return {"blockers": blockers, "pending": review["pending"], "audit_verdicts": audits,
+            "release_status": review["release_status"], "release_eligible": review["release_eligible"],
+            "stage": stage, "next_skill": next_skill, "artifacts": present}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("project_dir", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(inspect_project(args.project_dir), indent=2, sort_keys=True))
     return 0
 
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "Write Math Manuscript"
   short_description: "Turn verified artifacts into a manuscript."
-  default_prompt: "Use $write-math-manuscript to draft a readable mathematical manuscript from audited AI4Math artifacts."
+  default_prompt: "Use $write-math-manuscript to draft a paper or proof note from reviewed results and disclose unresolved steps."

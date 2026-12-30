@@ -1,4 +1,4 @@
 interface:
   display_name: "Build Proof DAG"
   short_description: "Convert proof plans into checkable DAGs."
-  default_prompt: "Use $build-proof-dag to turn this proof route into a machine-checkable dependency graph."
+  default_prompt: "Use $build-proof-dag to break a proof into named steps or trace which conclusions depend on a changed step."

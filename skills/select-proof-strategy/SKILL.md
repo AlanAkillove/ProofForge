@@ -1,6 +1,6 @@
 ---
 name: select-proof-strategy
-description: Compare candidate mathematical proof routes and select a strategy for Proof DAG construction. Use after route exploration when Codex needs to rank routes by evidence, explanatory power, verification cost, formalization feasibility, literature overlap, and recoverability after failure.
+description: Use when asked to compare existing proof routes and recommend one based on evidence and cost.
 ---
 
 # Select Proof Strategy

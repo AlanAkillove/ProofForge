@@ -15,6 +15,9 @@ lake-packages/
 build/
 
 # Generated research runs
+.env
+.env.*
+proofforge-runs/
 runs/
 artifacts/tmp/
 

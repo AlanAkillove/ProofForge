@@ -1,6 +1,6 @@
 ---
 name: formalize-proof-dag
-description: Implement selected Proof DAG nodes as Lean 4 definitions, lemmas, and theorems while preserving traceability to the Proof DAG and formalization map. Use after statement formalization and fidelity review when Codex should attempt Lean proofs node-by-node without silently changing node statements.
+description: Use when asked to implement proofs in Lean 4 for graph nodes whose statements have passed review.
 ---
 
 # Formalize Proof DAG

@@ -1,7 +1,7 @@
 {
   "name": "proof-forge",
-  "version": "0.1.0",
-  "description": "Artifact-gated Codex skills for AI-assisted mathematical research.",
+  "version": "0.2.0-rc.3",
+  "description": "Seven skills for developing and checking mathematical proofs.",
   "author": {
     "name": "Jianqiu Zheng"
   },
@@ -13,11 +13,11 @@
     "proofs",
     "research"
   ],
-  "skills": "./skills/",
+  "skills": "./plugin/skills/",
   "interface": {
     "displayName": "ProofForge",
-    "shortDescription": "Artifact-gated workflows for AI-assisted math research.",
-    "longDescription": "A Codex plugin containing artifact-gated skills for problem specification, literature mapping, falsification, proof route exploration, Proof DAG construction, Lean formalization, audit, manuscript drafting, and release review.",
+    "shortDescription": "Develop and review mathematical proofs with Lean.",
+    "longDescription": "Define a problem, check sources, test conjectures, develop a proof and translate it into Lean. Review the mathematical argument and inspect the evidence behind each claim.",
     "developerName": "Jianqiu Zheng",
     "category": "Productivity",
     "capabilities": [
@@ -25,8 +25,8 @@
     ],
     "defaultPrompt": [
       "Use ProofForge to specify and audit this theorem.",
-      "Run an AI4Math falsification screen before proof work.",
-      "Build a Proof DAG for this proof strategy."
+      "Find a counterexample and check every assumption.",
+      "Which results depend on the lemma I changed?"
     ],
     "brandColor": "#2563EB"
   }

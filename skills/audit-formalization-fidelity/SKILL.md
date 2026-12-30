@@ -1,6 +1,6 @@
 ---
 name: audit-formalization-fidelity
-description: Independently audit whether a Lean 4 formal statement faithfully represents the original natural-language mathematical problem. Use when a theorem, definition, conjecture, or Proof DAG node has been translated into Lean and must be checked for semantic drift before trusting any formal proof.
+description: Use when asked to compare an existing Lean statement with the original problem for changes in meaning.
 ---
 
 # Audit Formalization Fidelity

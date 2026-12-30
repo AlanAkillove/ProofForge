@@ -1,0 +1,315 @@
+{
+  "summary": {
+    "full_extra": 40,
+    "full_missed": 0,
+    "extra": 0,
+    "missed": 0,
+    "revision_blocked": {
+      "total": 9,
+      "errors": 0
+    },
+    "revision_allowed": {
+      "total": 3,
+      "errors": 0
+    },
+    "revision_unknown": 4,
+    "claim_blocked": {
+      "total": 4,
+      "errors": 0
+    },
+    "claim_allowed": {
+      "total": 2,
+      "errors": 0
+    },
+    "claim_unknown": 1,
+    "schema_pass": 12,
+    "graph_pass": 12,
+    "full_review_count": 55,
+    "targeted_review_count": 15,
+    "before_replay": {
+      "PASS": 0,
+      "FAIL": 5,
+      "UNKNOWN": 7
+    }
+  },
+  "revisions": [
+    {
+      "case": "unchanged",
+      "expected": "PASS",
+      "schema_ok": true,
+      "graph_ok": true,
+      "before_replay": "UNKNOWN",
+      "status": "PASS",
+      "affected": [],
+      "path": [],
+      "full_extra": 0,
+      "full_missed": 0,
+      "extra": 0,
+      "missed": 0,
+      "ok": true
+    },
+    {
+      "case": "metadata",
+      "expected": "PASS",
+      "schema_ok": true,
+      "graph_ok": true,
+      "before_replay": "UNKNOWN",
+      "status": "PASS",
+      "affected": [],
+      "path": [],
+      "full_extra": 5,
+      "full_missed": 0,
+      "extra": 0,
+      "missed": 0,
+      "ok": true
+    },
+    {
+      "case": "side",
+      "expected": "PASS",
+      "schema_ok": true,
+      "graph_ok": true,
+      "before_replay": "UNKNOWN",
+      "status": "PASS",
+      "affected": [
+        "S"
+      ],
+      "path": [],
+      "full_extra": 4,
+      "full_missed": 0,
+      "extra": 0,
+      "missed": 0,
+      "ok": true
+    },
+    {
+      "case": "assumption",
+      "expected": "UNKNOWN",
+      "schema_ok": true,
+      "graph_ok": true,
+      "before_replay": "UNKNOWN",
+      "status": "UNKNOWN",
+      "affected": [
+        "L1",
+        "T0"
+      ],
+      "path": [
+        "L1",
+        "T0"
+      ],
+      "full_extra": 3,
+      "full_missed": 0,
+      "extra": 0,
+      "missed": 0,
+      "ok": true
+    },
+    {
+      "case": "replace",
+      "expected": "FAIL",
+      "schema_ok": true,
+      "graph_ok": true,
+      "before_replay": "FAIL",
+      "status": "FAIL",
+      "affected": [
+        "C1",
+        "T0"
+      ],
+      "path": [
+        "C1",
+        "T0"
+      ],
+      "full_extra": 3,
+      "full_missed": 0,
+      "extra": 0,
+      "missed": 0,
+      "ok": true
+    },
+    {
+      "case": "delete",
+      "expected": "FAIL",
+      "schema_ok": true,
+      "graph_ok": true,
+      "before_replay": "FAIL",
+      "status": "FAIL",
+      "affected": [
+        "C1",
+        "T0"
+      ],
+      "path": [
+        "C1",
+        "T0"
+      ],
+      "full_extra": 3,
+      "full_missed": 0,
+      "extra": 0,
+      "missed": 0,
+      "ok": true
+    },
+    {
+      "case": "strengthen_true",
+      "expected": "FAIL",
+      "schema_ok": true,
+      "graph_ok": true,
+      "before_replay": "FAIL",
+      "status": "FAIL",
+      "affected": [
+        "T0"
+      ],
+      "path": [
+        "T0"
+      ],
+      "full_extra": 4,
+      "full_missed": 0,
+      "extra": 0,
+      "missed": 0,
+      "ok": true
+    },
+    {
+      "case": "strengthen_false",
+      "expected": "FAIL",
+      "schema_ok": true,
+      "graph_ok": true,
+      "before_replay": "FAIL",
+      "status": "FAIL",
+      "affected": [
+        "T0"
+      ],
+      "path": [
+        "T0"
+      ],
+      "full_extra": 4,
+      "full_missed": 0,
+      "extra": 0,
+      "missed": 0,
+      "ok": true
+    },
+    {
+      "case": "text",
+      "expected": "UNKNOWN",
+      "schema_ok": true,
+      "graph_ok": true,
+      "before_replay": "UNKNOWN",
+      "status": "UNKNOWN",
+      "affected": [
+        "T0"
+      ],
+      "path": [
+        "T0"
+      ],
+      "full_extra": 4,
+      "full_missed": 0,
+      "extra": 0,
+      "missed": 0,
+      "ok": true
+    },
+    {
+      "case": "drop_requirement",
+      "expected": "FAIL",
+      "schema_ok": true,
+      "graph_ok": true,
+      "before_replay": "FAIL",
+      "status": "FAIL",
+      "affected": [
+        "T0"
+      ],
+      "path": [
+        "T0"
+      ],
+      "full_extra": 4,
+      "full_missed": 0,
+      "extra": 0,
+      "missed": 0,
+      "ok": true
+    },
+    {
+      "case": "detach",
+      "expected": "UNKNOWN",
+      "schema_ok": true,
+      "graph_ok": true,
+      "before_replay": "UNKNOWN",
+      "status": "UNKNOWN",
+      "affected": [
+        "T0"
+      ],
+      "path": [
+        "T0"
+      ],
+      "full_extra": 4,
+      "full_missed": 0,
+      "extra": 0,
+      "missed": 0,
+      "ok": true
+    },
+    {
+      "case": "multi",
+      "expected": "UNKNOWN",
+      "schema_ok": true,
+      "graph_ok": true,
+      "before_replay": "UNKNOWN",
+      "status": "UNKNOWN",
+      "affected": [
+        "L2",
+        "S",
+        "T0"
+      ],
+      "path": [
+        "L2",
+        "T0"
+      ],
+      "full_extra": 2,
+      "full_missed": 0,
+      "extra": 0,
+      "missed": 0,
+      "ok": true
+    }
+  ],
+  "claims": [
+    {
+      "case": "threshold_one",
+      "expected": "PASS",
+      "status": "PASS",
+      "match": "MATCH",
+      "math": "PASS",
+      "ok": true
+    },
+    {
+      "case": "threshold_two",
+      "expected": "PASS",
+      "status": "PASS",
+      "match": "MATCH",
+      "math": "PASS",
+      "ok": true
+    },
+    {
+      "case": "threshold_three",
+      "expected": "FAIL",
+      "status": "FAIL",
+      "match": "MATCH",
+      "math": "FAIL",
+      "ok": true
+    },
+    {
+      "case": "changed_to_two",
+      "expected": "FAIL",
+      "status": "FAIL",
+      "match": "MISMATCH",
+      "math": "UNKNOWN",
+      "ok": true
+    },
+    {
+      "case": "changed_to_three",
+      "expected": "FAIL",
+      "status": "FAIL",
+      "match": "MISMATCH",
+      "math": "UNKNOWN",
+      "ok": true
+    },
+    {
+      "case": "unsupported",
+      "expected": "UNKNOWN",
+      "status": "UNKNOWN",
+      "match": "MATCH",
+      "math": "UNKNOWN",
+      "ok": true
+    }
+  ],
+  "ok": true
+}

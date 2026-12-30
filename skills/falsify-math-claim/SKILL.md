@@ -1,6 +1,6 @@
 ---
 name: falsify-math-claim
-description: Actively search for counterexamples and fragile boundary cases before attempting a long mathematical proof. Use for AI4Math projects after a problem contract exists, especially in discrete math, graph theory, combinatorics, number theory, matroids, finite classification, inequalities, recurrences, or claims with computable small instances.
+description: Use when asked to search for counterexamples to a stated claim and record the limits of the search.
 ---
 
 # Falsify Math Claim
@@ -34,3 +34,7 @@ Use this skill to try to break the claim first. A failed counterexample search m
 Never write "verified" or "proved" in the falsification verdict. Use "no counterexample found within stated coverage" and make the coverage limits explicit.
 
 Use `scripts/new_falsification_report.py` to create a report skeleton when starting from files.
+
+## Review guidance
+
+For the bundled K6 case, run `python scripts/review_claim.py --target demo/targets/k6-2.json --project demo/submissions/k6-2 --node T0 --recompute` from the repository root. Keep the conclusion specific to the target and search domain. An empty draft or interrupted search is inconclusive.

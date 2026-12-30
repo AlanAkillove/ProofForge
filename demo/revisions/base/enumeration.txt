@@ -1,0 +1,4 @@
+vertices=6
+edges=15
+colorings_checked=32768
+counterexamples=0

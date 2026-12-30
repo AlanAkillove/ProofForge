@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify mathematical sources"
+  short_description: "Check theorem scope and current source versions."
+  default_prompt: "Use $verify-literature to check which sources actually support these claims and note any corrections."

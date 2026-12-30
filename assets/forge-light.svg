@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330"><title>ProofForge — a two-coloring of K6 with exactly two monochromatic triangles</title>
+<path d="M0 0H1200V330H0Z" fill="#fbf3e4" />
+<path d="M0 238 Q168 198 294 244 T602 230 T883 237 T1200 191 V360H0Z" fill="#d2debf" />
+<path d="M0 258 C155 258 235 177 412 250 S752 309 816 261 S1082 174 1200 227 V350H0Z" fill="#8db9a1" />
+<path d="M0 271 C169 190 262 323 462 263 S685 207 860 267 S1075 274 1200 253 V350H0Z" fill="#377e6d" />
+<path d="M0 300 C245 249 307 347 572 270 S824 329 1010 282 Q1130 246 1200 285 V340H0Z" fill="#0d514b" />
+<path d="M-5 279 C195 227 270 366 483 278 S714 252 866 291 S1073 232 1205 295" fill="none" stroke="#fff3cc" stroke-width="1.25" opacity=".8"/>
+<path d="M-5 286 C195 231 270 357 483 283 S714 262 866 288 S1073 242 1205 300" fill="none" stroke="#fff3cc" stroke-width="1.25" opacity=".8"/>
+<path d="M-5 293 C195 235 270 348 483 288 S714 272 866 285 S1073 252 1205 305" fill="none" stroke="#fff3cc" stroke-width="1.25" opacity=".8"/>
+<path d="M-5 300 C195 239 270 339 483 293 S714 282 866 282 S1073 262 1205 310" fill="none" stroke="#fff3cc" stroke-width="1.25" opacity=".8"/>
+<path d="M-5 307 C195 243 270 330 483 298 S714 292 866 279 S1073 272 1205 315" fill="none" stroke="#fff3cc" stroke-width="1.25" opacity=".8"/>
+<path d="M-5 314 C195 247 270 321 483 303 S714 302 866 276 S1073 282 1205 320" fill="none" stroke="#fff3cc" stroke-width="1.25" opacity=".8"/>
+<g transform="translate(63 45) scale(.43)"><path d="M12 50 50 10 88 50 50 90ZM50 10V90" fill="none" stroke="#103f39" stroke-width="6"/>
+<circle cx="50" cy="10" r="9" fill="#da4c20" />
+<circle cx="50" cy="90" r="8" fill="#103f39" />
+<circle cx="12" cy="50" r="8" fill="#103f39" />
+<circle cx="88" cy="50" r="8" fill="#103f39" />
+</g><text x="122" y="74" fill="#25665b" font-family="Arial,sans-serif" font-size="18" letter-spacing="4" font-weight="600">MATH  /  AI  /  ENGINEERING</text>
+<text x="62" y="169" font-size="96" letter-spacing="-4" font-family="Georgia,serif" fill="#103f39">ProofForge</text><circle cx="920" cy="128" r="112" fill="none" stroke="#25665b" stroke-opacity=".3" stroke-dasharray="2 5"/>
+<path d="M807,99L920,43L920,213Z" fill="#da4c20" opacity=".11"/>
+<path d="M1033,99L920,43L920,213Z" fill="#da4c20" opacity=".11"/>
+<path d="M711,174L1129,174" fill="none" stroke="#da4c20" stroke-width="3" />
+<path d="M711,174L807,99" fill="none" stroke="#da4c20" stroke-width="3" />
+<path d="M711,174L1033,99" fill="none" stroke="#25665b" stroke-width="1.9" stroke-dasharray="6 5"/>
+<path d="M711,174L920,43" fill="none" stroke="#25665b" stroke-width="1.9" stroke-dasharray="6 5"/>
+<path d="M711,174L920,213" fill="none" stroke="#25665b" stroke-width="1.9" stroke-dasharray="6 5"/>
+<path d="M1129,174L807,99" fill="none" stroke="#25665b" stroke-width="1.9" stroke-dasharray="6 5"/>
+<path d="M1129,174L1033,99" fill="none" stroke="#da4c20" stroke-width="3" />
+<path d="M1129,174L920,43" fill="none" stroke="#25665b" stroke-width="1.9" stroke-dasharray="6 5"/>
+<path d="M1129,174L920,213" fill="none" stroke="#25665b" stroke-width="1.9" stroke-dasharray="6 5"/>
+<path d="M807,99L1033,99" fill="none" stroke="#25665b" stroke-width="1.9" stroke-dasharray="6 5"/>
+<path d="M807,99L920,43" fill="none" stroke="#da4c20" stroke-width="3" />
+<path d="M807,99L920,213" fill="none" stroke="#da4c20" stroke-width="3" />
+<path d="M1033,99L920,43" fill="none" stroke="#da4c20" stroke-width="3" />
+<path d="M1033,99L920,213" fill="none" stroke="#da4c20" stroke-width="3" />
+<path d="M920,43L920,213" fill="none" stroke="#da4c20" stroke-width="3" />
+<circle cx="711" cy="174" r="8" fill="#103f39" stroke="#fbf3e4" stroke-width="3"/>
+<circle cx="1129" cy="174" r="8" fill="#103f39" stroke="#fbf3e4" stroke-width="3"/>
+<circle cx="807" cy="99" r="8" fill="#103f39" stroke="#fbf3e4" stroke-width="3"/>
+<circle cx="1033" cy="99" r="8" fill="#103f39" stroke="#fbf3e4" stroke-width="3"/>
+<circle cx="920" cy="43" r="16" fill="#da4c20" stroke="#fbf3e4" stroke-width="3"/>
+<circle cx="920" cy="213" r="8" fill="#103f39" stroke="#fbf3e4" stroke-width="3"/>
+
+</svg>

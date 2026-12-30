@@ -50,7 +50,7 @@ def artifact_files(path: Path) -> list[Path]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("paths", nargs="+", type=Path)
-    parser.add_argument("--schemas", type=Path, default=Path("schemas"))
+    parser.add_argument("--schemas", type=Path, default=Path(__file__).resolve().parents[1] / "schemas")
     parser.add_argument("--allow-unknown", action="store_true")
     args = parser.parse_args()
 
@@ -58,14 +58,21 @@ def main() -> int:
     errors = []
     checked = 0
     skipped = []
+    seen = {}
     for input_path in args.paths:
-        for path in artifact_files(input_path):
+        files = artifact_files(input_path)
+        if not files:
+            errors.append({"file": str(input_path), "error": "no artifacts found"})
+        for path in files:
             try:
                 data = load_data(path)
             except Exception as exc:
                 errors.append({"file": str(path), "error": str(exc)})
                 continue
             artifact_type = data.get("artifact_type")
+            if not isinstance(artifact_type, str):
+                errors.append({"file": str(path), "error": "expected string artifact_type"})
+                continue
             schema_name = SCHEMA_BY_TYPE.get(artifact_type)
             if not schema_name:
                 message = f"unknown artifact_type {artifact_type!r}"
@@ -79,10 +86,21 @@ def main() -> int:
                 schema_cache[schema_path] = json.loads(schema_path.read_text(encoding="utf-8"))
             try:
                 jsonschema.validate(data, schema_cache[schema_path])
+                project, artifact = data.get("project_id"), data.get("artifact_id")
+                if not all(isinstance(v, str) and v.strip() for v in (project, artifact)):
+                    errors.append({"file": str(path), "error": "invalid project or artifact id"})
+                    continue
+                key = project, artifact
+                previous = seen.setdefault(key, path.resolve())
+                if previous != path.resolve():
+                    errors.append({"file": str(path), "error": "duplicate artifact id", "id": artifact})
+                    continue
                 checked += 1
             except jsonschema.ValidationError as exc:
                 errors.append({"file": str(path), "error": exc.message, "path": list(exc.path)})
 
+    if not checked and not errors:
+        errors.append({"error": "no recognized artifacts"})
     report = {"ok": not errors, "checked": checked, "skipped": skipped, "errors": errors}
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if not errors else 1

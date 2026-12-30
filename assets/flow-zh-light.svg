@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="356" viewBox="0 0 780 356"><title>ProofForge</title>
+<path d="M0 0H780V356H0Z" fill="#fcf7ee" />
+<text x="258" y="38" fill="#ac411f" font-family="Arial,sans-serif" font-size="17" font-weight="600" text-anchor="middle">版本审阅</text>
+<text x="647" y="38" fill="#ac411f" font-family="Arial,sans-serif" font-size="17" font-weight="600" text-anchor="middle">独立 Lean 检查</text>
+<path d="M515 26V330" fill="none" stroke="#103f39" stroke-opacity=".25"/>
+<rect x="22" y="63" width="226" height="46" rx="8" fill="#e5efe5"/><text x="135" y="93" fill="#103f39" font-family="Arial,sans-serif" font-size="19" font-weight="600" text-anchor="middle">固定目标与候选声明</text>
+<rect x="267" y="63" width="226" height="46" rx="8" fill="#e5efe5"/><text x="380" y="93" fill="#103f39" font-family="Arial,sans-serif" font-size="19" font-weight="600" text-anchor="middle">证明图与证据</text>
+<rect x="22" y="141" width="226" height="46" rx="8" fill="#e5efe5"/><text x="135" y="171" fill="#103f39" font-family="Arial,sans-serif" font-size="19" font-weight="600" text-anchor="middle">目标比对与重算</text>
+<rect x="267" y="141" width="226" height="46" rx="8" fill="#e5efe5"/><text x="380" y="171" fill="#103f39" font-family="Arial,sans-serif" font-size="19" font-weight="600" text-anchor="middle">依赖传播</text>
+<rect x="22" y="219" width="226" height="46" rx="8" fill="#e5efe5"/><text x="135" y="249" fill="#103f39" font-family="Arial,sans-serif" font-size="19" font-weight="600" text-anchor="middle">反例复核（如有）</text>
+<rect x="267" y="219" width="226" height="46" rx="8" fill="#e5efe5"/><text x="380" y="249" fill="#103f39" font-family="Arial,sans-serif" font-size="19" font-weight="600" text-anchor="middle">复查路径</text>
+<path d="M135 114v21m-5 -5 5 5 5 -5" fill="none" stroke="#103f39" stroke-width="1.7"/>
+<path d="M135 192v21m-5 -5 5 5 5 -5" fill="none" stroke="#103f39" stroke-width="1.7"/>
+<path d="M380 114v21m-5 -5 5 5 5 -5" fill="none" stroke="#103f39" stroke-width="1.7"/>
+<path d="M380 192v21m-5 -5 5 5 5 -5" fill="none" stroke="#103f39" stroke-width="1.7"/>
+<path d="M135 269V281H380V269M258 281V296m-5 -5 5 5 5 -5" fill="none" stroke="#103f39" stroke-width="1.7"/>
+<rect x="145" y="300" width="226" height="46" rx="8" fill="#e5efe5"/><text x="258" y="330" fill="#103f39" font-family="Arial,sans-serif" font-size="19" font-weight="600" text-anchor="middle">审阅报告</text>
+<rect x="534" y="63" width="226" height="46" rx="8" fill="#e5efe5"/><text x="647" y="93" fill="#103f39" font-family="Arial,sans-serif" font-size="19" font-weight="600" text-anchor="middle">可信样例</text>
+<path d="M647 114v21m-5 -5 5 5 5 -5" fill="none" stroke="#103f39" stroke-width="1.7"/>
+<rect x="534" y="142" width="226" height="46" rx="8" fill="#e5efe5"/><text x="647" y="172" fill="#103f39" font-family="Arial,sans-serif" font-size="19" font-weight="600" text-anchor="middle">Lake 构建</text>
+<path d="M647 193v21m-5 -5 5 5 5 -5" fill="none" stroke="#103f39" stroke-width="1.7"/>
+<rect x="534" y="221" width="226" height="46" rx="8" fill="#e5efe5"/><text x="647" y="251" fill="#103f39" font-family="Arial,sans-serif" font-size="19" font-weight="600" text-anchor="middle">定理类型</text>
+<path d="M647 272v21m-5 -5 5 5 5 -5" fill="none" stroke="#103f39" stroke-width="1.7"/>
+<rect x="534" y="300" width="226" height="46" rx="8" fill="#e5efe5"/><text x="647" y="330" fill="#103f39" font-family="Arial,sans-serif" font-size="19" font-weight="600" text-anchor="middle">公理审查</text>
+
+</svg>

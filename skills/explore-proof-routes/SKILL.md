@@ -1,6 +1,6 @@
 ---
 name: explore-proof-routes
-description: Generate diverse proof routes, constructions, conjectures, and tool experiments for a frozen AI4Math problem. Use after specification and preferably after falsification, when Codex should broaden the search space without committing to one proof.
+description: Use when asked to propose several distinct approaches to a fixed problem before choosing one.
 ---
 
 # Explore Proof Routes

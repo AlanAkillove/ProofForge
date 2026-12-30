@@ -1,4 +1,4 @@
 interface:
   display_name: "Formalize Math Statement"
   short_description: "Map informal math statements into Lean."
-  default_prompt: "Use $formalize-math-statement to translate this frozen theorem into Lean with a formalization map."
+  default_prompt: "Use $formalize-math-statement to translate a precise mathematical statement into Lean 4 and map its symbols to the original."
