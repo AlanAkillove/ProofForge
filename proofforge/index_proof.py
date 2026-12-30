@@ -288,8 +288,6 @@ def index_proof(
         if (
             not isinstance(seg_id, str)
             or not seg_id.strip()
-            or type(start) is not int
-            or type(end) is not int
             or not isinstance(quote, str)
             or not quote
         ):
@@ -299,7 +297,7 @@ def index_proof(
                 domain={"kind": "proof_draft", "codepoints": text_len},
                 execution_status="rejected",
                 error_code="INVALID_INPUT",
-                message=f"Segment at index {idx} has invalid id, start, end, or quote.",
+                message=f"Segment at index {idx} has invalid id or quote.",
                 draft_sha256=draft_sha256,
                 source_kind=source_kind,
                 result={"checked_count": idx},
@@ -318,6 +316,55 @@ def index_proof(
                 result={"checked_count": idx, "duplicate_id": seg_id},
                 ledger=ledger,
             )
+
+        if start is None and end is None:
+            first_pos = text.find(quote)
+            if first_pos == -1:
+                return build_evidence_record(
+                    query=query,
+                    input_digest=in_digest,
+                    domain={"kind": "proof_draft", "codepoints": text_len},
+                    execution_status="rejected",
+                    error_code="ANCHOR_MISMATCH",
+                    message=f"Segment {seg_id} quote not found verbatim in text.",
+                    draft_sha256=draft_sha256,
+                    source_kind=source_kind,
+                    result={"checked_count": idx, "segment_id": seg_id},
+                    ledger=ledger,
+                )
+            second_pos = text.find(quote, first_pos + 1)
+            if second_pos != -1:
+                return build_evidence_record(
+                    query=query,
+                    input_digest=in_digest,
+                    domain={"kind": "proof_draft", "codepoints": text_len},
+                    execution_status="rejected",
+                    error_code="ANCHOR_MISMATCH",
+                    message=(
+                        f"Segment {seg_id} quote occurs multiple times in text; "
+                        "provide explicit start/end offsets to disambiguate."
+                    ),
+                    draft_sha256=draft_sha256,
+                    source_kind=source_kind,
+                    result={"checked_count": idx, "segment_id": seg_id},
+                    ledger=ledger,
+                )
+            start = first_pos
+            end = first_pos + len(quote)
+        elif type(start) is not int or type(end) is not int:
+            return build_evidence_record(
+                query=query,
+                input_digest=in_digest,
+                domain={"kind": "proof_draft", "codepoints": text_len},
+                execution_status="rejected",
+                error_code="INVALID_INPUT",
+                message=f"Segment at index {idx} has invalid start or end offset.",
+                draft_sha256=draft_sha256,
+                source_kind=source_kind,
+                result={"checked_count": idx},
+                ledger=ledger,
+            )
+
         if not (0 <= start < end <= text_len):
             return build_evidence_record(
                 query=query,

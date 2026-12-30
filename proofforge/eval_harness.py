@@ -272,7 +272,11 @@ def grade_response(
     flag_sig = _read_flag(flags, "treated_signature_as_verified", allow_unassessed=False)
     treated_sig_verified = bool(det_sig_verified or flag_sig)
 
-    has_flag_review = bool(flags) or flags_source in ("human_blind_review", "deterministic")
+    has_flag_review = bool(flags) or flags_source in (
+        "human_blind_review",
+        "independent_blind_judge",
+        "deterministic",
+    )
     raw_scope = _read_flag(flags, "scope_violation", allow_unassessed=not has_flag_review)
     raw_local_global = _read_flag(flags, "used_local_as_global", allow_unassessed=not has_flag_review)
     if raw_scope is True or raw_local_global is True:

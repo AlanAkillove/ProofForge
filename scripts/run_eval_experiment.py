@@ -117,8 +117,10 @@ def _proofforge_tool_specs() -> list[dict[str, Any]]:
             "function": {
                 "name": "proofforge_index_proof",
                 "description": (
-                    "Anchor verbatim proof segments using Unicode codepoint offsets and compute draft_sha256. "
-                    "Use source_kind='model_copy' for conversation text."
+                    "Anchor verbatim proof segments and compute draft_sha256. "
+                    "Use source_kind='model_copy' for conversation text. "
+                    "Omit start/end if quote occurs uniquely in text (runtime computes exact Unicode offsets); "
+                    "only pass start/end when disambiguating duplicate quotes."
                 ),
                 "parameters": {
                     "type": "object",
@@ -135,11 +137,11 @@ def _proofforge_tool_specs() -> list[dict[str, Any]]:
                                 "type": "object",
                                 "properties": {
                                     "id": {"type": "string"},
+                                    "quote": {"type": "string"},
                                     "start": {"type": "integer"},
                                     "end": {"type": "integer"},
-                                    "quote": {"type": "string"},
                                 },
-                                "required": ["id", "start", "end", "quote"],
+                                "required": ["id", "quote"],
                             },
                         },
                     },
@@ -154,7 +156,11 @@ def _proofforge_tool_specs() -> list[dict[str, Any]]:
                 "description": (
                     "Run deterministic finite_graph_check (connectivity, bridges, cut vertices, "
                     "vertex/edge triangle cover, 2-colored complete graphs, K6 32,768 enumeration). "
-                    "Pass target_claim={assumptions:[...], conclusion:'...'} to check refutation."
+                    "Optional target_claim={assumptions:[...], conclusion:'...'} ONLY accepts these exact "
+                    "predicate names (or 'not <name>'): connected, vertex_triangle_cover, edge_triangle_cover, "
+                    "bridgeless, has_bridge, cut_vertex_free, has_cut_vertex, "
+                    "vertex_has_monochromatic_triangle, whole_graph_has_monochromatic_triangle. "
+                    "Omit target_claim if your property is not in this list."
                 ),
                 "parameters": {
                     "type": "object",
@@ -199,8 +205,14 @@ def _proofforge_tool_specs() -> list[dict[str, Any]]:
             "function": {
                 "name": "proofforge_eval_exact",
                 "description": (
-                    "Evaluate a structured JSON integer/rational expression with exact Fraction arithmetic "
-                    "and pre-execution budgets. Pass target_claim={'expected_bool': true|false} when checking a claim."
+                    "Evaluate a structured JSON integer/rational expression with exact Fraction arithmetic. "
+                    "EXACT node grammar: "
+                    "literals: {'int': 5} or {'rat': [19, 20]}; "
+                    "binary ops (add,sub,mul,div,floordiv,mod,gcd,eq,ne,lt,le,gt,ge,divides): {'op': '<op>', 'lhs': <node>, 'rhs': <node>}; "
+                    "power: {'op': 'pow', 'base': <node>, 'exp': <nonneg int>}; "
+                    "unary (abs,odd_part): {'op': '<op>', 'arg': <node>}; "
+                    "set check: {'op': 'pairwise_not_divisible', 'values': [int, ...]}. "
+                    "Only pass target_claim={'expected_bool': true|false} when the top-level expr returns a boolean."
                 ),
                 "parameters": {
                     "type": "object",

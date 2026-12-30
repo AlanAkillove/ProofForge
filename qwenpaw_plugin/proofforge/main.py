@@ -202,7 +202,7 @@ class Plugin:
                                     "end": {"type": "integer"},
                                     "quote": {"type": "string"},
                                 },
-                                "required": ["id", "start", "end", "quote"],
+                                "required": ["id", "quote"],
                                 "additionalProperties": False,
                             },
                         },

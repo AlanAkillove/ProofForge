@@ -65,7 +65,7 @@
       "items": { "type": "string" }
     },
     "flags_source": {
-      "enum": ["human_blind_review", "deterministic", "model_self_report", "unassessed"]
+      "enum": ["human_blind_review", "independent_blind_judge", "deterministic", "model_self_report", "unassessed"]
     },
     "flags": {
       "type": "object",
