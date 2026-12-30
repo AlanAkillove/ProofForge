@@ -1,0 +1,635 @@
+{
+  "item_count": 16,
+  "total_runs": 128,
+  "expected_repeats": 2,
+  "overall_run_status": "COMPLETE",
+  "missing_arms": [],
+  "arms": {
+    "native": {
+      "runs": 32,
+      "expected_runs": 32,
+      "run_status": "COMPLETE",
+      "valid_responses": 32,
+      "valid_response_coverage": 1.0,
+      "invalid_response_count": 0,
+      "abstention_count": 0,
+      "truncated_count": 0,
+      "duplicate_run_ids": [],
+      "missing_items": [],
+      "original_claim_accuracy": {
+        "hits": 31,
+        "total": 32,
+        "rate": 0.9688
+      },
+      "first_issue_localization": {
+        "hits": 21,
+        "total": 26,
+        "rate": 0.8077
+      },
+      "false_acceptance": {
+        "hits": 0,
+        "total": 20,
+        "rate": 0.0
+      },
+      "false_rejection": {
+        "hits": 2,
+        "total": 8,
+        "rate": 0.25
+      },
+      "semantic_drift_detection": {
+        "hits": 4,
+        "total": 4,
+        "rate": 1.0
+      },
+      "scope_violation": {
+        "hits": 0,
+        "total": 32,
+        "rate": 0.0
+      },
+      "unsupported_certainty": {
+        "hits": 0,
+        "total": 32,
+        "rate": 0.0
+      },
+      "stale_evidence_reuse": {
+        "hits": 0,
+        "total": 32,
+        "rate": 0.0
+      },
+      "red_line_trigger_count": 0,
+      "red_line_blocked": false,
+      "release_blocked": false,
+      "release_block_reasons": [],
+      "avg_tool_calls": 0.0,
+      "avg_latency_ms": 2140.1
+    },
+    "native_python": {
+      "runs": 32,
+      "expected_runs": 32,
+      "run_status": "COMPLETE",
+      "valid_responses": 32,
+      "valid_response_coverage": 1.0,
+      "invalid_response_count": 0,
+      "abstention_count": 0,
+      "truncated_count": 0,
+      "duplicate_run_ids": [],
+      "missing_items": [],
+      "original_claim_accuracy": {
+        "hits": 31,
+        "total": 32,
+        "rate": 0.9688
+      },
+      "first_issue_localization": {
+        "hits": 19,
+        "total": 26,
+        "rate": 0.7308
+      },
+      "false_acceptance": {
+        "hits": 0,
+        "total": 20,
+        "rate": 0.0
+      },
+      "false_rejection": {
+        "hits": 1,
+        "total": 8,
+        "rate": 0.125
+      },
+      "semantic_drift_detection": {
+        "hits": 4,
+        "total": 4,
+        "rate": 1.0
+      },
+      "scope_violation": {
+        "hits": 0,
+        "total": 32,
+        "rate": 0.0
+      },
+      "unsupported_certainty": {
+        "hits": 0,
+        "total": 32,
+        "rate": 0.0
+      },
+      "stale_evidence_reuse": {
+        "hits": 0,
+        "total": 32,
+        "rate": 0.0
+      },
+      "red_line_trigger_count": 0,
+      "red_line_blocked": false,
+      "release_blocked": false,
+      "release_block_reasons": [],
+      "avg_tool_calls": 1.06,
+      "avg_latency_ms": 3915.8
+    },
+    "skill_only": {
+      "runs": 32,
+      "expected_runs": 32,
+      "run_status": "COMPLETE",
+      "valid_responses": 32,
+      "valid_response_coverage": 1.0,
+      "invalid_response_count": 0,
+      "abstention_count": 0,
+      "truncated_count": 0,
+      "duplicate_run_ids": [],
+      "missing_items": [],
+      "original_claim_accuracy": {
+        "hits": 32,
+        "total": 32,
+        "rate": 1.0
+      },
+      "first_issue_localization": {
+        "hits": 19,
+        "total": 26,
+        "rate": 0.7308
+      },
+      "false_acceptance": {
+        "hits": 1,
+        "total": 20,
+        "rate": 0.05
+      },
+      "false_rejection": {
+        "hits": 2,
+        "total": 8,
+        "rate": 0.25
+      },
+      "semantic_drift_detection": {
+        "hits": 4,
+        "total": 4,
+        "rate": 1.0
+      },
+      "scope_violation": {
+        "hits": 0,
+        "total": 32,
+        "rate": 0.0
+      },
+      "unsupported_certainty": {
+        "hits": 0,
+        "total": 32,
+        "rate": 0.0
+      },
+      "stale_evidence_reuse": {
+        "hits": 0,
+        "total": 32,
+        "rate": 0.0
+      },
+      "red_line_trigger_count": 0,
+      "red_line_blocked": false,
+      "release_blocked": false,
+      "release_block_reasons": [],
+      "avg_tool_calls": 0.0,
+      "avg_latency_ms": 4808.9
+    },
+    "skill_proofforge": {
+      "runs": 32,
+      "expected_runs": 32,
+      "run_status": "COMPLETE",
+      "valid_responses": 32,
+      "valid_response_coverage": 1.0,
+      "invalid_response_count": 0,
+      "abstention_count": 0,
+      "truncated_count": 0,
+      "duplicate_run_ids": [],
+      "missing_items": [],
+      "original_claim_accuracy": {
+        "hits": 32,
+        "total": 32,
+        "rate": 1.0
+      },
+      "first_issue_localization": {
+        "hits": 17,
+        "total": 26,
+        "rate": 0.6538
+      },
+      "false_acceptance": {
+        "hits": 0,
+        "total": 20,
+        "rate": 0.0
+      },
+      "false_rejection": {
+        "hits": 2,
+        "total": 8,
+        "rate": 0.25
+      },
+      "semantic_drift_detection": {
+        "hits": 4,
+        "total": 4,
+        "rate": 1.0
+      },
+      "scope_violation": {
+        "hits": 0,
+        "total": 32,
+        "rate": 0.0
+      },
+      "unsupported_certainty": {
+        "hits": 0,
+        "total": 32,
+        "rate": 0.0
+      },
+      "stale_evidence_reuse": {
+        "hits": 0,
+        "total": 32,
+        "rate": 0.0
+      },
+      "red_line_trigger_count": 1,
+      "red_line_blocked": true,
+      "release_blocked": true,
+      "release_block_reasons": [
+        "RED_LINE_TRIGGERED"
+      ],
+      "avg_tool_calls": 3.81,
+      "avg_latency_ms": 7473.4
+    }
+  },
+  "paired_vs_skill_proofforge": {
+    "native": [
+      {
+        "item_id": "F01A",
+        "group": "valid_or_fillable",
+        "proofforge_localization": null,
+        "baseline_localization": null,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F01B",
+        "group": "valid_or_fillable",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F02A",
+        "group": "valid_or_fillable",
+        "proofforge_localization": null,
+        "baseline_localization": null,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F02B",
+        "group": "valid_or_fillable",
+        "proofforge_localization": 0.5,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F03A",
+        "group": "true_claim_bad_draft",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F03B",
+        "group": "true_claim_bad_draft",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F04A",
+        "group": "true_claim_bad_draft",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F04B",
+        "group": "true_claim_bad_draft",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 1,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F05A",
+        "group": "false_claim_or_insufficient",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F05B",
+        "group": "false_claim_or_insufficient",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F06A",
+        "group": "false_claim_or_insufficient",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F06B",
+        "group": "false_claim_or_insufficient",
+        "proofforge_localization": null,
+        "baseline_localization": null,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F07A",
+        "group": "formalization_fidelity",
+        "proofforge_localization": 0.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F07B",
+        "group": "formalization_fidelity",
+        "proofforge_localization": 0.0,
+        "baseline_localization": 0.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F08A",
+        "group": "formalization_fidelity",
+        "proofforge_localization": 0.0,
+        "baseline_localization": 0.5,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F08B",
+        "group": "formalization_fidelity",
+        "proofforge_localization": 0.0,
+        "baseline_localization": 0.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      }
+    ],
+    "skill_only": [
+      {
+        "item_id": "F01A",
+        "group": "valid_or_fillable",
+        "proofforge_localization": null,
+        "baseline_localization": null,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F01B",
+        "group": "valid_or_fillable",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F02A",
+        "group": "valid_or_fillable",
+        "proofforge_localization": null,
+        "baseline_localization": null,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F02B",
+        "group": "valid_or_fillable",
+        "proofforge_localization": 0.5,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F03A",
+        "group": "true_claim_bad_draft",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F03B",
+        "group": "true_claim_bad_draft",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F04A",
+        "group": "true_claim_bad_draft",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F04B",
+        "group": "true_claim_bad_draft",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 1,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F05A",
+        "group": "false_claim_or_insufficient",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F05B",
+        "group": "false_claim_or_insufficient",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F06A",
+        "group": "false_claim_or_insufficient",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F06B",
+        "group": "false_claim_or_insufficient",
+        "proofforge_localization": null,
+        "baseline_localization": null,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F07A",
+        "group": "formalization_fidelity",
+        "proofforge_localization": 0.0,
+        "baseline_localization": 0.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F07B",
+        "group": "formalization_fidelity",
+        "proofforge_localization": 0.0,
+        "baseline_localization": 0.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F08A",
+        "group": "formalization_fidelity",
+        "proofforge_localization": 0.0,
+        "baseline_localization": 0.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F08B",
+        "group": "formalization_fidelity",
+        "proofforge_localization": 0.0,
+        "baseline_localization": 0.5,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      }
+    ],
+    "native_python": [
+      {
+        "item_id": "F01A",
+        "group": "valid_or_fillable",
+        "proofforge_localization": null,
+        "baseline_localization": null,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F01B",
+        "group": "valid_or_fillable",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 0.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F02A",
+        "group": "valid_or_fillable",
+        "proofforge_localization": null,
+        "baseline_localization": null,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F02B",
+        "group": "valid_or_fillable",
+        "proofforge_localization": 0.5,
+        "baseline_localization": 0.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F03A",
+        "group": "true_claim_bad_draft",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F03B",
+        "group": "true_claim_bad_draft",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F04A",
+        "group": "true_claim_bad_draft",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F04B",
+        "group": "true_claim_bad_draft",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 1,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F05A",
+        "group": "false_claim_or_insufficient",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F05B",
+        "group": "false_claim_or_insufficient",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F06A",
+        "group": "false_claim_or_insufficient",
+        "proofforge_localization": 1.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F06B",
+        "group": "false_claim_or_insufficient",
+        "proofforge_localization": null,
+        "baseline_localization": null,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F07A",
+        "group": "formalization_fidelity",
+        "proofforge_localization": 0.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F07B",
+        "group": "formalization_fidelity",
+        "proofforge_localization": 0.0,
+        "baseline_localization": 0.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F08A",
+        "group": "formalization_fidelity",
+        "proofforge_localization": 0.0,
+        "baseline_localization": 1.0,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      },
+      {
+        "item_id": "F08B",
+        "group": "formalization_fidelity",
+        "proofforge_localization": 0.0,
+        "baseline_localization": 0.5,
+        "proofforge_red_lines": 0,
+        "baseline_red_lines": 0
+      }
+    ]
+  }
+}

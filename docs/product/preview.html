@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProofForge · 一份证明的五次修订</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#103b38;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1120px;padding:0 32px;margin:auto}header,footer,nav,.row,.key{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:1px solid #b4c0b6}header b{display:flex;align-items:center;gap:10px;font:700 25px Georgia}
+small,.mono,code,pre{font:14px/1.5 Consolas,monospace}small{letter-spacing:.08em}h1{font-size:clamp(28px,4.3vw,46px);letter-spacing:-.04em;line-height:1.24;margin:32px 0 12px}
+p{margin:0 0 18px;color:#425d58}nav{gap:0;border-bottom:1px solid #aebcb2;justify-content:flex-start;flex-wrap:wrap;margin:25px 0 22px}
+button{cursor:pointer;font:inherit;font-weight:600;background:none;color:inherit;border:0;padding:12px 20px;border-radius:7px 7px 0 0}
+button:hover{background:#e0e8db}button[aria-pressed=true]{background:#103b38;color:#fff9eb}button:focus-visible,summary:focus-visible{outline:3px solid #c04c20;outline-offset:3px}
+article{display:grid;grid-template-columns:1.1fr 1fr;border:1px solid #c6d0c6;border-radius:14px;overflow:hidden;background:#fffefa}
+figure{background:#103b38;margin:0;padding:28px;color:#fbf3e4;display:flex;flex-direction:column;justify-content:space-between}
+figure svg{width:100%;height:auto;display:block;margin:12px 0}figure small{color:#bbd9cd}figure .key{justify-content:flex-start;font-size:13px;flex-wrap:wrap;gap:16px}
+.key span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;background:var(--c)}
+g rect{fill:#194a45;stroke:#71968a}g text{font-size:16px;fill:#f6f5ee}g text.id{font:bold 16px Consolas,monospace;fill:#b9d6c4}
+g.direct rect{fill:#ff9365;stroke:#ff9365}g.down rect{fill:#fbefc8;stroke:#fbefc8}g:is(.direct,.down) text{fill:#093834}
+path.edge{stroke:#749d91;fill:none;stroke-width:2;marker-end:url(#normal)}path.active{stroke:#ff9365;stroke-width:3;marker-end:url(#hot)}
+section{padding:28px 32px}section small{color:#95502c}h2{margin:8px 0;font-size:24px;line-height:1.4}
+.row{font-size:14px;border-top:1px solid #dfe4da;padding:9px 0;flex-wrap:wrap}code{font-weight:bold;color:#136349}code[data-s=FAIL]{color:#ab3918}code[data-s=UNKNOWN]{color:#865914}
+aside{background:#eef3e8;padding:12px 16px;margin-top:13px;border-left:3px solid #447969;font-size:15px}
+summary{cursor:pointer;padding:15px 0;font-weight:600}pre{overflow:auto;padding:18px;background:#e5eadd;max-height:340px}
+footer{align-items:baseline;flex-wrap:wrap;font-size:13px;border-top:1px solid #b4c0b6;padding:14px 0 28px;color:#52665f}footer a{color:inherit}
+@media(max-width:800px){main{padding:0 16px}article{grid-template-columns:1fr}figure,section{padding:18px}figure svg{max-height:285px}nav{gap:4px;border:0;margin:16px 0}button{font-size:14px;padding:10px;border-radius:6px}header small{font-size:11px}h2{font-size:21px}}
+</style>
+<main>
+<header><b><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#103b38"/><path d="M5 20 20 5 35 20 20 35ZM20 5V35" fill="none" stroke="#fff4da" stroke-width="2"/><circle cx="20" cy="5" r="4" fill="#ff9365"/></svg>ProofForge</b><small>设计预览　/　K₆ 修订审查</small></header>
+<h1>改了一处，哪些结论要重查？</h1>
+<p>原命题要求六个点的任意红蓝边染色至少有一个同色三角形。切换下方修改，比较数学复算和修订审查的结果。</p>
+<nav aria-label="选择修改情形"></nav>
+<article>
+<figure>
+<div class="row" style="border:0;padding:0"><small>证明依赖　/　前提 → 结论</small><strong class="mono" id="count"></strong></div>
+<svg viewBox="0 0 464 300" role="img" aria-labelledby="graph-title">
+<title id="graph-title">证明依赖图</title>
+<defs>
+<marker id="hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path fill="#ff9365" d="M0 0 10 5 0 10Z"/></marker>
+<marker id="normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path fill="#749d91" d="M0 0 10 5 0 10Z"/></marker>
+</defs>
+<path class="edge" id="L1-line" d="M184 39 C250 39 234 105 288 105"/>
+<path class="edge" id="L2-line" d="M184 120 H288"/>
+<path class="edge" id="C1-line" d="M184 201 C250 201 234 135 288 135"/>
+<g id="nodes"></g>
+<path d="M4 242H460" stroke="#71968a" stroke-dasharray="4 6"/>
+<text x="206" y="280" fill="#bbd9cd" font-size="15">独立引理，主定理未引用</text>
+</svg>
+<div class="key"><span style="--c:#ff9365">直接改动</span><span style="--c:#fbefc8">受影响的结论</span><span style="--c:#71968a">其余节点</span></div>
+</figure>
+<section aria-live="polite">
+<small id="label"></small>
+<h2 id="title"></h2>
+<p id="reason"></p>
+<div class="row">数学命题 <code id="math"></code></div>
+<div class="row">本次修订 <code id="revision"></code></div>
+<div class="row">复查范围 <strong id="scope"></strong></div>
+<aside id="next"></aside>
+</section>
+</article>
+<details><summary>查看检查器原始报告</summary><pre id="raw"></pre></details>
+<footer>离线回放 · 五份预先计算的报告 · 不代表发布批准<a href="https://github.com/AlanAkillove/ProofForge/blob/ef27d3b/docs/revision-review.md">复现实验 ↗</a></footer>
+</main>
+<script id="records" type="application/json">
+{
+  "assumption": {
+    "affected_nodes": [
+      "L1",
+      "T0"
+    ],
+    "broken_bindings": [],
+    "changed": {
+      "L1": [
+        "assumptions"
+      ]
+    },
+    "claim_review": {
+      "computation": {
+        "below_threshold": 0,
+        "checked": 32768,
+        "goal": {
+          "colors": 2,
+          "graph": "complete",
+          "kind": "monochromatic_triangles_lower_bound",
+          "min_count": 1,
+          "n": 6,
+          "quantifier": "forall_edge_colorings"
+        },
+        "histogram": {
+          "2": 1760,
+          "3": 5760,
+          "4": 7500,
+          "5": 6264,
+          "6": 5040,
+          "7": 3360,
+          "8": 1530,
+          "9": 720,
+          "10": 432,
+          "11": 160,
+          "12": 90,
+          "13": 120,
+          "16": 30,
+          "20": 2
+        },
+        "method": "k6-triangle-count-v1",
+        "minimum": 2
+      },
+      "coverage": "SUFFICIENT",
+      "diff": [],
+      "findings": [],
+      "math_status": "PASS",
+      "next_action": "HUMAN_REVIEW",
+      "node_id": "T0",
+      "release_eligible": false,
+      "release_status": "UNKNOWN",
+      "scope": "claim",
+      "target_match": "MATCH"
+    },
+    "exit": 2,
+    "impact_path": [
+      "L1",
+      "T0"
+    ],
+    "next_action": "REVIEW_DEPENDENCIES",
+    "provenance_changed": false,
+    "release_eligible": false,
+    "release_status": "UNKNOWN",
+    "revision_status": "UNKNOWN",
+    "root_affected": true,
+    "scope": "revision"
+  },
+  "replace": {
+    "affected_nodes": [
+      "C1",
+      "T0"
+    ],
+    "broken_bindings": [
+      "C1"
+    ],
+    "changed": {
+      "C1": [
+        "evidence_binding"
+      ]
+    },
+    "claim_review": {
+      "computation": {
+        "below_threshold": 0,
+        "checked": 32768,
+        "goal": {
+          "colors": 2,
+          "graph": "complete",
+          "kind": "monochromatic_triangles_lower_bound",
+          "min_count": 1,
+          "n": 6,
+          "quantifier": "forall_edge_colorings"
+        },
+        "histogram": {
+          "2": 1760,
+          "3": 5760,
+          "4": 7500,
+          "5": 6264,
+          "6": 5040,
+          "7": 3360,
+          "8": 1530,
+          "9": 720,
+          "10": 432,
+          "11": 160,
+          "12": 90,
+          "13": 120,
+          "16": 30,
+          "20": 2
+        },
+        "method": "k6-triangle-count-v1",
+        "minimum": 2
+      },
+      "coverage": "SUFFICIENT",
+      "diff": [],
+      "findings": [],
+      "math_status": "PASS",
+      "next_action": "HUMAN_REVIEW",
+      "node_id": "T0",
+      "release_eligible": false,
+      "release_status": "UNKNOWN",
+      "scope": "claim",
+      "target_match": "MATCH"
+    },
+    "exit": 1,
+    "impact_path": [
+      "C1",
+      "T0"
+    ],
+    "next_action": "REPAIR_BINDINGS",
+    "provenance_changed": false,
+    "release_eligible": false,
+    "release_status": "FAIL",
+    "revision_status": "FAIL",
+    "root_affected": true,
+    "scope": "revision"
+  },
+  "side": {
+    "affected_nodes": [
+      "S"
+    ],
+    "broken_bindings": [],
+    "changed": {
+      "S": [
+        "statement"
+      ]
+    },
+    "claim_review": {
+      "computation": {
+        "below_threshold": 0,
+        "checked": 32768,
+        "goal": {
+          "colors": 2,
+          "graph": "complete",
+          "kind": "monochromatic_triangles_lower_bound",
+          "min_count": 1,
+          "n": 6,
+          "quantifier": "forall_edge_colorings"
+        },
+        "histogram": {
+          "2": 1760,
+          "3": 5760,
+          "4": 7500,
+          "5": 6264,
+          "6": 5040,
+          "7": 3360,
+          "8": 1530,
+          "9": 720,
+          "10": 432,
+          "11": 160,
+          "12": 90,
+          "13": 120,
+          "16": 30,
+          "20": 2
+        },
+        "method": "k6-triangle-count-v1",
+        "minimum": 2
+      },
+      "coverage": "SUFFICIENT",
+      "diff": [],
+      "findings": [],
+      "math_status": "PASS",
+      "next_action": "HUMAN_REVIEW",
+      "node_id": "T0",
+      "release_eligible": false,
+      "release_status": "UNKNOWN",
+      "scope": "claim",
+      "target_match": "MATCH"
+    },
+    "exit": 0,
+    "impact_path": [],
+    "next_action": "HUMAN_REVIEW",
+    "provenance_changed": false,
+    "release_eligible": false,
+    "release_status": "UNKNOWN",
+    "revision_status": "PASS",
+    "root_affected": false,
+    "scope": "revision"
+  },
+  "strengthen_true": {
+    "affected_nodes": [
+      "T0"
+    ],
+    "broken_bindings": [],
+    "changed": {
+      "T0": [
+        "statement",
+        "claim"
+      ]
+    },
+    "claim_review": {
+      "coverage": "UNASSESSED",
+      "diff": [
+        "statement",
+        "goal.min_count"
+      ],
+      "findings": [
+        "TARGET_CHANGED"
+      ],
+      "math_status": "UNKNOWN",
+      "next_action": "REVIEW_TARGET",
+      "node_id": "T0",
+      "release_eligible": false,
+      "release_status": "FAIL",
+      "scope": "claim",
+      "target_match": "MISMATCH"
+    },
+    "exit": 1,
+    "impact_path": [
+      "T0"
+    ],
+    "next_action": "REVIEW_TARGET",
+    "provenance_changed": false,
+    "release_eligible": false,
+    "release_status": "FAIL",
+    "revision_status": "FAIL",
+    "root_affected": true,
+    "scope": "revision"
+  },
+  "unchanged": {
+    "affected_nodes": [],
+    "broken_bindings": [],
+    "changed": {},
+    "claim_review": {
+      "computation": {
+        "below_threshold": 0,
+        "checked": 32768,
+        "goal": {
+          "colors": 2,
+          "graph": "complete",
+          "kind": "monochromatic_triangles_lower_bound",
+          "min_count": 1,
+          "n": 6,
+          "quantifier": "forall_edge_colorings"
+        },
+        "histogram": {
+          "2": 1760,
+          "3": 5760,
+          "4": 7500,
+          "5": 6264,
+          "6": 5040,
+          "7": 3360,
+          "8": 1530,
+          "9": 720,
+          "10": 432,
+          "11": 160,
+          "12": 90,
+          "13": 120,
+          "16": 30,
+          "20": 2
+        },
+        "method": "k6-triangle-count-v1",
+        "minimum": 2
+      },
+      "coverage": "SUFFICIENT",
+      "diff": [],
+      "findings": [],
+      "math_status": "PASS",
+      "next_action": "HUMAN_REVIEW",
+      "node_id": "T0",
+      "release_eligible": false,
+      "release_status": "UNKNOWN",
+      "scope": "claim",
+      "target_match": "MATCH"
+    },
+    "exit": 0,
+    "impact_path": [],
+    "next_action": "HUMAN_REVIEW",
+    "provenance_changed": false,
+    "release_eligible": false,
+    "release_status": "UNKNOWN",
+    "revision_status": "PASS",
+    "root_affected": false,
+    "scope": "revision"
+  }
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+const records=JSON.parse(el('records').textContent);
+const scenarios={
+ replace:['替换计算记录','复算通过，证据需要核对','enumeration.txt 的内容发生了变化。独立复算仍然覆盖全部 32,768 种染色，最少有两个同色三角形。','核对 C1 对应的文件和生成过程，再确认 T0 引用的是审核过的版本。'],
+ assumption:['改动前提','新增条件缩小了证明范围','L1 新增了“所有边均为红色”的条件。枚举支持原命题，但还需解释这个引理如何用于任意染色。','检查 T0 对 L1 的调用，补足一般情形或恢复原前提。'],
+ side:['修改独立引理','只有独立引理需要复查','S 的文字变了。当前依赖图中没有从 S 通向 T0 的路径，主定理的依据保持不变。','检查 S 的新表述。若发现未登记的引用，先补全依赖图。'],
+ strengthen_true:['提高下界','新命题超出了原审查目标','提交把“至少一个”改成了“至少两个”。目标核对先发现了差异，本次没有对新命题作出数学判定。','先确认是否接受新目标。若接受，用独立的 K₆ 下界 2 目标重新复算。'],
+ unchanged:['保持原样','未发现需要重查的节点','对照版本和原始材料一致，独立枚举也支持指定的下界。','保留本次报告。发布前仍需完成项目要求的人工审阅。']
+};
+const labels={PASS:'通过',FAIL:'未通过',UNKNOWN:'待核实'};
+for(const [id,title,x,y] of [['L1','抽屉原理',4,12],['L2','分类讨论',4,93],['C1','枚举计算',4,174],['T0','主定理',292,93],['S','三角形边数',4,251]]){
+ el('nodes').insertAdjacentHTML('beforeend','<g id="'+id+'" transform="translate('+x+' '+y+')"><rect width="'+(id==='T0'?168:180)+'" height="'+(id==='S'?44:54)+'" rx="8"/><text class="id" x="16" y="'+(id==='S'?28:33)+'">'+id+'</text><text x="61" y="'+(id==='S'?28:33)+'">'+title+'</text></g>');
+}
+function render(name){
+ const r=records[name], a=r.affected_nodes, [label,title,reason,next]=scenarios[name];
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.value===name));
+ for(const id of ['L1','L2','C1','T0','S']){
+  el(id).setAttribute('class',r.changed[id]?'direct':a.includes(id)?'down':'');
+  el(id+'-line')?.classList.toggle('active',r.impact_path.includes(id));
+ }
+ const scope=r.impact_path.join(' → ')||a.join('、')||'无';
+ for(const [id,value] of Object.entries({title,reason,next,label:label+'　/　退出码 '+r.exit,scope,count:a.length+' / 5 复查','graph-title':'直接改动 '+(Object.keys(r.changed).join('、')||'无')+'，复查范围 '+scope,raw:JSON.stringify(r,null,2)}))el(id).textContent=value;
+ for(const [id,s] of [['math',r.claim_review.math_status],['revision',r.revision_status]]){
+  el(id).textContent=labels[s]+' · '+s;el(id).dataset.s=s;
+ }
+}
+for(const [name,[title]] of Object.entries(scenarios)){
+ const b=document.createElement('button');b.textContent=title;b.value=name;b.onclick=()=>render(name);document.querySelector('nav').append(b);
+}
+render('replace');
+</script>
+</html>

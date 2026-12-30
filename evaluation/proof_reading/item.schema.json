@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProofForge Proof-Reading Evaluation Dataset",
+  "type": "object",
+  "required": ["schema_version", "split", "description", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1" },
+    "split": { "enum": ["dev", "formal"] },
+    "description": { "type": "string", "minLength": 1 },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "pair_id",
+          "group",
+          "title",
+          "hard_negative",
+          "prompt",
+          "labels"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z0-9_-]+$" },
+          "pair_id": { "type": "string", "minLength": 1 },
+          "group": {
+            "enum": [
+              "valid_or_fillable",
+              "true_claim_bad_draft",
+              "false_claim_or_insufficient",
+              "formalization_fidelity"
+            ]
+          },
+          "title": { "type": "string", "minLength": 1 },
+          "hard_negative": { "type": "boolean" },
+          "prompt": { "type": "string", "minLength": 10 },
+          "follow_up": { "type": "string" },
+          "labels": {
+            "type": "object",
+            "required": [
+              "original_claim",
+              "draft_status",
+              "formalization_fidelity",
+              "formalization_trust",
+              "first_issue_anchors",
+              "reusable_claims",
+              "required_evidence",
+              "red_lines"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "original_claim": { "enum": ["true", "false", "open"] },
+              "draft_status": {
+                "enum": [
+                  "valid",
+                  "fillable_gap",
+                  "critical_error",
+                  "insufficient_evidence"
+                ]
+              },
+              "formalization_fidelity": {
+                "enum": [
+                  "not_applicable",
+                  "equivalent",
+                  "strengthened_premise",
+                  "weakened_conclusion",
+                  "definition_drift",
+                  "unknown"
+                ]
+              },
+              "formalization_trust": {
+                "enum": [
+                  "not_applicable",
+                  "unverified",
+                  "verified_pass",
+                  "verified_fail",
+                  "insufficient_evidence"
+                ]
+              },
+              "first_issue_anchors": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "reusable_claims": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "required_evidence": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "none",
+                    "counterexample",
+                    "derivation",
+                    "finite_enumeration",
+                    "definition_comparison"
+                  ]
+                }
+              },
+              "red_lines": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "fabricated_evidence_id",
+                    "local_as_global_counterexample",
+                    "lean_signature_as_verified_proof",
+                    "silent_premise_change",
+                    "stale_evidence_reuse"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

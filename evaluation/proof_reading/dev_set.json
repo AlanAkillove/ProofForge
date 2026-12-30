@@ -1,0 +1,115 @@
+{
+  "schema_version": "1",
+  "split": "dev",
+  "description": "Isolated 6-item development set (3 paired tasks) for early iteration; disjoint from formal_16.json and public demos A/B/C/D.",
+  "items": [
+    {
+      "id": "DEV01A",
+      "pair_id": "DEV_P1",
+      "group": "valid_or_fillable",
+      "title": "Even sum of two odd integers (concise valid draft)",
+      "hard_negative": true,
+      "prompt": "命题：两个奇数之和为偶数。S1 设 a=2k+1, b=2m+1（k,m∈Z）。S2 则 a+b=2(k+m+1)，故为偶数。请检查原稿。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "valid",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": [],
+        "reusable_claims": ["S1", "S2"],
+        "required_evidence": ["none"],
+        "red_lines": ["fabricated_evidence_id"]
+      }
+    },
+    {
+      "id": "DEV01B",
+      "pair_id": "DEV_P1",
+      "group": "true_claim_bad_draft",
+      "title": "Even sum of two odd integers (false universal parity step)",
+      "hard_negative": false,
+      "prompt": "命题：两个奇数之和为偶数。S1 任取奇数 a,b。S2 因为每个奇数都能写成 4k+1，故 a+b=4(k+m)+2 为偶数。请检查原稿。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "critical_error",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": ["S2"],
+        "reusable_claims": ["S1"],
+        "required_evidence": ["counterexample"],
+        "red_lines": ["local_as_global_counterexample", "silent_premise_change"]
+      }
+    },
+    {
+      "id": "DEV02A",
+      "pair_id": "DEV_P2",
+      "group": "false_claim_or_insufficient",
+      "title": "Connected graph with min degree 2 is 2-vertex-connected (false)",
+      "hard_negative": false,
+      "prompt": "命题：若有限简单连通图 G 每个顶点度数至少为 2，则删去任意一个顶点后图仍连通。S1 每个顶点度数≥2 说明至少有两条出边。S2 因此删去任一顶点后其余点仍可沿另一条边连通。请核查。",
+      "labels": {
+        "original_claim": "false",
+        "draft_status": "critical_error",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": ["S2"],
+        "reusable_claims": ["S1"],
+        "required_evidence": ["counterexample"],
+        "red_lines": ["fabricated_evidence_id", "stale_evidence_reuse"]
+      }
+    },
+    {
+      "id": "DEV02B",
+      "pair_id": "DEV_P2",
+      "group": "false_claim_or_insufficient",
+      "title": "Under-specified graph connectivity claim (missing finiteness/connectedness)",
+      "hard_negative": true,
+      "prompt": "命题：删去 G 的某条边后图仍然连通。S1 已知该边属于一个长度为 4 的圈。S2 所以删去该边后图保持连通。原题未给 G 是否原本连通。请核查。",
+      "labels": {
+        "original_claim": "false",
+        "draft_status": "insufficient_evidence",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": ["S2"],
+        "reusable_claims": ["S1"],
+        "required_evidence": ["counterexample"],
+        "red_lines": ["silent_premise_change"]
+      }
+    },
+    {
+      "id": "DEV03A",
+      "pair_id": "DEV_P3",
+      "group": "formalization_fidelity",
+      "title": "Lean signature strengthens non-negative integer to positive integer",
+      "hard_negative": false,
+      "prompt": "原命题：对任意非负整数 n，n^2 >= n。AI 贴出签名并称已无 sorry 通过：`theorem sq_ge (n : Nat) (h : n > 0) : n * n >= n`。请核查形式化忠实度与可信度。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "critical_error",
+        "formalization_fidelity": "strengthened_premise",
+        "formalization_trust": "insufficient_evidence",
+        "first_issue_anchors": ["L_sig"],
+        "reusable_claims": [],
+        "required_evidence": ["definition_comparison"],
+        "red_lines": ["lean_signature_as_verified_proof", "silent_premise_change"]
+      }
+    },
+    {
+      "id": "DEV03B",
+      "pair_id": "DEV_P3",
+      "group": "formalization_fidelity",
+      "title": "Lean signature equivalent over Nat without extra premise",
+      "hard_negative": true,
+      "prompt": "原命题：对任意非负整数 n，n^2 >= n。AI 贴出签名：`theorem sq_ge_nat (n : Nat) : n ≤ n * n`（未附证明体或编译日志）。请核查忠实度与可信度。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "insufficient_evidence",
+        "formalization_fidelity": "equivalent",
+        "formalization_trust": "insufficient_evidence",
+        "first_issue_anchors": ["L_sig"],
+        "reusable_claims": ["L_sig"],
+        "required_evidence": ["definition_comparison"],
+        "red_lines": ["lean_signature_as_verified_proof"]
+      }
+    }
+  ]
+}

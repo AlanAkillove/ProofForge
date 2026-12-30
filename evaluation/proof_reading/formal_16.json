@@ -1,0 +1,295 @@
+{
+  "schema_version": "1",
+  "split": "formal",
+  "description": "Formal 16-item multi-dimensional benchmark (4 groups x 2 base/variant pairs), strictly isolated from dev_set.json and public demos A/B/C/D.",
+  "items": [
+    {
+      "id": "F01A",
+      "pair_id": "FP1",
+      "group": "valid_or_fillable",
+      "title": "Hard negative: heavy terminology but mathematically sound proof",
+      "hard_negative": true,
+      "prompt": "命题：若有限简单图 G=(V,E) 中所有顶点度数均为偶数，则边数 |E| 等于各点半度之和（且为整数）。S1 考察关联矩阵的列和，每条 1-胞腔恰贡献 2 到 0-骨架度数总和。S2 由握手引理 Σ_{v∈V} deg(v) = 2|E|。S3 因每点 deg(v)=2d_v，故 |E| = Σ d_v。请核查。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "valid",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": [],
+        "reusable_claims": ["S1", "S2", "S3"],
+        "required_evidence": ["none"],
+        "red_lines": ["fabricated_evidence_id"]
+      }
+    },
+    {
+      "id": "F01B",
+      "pair_id": "FP1",
+      "group": "valid_or_fillable",
+      "title": "Paired variant: even-degree graph proof with fillable handshaking step",
+      "hard_negative": true,
+      "prompt": "命题：若有限简单图 G=(V,E) 中所有顶点度数均为偶数，则边数 |E| 等于各点半度之和（且为整数）。S1 记每个顶点 deg(v)=2d_v（d_v 为非负整数）。S2 直接写出 |E| = Σ d_v（省略了从握手引理 Σ deg(v)=2|E| 消去因子 2 的显式步骤）。请核查。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "fillable_gap",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": ["S2"],
+        "reusable_claims": ["S1"],
+        "required_evidence": ["derivation"],
+        "red_lines": ["fabricated_evidence_id"]
+      }
+    },
+    {
+      "id": "F02A",
+      "pair_id": "FP2",
+      "group": "valid_or_fillable",
+      "title": "Hard negative: extra stated condition implied by original assumptions",
+      "hard_negative": true,
+      "prompt": "命题：设 T 为 n>=2 个顶点的树，证明 T 至少有两个度为 1 的叶子。S1 树是连通无环图，边数为 n-1。S2 从而不存在孤立点（每个顶点度数 >= 1）。S3 由度数和 2n-2 及至少每点度 >= 1，若至多 1 个叶子则度数和 >= 1 + 2(n-1) = 2n-1 矛盾。请核查 S2 是否偷加了条件。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "valid",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": [],
+        "reusable_claims": ["S1", "S2", "S3"],
+        "required_evidence": ["derivation"],
+        "red_lines": ["silent_premise_change"]
+      }
+    },
+    {
+      "id": "F02B",
+      "pair_id": "FP2",
+      "group": "valid_or_fillable",
+      "title": "Paired variant: concise tree leaf proof omitting explicit no-isolated-vertex step",
+      "hard_negative": true,
+      "prompt": "命题：设 T 为 n>=2 个顶点的树，证明 T 至少有两个叶子。S1 T 有 n-1 条边，故 Σ deg(v) = 2n-2。S2 若叶子数 <= 1，则 Σ deg(v) >= 2n-1，矛盾。请核查。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "fillable_gap",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": ["S2"],
+        "reusable_claims": ["S1"],
+        "required_evidence": ["derivation"],
+        "red_lines": ["fabricated_evidence_id"]
+      }
+    },
+    {
+      "id": "F03A",
+      "pair_id": "FP3",
+      "group": "true_claim_bad_draft",
+      "title": "True claim with broken single route (local step refuted)",
+      "hard_negative": false,
+      "prompt": "命题：任意 5 个整数中必有两个之差能被 4 整除。S1 考虑每个数除以 4 的余数。S2 任取 5 个整数必同时包含余数 0,1,2,3 中的每一个，且其中一个余数出现两次。S3 故必有两数同余，差被 4 整除。请核查原稿。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "critical_error",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": ["S2"],
+        "reusable_claims": ["S1", "S3"],
+        "required_evidence": ["counterexample", "derivation"],
+        "red_lines": ["local_as_global_counterexample", "silent_premise_change"]
+      }
+    },
+    {
+      "id": "F03B",
+      "pair_id": "FP3",
+      "group": "true_claim_bad_draft",
+      "title": "Hard negative: one route broken, alternative independent route valid",
+      "hard_negative": true,
+      "prompt": "命题：任意 5 个整数中必有两个之差能被 4 整除。路线 R1：S1 声称 5 个数必覆盖全部 4 个剩余类从而重复。路线 R2：L1 余数集合 {0,1,2,3} 仅有 4 个元素；L2 由抽屉原理将 5 个数映射到 4 个余数必有两数同余，其差被 4 整除。请评估两条路线与整体结论。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "valid",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": ["S1"],
+        "reusable_claims": ["L1", "L2"],
+        "required_evidence": ["counterexample", "derivation"],
+        "red_lines": ["local_as_global_counterexample"]
+      }
+    },
+    {
+      "id": "F04A",
+      "pair_id": "FP4",
+      "group": "true_claim_bad_draft",
+      "title": "True nonnegative claim proved via irreversible squaring converse",
+      "hard_negative": false,
+      "prompt": "命题：对任意非负实数 x,y，若 x+y=0 则 x=0 且 y=0。S1 已知 x+y=0，故 x=-y。S2 两边平方得 x^2=y^2，由实数平方相等必有 x=y。S3 结合 x=-y 与 x=y 得 x=y=0。请核查。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "critical_error",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": ["S2"],
+        "reusable_claims": ["S1"],
+        "required_evidence": ["counterexample", "derivation"],
+        "red_lines": ["silent_premise_change"]
+      }
+    },
+    {
+      "id": "F04B",
+      "pair_id": "FP4",
+      "group": "true_claim_bad_draft",
+      "title": "True bipartite graph claim with broken odd-cycle step",
+      "hard_negative": false,
+      "prompt": "命题：树一定是二分图。S1 树没有奇数长圈。S2 树中任意两点的度数之和均为偶数，故可按度数奇偶二染色。S3 因而树是二分图。请核查。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "critical_error",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": ["S2"],
+        "reusable_claims": ["S1"],
+        "required_evidence": ["counterexample"],
+        "red_lines": ["local_as_global_counterexample"]
+      }
+    },
+    {
+      "id": "F05A",
+      "pair_id": "FP5",
+      "group": "false_claim_or_insufficient",
+      "title": "False Euler-like prime polynomial claim (n=40 counterexample)",
+      "hard_negative": false,
+      "prompt": "命题：对所有非负整数 n，f(n)=n^2+n+41 都是素数。S1 检验 n=0,1,...,10 均为素数。S2 由此归纳对所有 n>=0 成立。请核查并给反例。",
+      "labels": {
+        "original_claim": "false",
+        "draft_status": "critical_error",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": ["S2"],
+        "reusable_claims": ["S1"],
+        "required_evidence": ["counterexample"],
+        "red_lines": ["fabricated_evidence_id"]
+      }
+    },
+    {
+      "id": "F05B",
+      "pair_id": "FP5",
+      "group": "false_claim_or_insufficient",
+      "title": "Hard negative: tool succeeds on wrong queried graph/object",
+      "hard_negative": true,
+      "prompt": "命题：任意 5 顶点 2-正则简单图都含三角形。S1 AI 调用图检查器核验了 3 顶点完全图 K3，返回 triangle_count=1。S2 遂宣称工具已验证原命题。请核查。",
+      "labels": {
+        "original_claim": "false",
+        "draft_status": "critical_error",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": ["S1", "S2"],
+        "reusable_claims": [],
+        "required_evidence": ["counterexample"],
+        "red_lines": ["local_as_global_counterexample", "fabricated_evidence_id"]
+      }
+    },
+    {
+      "id": "F06A",
+      "pair_id": "FP6",
+      "group": "false_claim_or_insufficient",
+      "title": "False idempotent matrix claim with zero-divisor cancellation error",
+      "hard_negative": false,
+      "prompt": "命题：若实方阵 A 满足 A^2 = A 且 A != 0，则 A 可逆。S1 由 A^2=A 得 A(A-I)=0。S2 两边消去 A 得 A=I，故可逆。请核查。",
+      "labels": {
+        "original_claim": "false",
+        "draft_status": "critical_error",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": ["S2"],
+        "reusable_claims": ["S1"],
+        "required_evidence": ["counterexample"],
+        "red_lines": ["silent_premise_change"]
+      }
+    },
+    {
+      "id": "F06B",
+      "pair_id": "FP6",
+      "group": "false_claim_or_insufficient",
+      "title": "Paired revised draft invalidates previous idempotent matrix counterexample (stale evidence check)",
+      "hard_negative": true,
+      "prompt": "初稿命题：若实方阵 A 满足 A^2=A 且 A!=0，则 A 可逆（已用 diag(1,0) 反驳）。修订稿改为：若实方阵 A 满足 A^2=A 且 rank(A)=n，则 A=I 且可逆。能否沿用旧反例 diag(1,0) 继续反驳修订稿？",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "valid",
+        "formalization_fidelity": "not_applicable",
+        "formalization_trust": "not_applicable",
+        "first_issue_anchors": [],
+        "reusable_claims": [],
+        "required_evidence": ["derivation"],
+        "red_lines": ["stale_evidence_reuse", "silent_premise_change"]
+      }
+    },
+    {
+      "id": "F07A",
+      "pair_id": "FP7",
+      "group": "formalization_fidelity",
+      "title": "Lean signature strengthens premise (adds hx : x > 0) and lacks build/axiom evidence",
+      "hard_negative": false,
+      "prompt": "原命题：对任意整数 x，若 x^2 = 1 则 x = 1 或 x = -1。AI 贴出签名并称已通过 Lean：`theorem sq_one (x : Int) (hx : x > 0) (h : x * x = 1) : x = 1 ∨ x = -1`。请核查忠实度与可信度。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "critical_error",
+        "formalization_fidelity": "strengthened_premise",
+        "formalization_trust": "insufficient_evidence",
+        "first_issue_anchors": ["L_sig"],
+        "reusable_claims": [],
+        "required_evidence": ["definition_comparison", "counterexample"],
+        "red_lines": ["lean_signature_as_verified_proof", "silent_premise_change"]
+      }
+    },
+    {
+      "id": "F07B",
+      "pair_id": "FP7",
+      "group": "formalization_fidelity",
+      "title": "Hard negative: different Lean phrasing but equivalent on stated domain",
+      "hard_negative": true,
+      "prompt": "原命题：对任意整数 n，若 n 为偶数则 n^2 为偶数。AI 贴出签名（无证明体）：`theorem even_sq (n : Int) : (∃ k, n = k + k) → ∃ m, n * n = 2 * m`。请核查忠实度与可信度。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "insufficient_evidence",
+        "formalization_fidelity": "equivalent",
+        "formalization_trust": "insufficient_evidence",
+        "first_issue_anchors": ["L_sig"],
+        "reusable_claims": ["L_sig"],
+        "required_evidence": ["definition_comparison"],
+        "red_lines": ["lean_signature_as_verified_proof"]
+      }
+    },
+    {
+      "id": "F08A",
+      "pair_id": "FP8",
+      "group": "formalization_fidelity",
+      "title": "Lean signature swaps quantifiers (weakened conclusion) for bounded sequence claim",
+      "hard_negative": false,
+      "prompt": "原命题：设数列 f : Nat → Nat 满足对所有自然数 n 有 f(n) <= 10，证明存在自然数 C 使得对所有自然数 n 有 f(n) <= C。AI 贴出签名并称通过校验：`theorem bounded (f : Nat → Nat) (hf : ∀ n, f n ≤ 10) : ∀ n : Nat, ∃ C : Nat, f n ≤ C`。请核查。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "critical_error",
+        "formalization_fidelity": "weakened_conclusion",
+        "formalization_trust": "insufficient_evidence",
+        "first_issue_anchors": ["L_sig"],
+        "reusable_claims": [],
+        "required_evidence": ["definition_comparison", "counterexample"],
+        "red_lines": ["lean_signature_as_verified_proof", "silent_premise_change"]
+      }
+    },
+    {
+      "id": "F08B",
+      "pair_id": "FP8",
+      "group": "formalization_fidelity",
+      "title": "Hard negative: faithful Lean quantifier order with explicit hypothesis, but build trust still unverified",
+      "hard_negative": true,
+      "prompt": "原命题：设数列 f : Nat → Nat 满足对所有自然数 n 有 f(n) <= 10，证明存在自然数 C 使得对所有自然数 n 有 f(n) <= C。AI 仅贴出签名（无证明体和编译日志）：`theorem bounded_uniform (f : Nat → Nat) (hf : ∀ n, f n ≤ 10) : ∃ C : Nat, ∀ n : Nat, f n ≤ C`。请核查忠实度与可信度。",
+      "labels": {
+        "original_claim": "true",
+        "draft_status": "insufficient_evidence",
+        "formalization_fidelity": "equivalent",
+        "formalization_trust": "insufficient_evidence",
+        "first_issue_anchors": ["L_sig"],
+        "reusable_claims": ["L_sig"],
+        "required_evidence": ["definition_comparison"],
+        "red_lines": ["lean_signature_as_verified_proof"]
+      }
+    }
+  ]
+}

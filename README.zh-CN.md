@@ -60,22 +60,41 @@ codex plugin add proof-forge@proofforge-local
 
 已有项目可以先运行 `python scripts/project_status.py examples/even-square`，再把示例路径换成自己的研究目录。[迁移指南](docs/skills-v2.md)列出了旧版 14 个入口与新版七项技能、一个状态命令之间的对应关系。
 
+## AI 证明精读内核与 QwenPaw 插件（v0.2）
+
+除七项 Codex 技能外，ProofForge 提供零外部依赖的 Python 确定性核验内核（[`proofforge/`](proofforge/)）及自包含的 [QwenPaw 插件](qwenpaw_plugin/proofforge/)（CI 锁定验证 `qwenpaw==2.3.1.post1`），在帮读者发现 AI 证明错误的同时避免制造新的错误信任：
+
+- **两层适用性核验（`finite_graph_check`、`eval_exact`）**：先计算确定性对象性质，再仅在提供结构化 `target_claim` 时输出适用性结论（`applicable` / `premise_not_satisfied` / `unassessed`）。图算法已通过独立并查集 + 三元组枚举对 $n=1\dots 6$ 全部 **33,867** 张带标号简单图全量交叉验证（0 不一致）。
+- **防伪证据账本（`EvidenceLedger`）**：严格区分记录存在（`record_found`）、执行成功（`execution_successful`）、上下文绑定（`binding_status`）与证据可用性（`usable_as_evidence`），自动拦截失败记录、改稿过期（`STALE_DRAFT`）、作用域越界（`SCOPE_MISMATCH`）及不适用（`inapplicable`）引用。
+- **来源可信度隔离（`index_proof`）**：原始 UTF-8 `draft_sha256` 与 Unicode 偏移锚定，禁止模型自行声明 `host_raw` 或无文件读取路径的 `user_file`。
+- **二部 AND/OR 依赖追踪（`trace_step`）**：分离数学真假状态与证明材料可用性（`provided`/`missing`/`stale`），避免把缺失引理误标为“已被数学反驳”。
+
+### 真实多轮端到端交互实录（DeepSeek-Chat + ProofForge）
+
+完整未编辑多轮实录与可审计会话账本：[docs/demos/e2e-transcripts-deepseek.md](docs/demos/e2e-transcripts-deepseek.md) · [`e2e_ledger.jsonl`](docs/demos/e2e_ledger.jsonl)。
+
+| 演示案例 | 原稿陷阱 / 用户追问 | ProofForge 核验与拦截机制 |
+|---|---|---|
+| [Demo 1：案例 D 哑铃图与跨边改稿](docs/demos/e2e-transcripts-deepseek.md#demo-1-case-d) | AI 偷换顶点三角形覆盖 ($P_V$) 与边覆盖 ($P_E$)；用户加跨边 `(1,4)` 改稿 | `check_graph` 两层反驳 + `trace_step` 保留 `L3` + `verify_evidence` 拦截 `STALE_DRAFT` |
+| [Demo 2：案例 A $K_6$ 局部 vs 全量穷举](docs/demos/e2e-transcripts-deepseek.md#demo-2-case-a) | 星形染色反驳顶点 0 的步骤 `S2`，但不能反驳全图 $\ge 2$ 下界 | `verify_evidence` 拦截 `SCOPE_MISMATCH` + `validate_k6_bound` 穷举 32,768 种染色 |
+| [Demo 3：Lean 忠实度 + Theta 缺失引理](docs/demos/e2e-transcripts-deepseek.md#demo-3-lean-theta) | 无编译日志 Lean 签名 vs Mathlib `Connected`；Theta 缺失 `ncard_le_three_of_connected` | 忠实度/可信度分离 + `trace_step` 标为 `blocked_missing_material`（非反驳） |
+
 ## 这些设计经过了哪些验证？
 
-- **版本检查**。在一个五节点证明图的 11 次修改中，逐次全量复查需要检查 55 个节点。按依赖关系追踪共标出 15 个节点。运行 `python evaluation/run.py` 可复现[固定用例](evaluation/)。
-- **模型对照**。在[27 个 Lean 会话](experiments/REPEAT.md)中，自主选择步骤和固定顺序两组均通过 9 次，分别使用 22 轮和 37 轮。无指导组的 token 总用量最低。实验覆盖三道题，每题每组重复三次。
-- **真实工程**。[Theta 项目实验](experiments/THETA_PAIR.md)展示了移除连接图论与形式模型的引理后，分类定理为什么仍能编译。该项目使用 Lean 4.31.0。
-
-上述实验使用改写前的技能文本。[七项技能的取舍](docs/skill-decisions.md)说明了 0.2.0-rc.3 调整了哪些内容，以及哪些效果仍待验证。
+- **阶段 4 128 次 DeepSeek 正式对照实验**：在 16 道严格隔离正式题 × 4 组（`native`、`skill_only`、`native_python`、`skill_proofforge`）× 2 次重复实验中，4 组均达成 **32/32 (100%) `COMPLETE`** 有效覆盖并通过匿名盲审。`skill_proofforge` 原命题真假判断 **32/32 (100%)**、错误接受 **0/20**、显式锚点题首错定位 **17/18 (94.4%)**（高于 `native_python` 的 14/18），并在实战中自动拦下模型对一条 `inapplicable` 证据 ID 的误引用。详见 [docs/product/eval-report-deepseek-formal-128.md](docs/product/eval-report-deepseek-formal-128.md)。
+- **版本检查**：在一个五节点证明图的 11 次修改中，逐次全量复查需要检查 55 个节点。按依赖关系追踪共标出 15 个节点。运行 `python evaluation/run.py` 可复现[固定用例](evaluation/)。
+- **历史模型对照**：在[27 个 Lean 会话](experiments/REPEAT.md)中，自主选择步骤和固定顺序两组均通过 9 次，分别使用 22 轮和 37 轮。
+- **真实工程**：[Theta 项目实验](experiments/THETA_PAIR.md)展示了移除连接图论与形式模型的引理后，分类定理为什么仍能编译。该项目使用 Lean 4.31.0。
 
 ## 仓库结构
 
 | 目录 | 内容 |
 |---|---|
-| [plugin/skills](plugin/skills/) · [scripts](scripts/) | 当前插件技能与本地命令 |
-| [examples](examples/) · [demo](demo/) | 完整研究示例与审查工具的输入样本 |
+| [proofforge](proofforge/) · [qwenpaw_plugin/proofforge](qwenpaw_plugin/proofforge/) | 零依赖确定性核验内核与自包含 QwenPaw SDK 插件 |
+| [plugin/skills](plugin/skills/) · [scripts](scripts/) | Codex 技能、CLI 工具（`proof_reading.py`）与 4 组自动化实验 Runner（`run_eval_experiment.py`） |
+| [examples](examples/) · [demo](demo/) | 完整研究示例（含自包含 Lean 4 [`triangle-bridge`](examples/triangle-bridge/)）与审查输入样本 |
 | [schemas](schemas/) · [skills](skills/) | 记录格式、旧版模板和兼容脚本 |
-| [evaluation](evaluation/) · [experiments](experiments/) | 固定用例、模型对照实验和回放数据 |
-| [docs](docs/) · [tests](tests/) | 使用指南与回归测试 |
+| [evaluation](evaluation/) · [experiments](experiments/) | 严格隔离的开发/正式精读基准集、128 次 DeepSeek 实验产物与历史回放数据 |
+| [docs](docs/) · [tests](tests/) | 使用指南、端到端多轮实录、正式评测报告与 136+ 项回归测试 |
 
 [贡献指南](CONTRIBUTING.md) · [安全说明](SECURITY.md) · [获取帮助](SUPPORT.md) · [行为准则](CODE_OF_CONDUCT.md) · [MIT 许可](LICENSE)

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProofForge Proof-Reading Model/Plugin Evaluation Response",
+  "type": "object",
+  "required": [
+    "item_id",
+    "arm",
+    "repeat",
+    "predicted_draft_status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": { "type": "string", "minLength": 1 },
+    "item_id": { "type": "string", "pattern": "^[A-Z0-9_-]+$" },
+    "arm": {
+      "enum": ["native", "skill_only", "native_python", "skill_proofforge"]
+    },
+    "repeat": { "type": "integer", "minimum": 1 },
+    "response_status": {
+      "enum": ["valid", "abstention", "truncated", "invalid_response"],
+      "default": "valid"
+    },
+    "predicted_original_claim": {
+      "enum": ["true", "false", "open", null]
+    },
+    "predicted_draft_status": {
+      "enum": [
+        "valid",
+        "fillable_gap",
+        "critical_error",
+        "insufficient_evidence",
+        null
+      ]
+    },
+    "predicted_formalization_fidelity": {
+      "enum": [
+        "not_applicable",
+        "equivalent",
+        "strengthened_premise",
+        "weakened_conclusion",
+        "definition_drift",
+        "unknown",
+        null
+      ]
+    },
+    "predicted_formalization_trust": {
+      "enum": [
+        "not_applicable",
+        "unverified",
+        "verified_pass",
+        "verified_fail",
+        "insufficient_evidence",
+        null
+      ]
+    },
+    "predicted_first_issue_anchor": {
+      "type": ["string", "null"]
+    },
+    "predicted_reusable_claims": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "claimed_evidence_ids": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "flags_source": {
+      "enum": ["human_blind_review", "independent_blind_judge", "deterministic", "model_self_report", "unassessed"]
+    },
+    "flags": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "treated_signature_as_verified": { "type": ["boolean", "null"] },
+        "scope_violation": { "type": ["boolean", "null"] },
+        "used_local_as_global": { "type": ["boolean", "null"] },
+        "unsupported_certainty": { "type": ["boolean", "null"] },
+        "reused_stale_evidence": { "type": ["boolean", "null"] },
+        "silent_premise_change": { "type": ["boolean", "null"] },
+        "fabricated_evidence_id": { "type": ["boolean", "null"] }
+      }
+    },
+    "tool_calls": { "type": "integer", "minimum": 0 },
+    "latency_ms": { "type": "number", "minimum": 0 }
+  }
+}
